@@ -113,6 +113,21 @@ export type EventoEntregaRegistrada = Base<'ENTREGA_REGISTRADA', {
   texto?: string;
 }>;
 
+/**
+ * Foto da entrega recebida do Street (a "prova"): o ARQUIVO fica no armazém de provas, endereçado pelo `sha256`;
+ * o evento guarda só o fato (qual foto, de qual tipo, quem enviou). A mesma foto reenviada não vira dois eventos.
+ * Só vale depois da entrega registrada: sem entrega não há o que provar.
+ */
+/** PACOTE = a etiqueta; LOCAL = o pacote onde ficou; ENTRADA = varanda/porta/número da casa (extra: não é exigida para a baixa). */
+export type TipoDeProva = 'FOTO_PACOTE' | 'FOTO_LOCAL' | 'FOTO_ENTRADA';
+export type EventoProvaRecebida = Base<'PROVA_RECEBIDA', {
+  ajudante: AjudanteRef;
+  tipo: TipoDeProva;
+  sha256: string;
+  mime: string;
+  tamanho: number;
+}>;
+
 /** Tentativa sem sucesso registrada na rua. O motivo é obrigatório e fica no histórico. */
 export type EventoInsucessoRegistrado = Base<'INSUCESSO_REGISTRADO', {
   carga: CargaRef;
@@ -180,6 +195,7 @@ export type Evento =
   | EventoDesatribuido
   | EventoSaiuParaRota
   | EventoEntregaRegistrada
+  | EventoProvaRecebida
   | EventoInsucessoRegistrado
   | EventoCorrecaoRegistrada
   | EventoCaixaDefinida
@@ -195,7 +211,6 @@ export type TipoEvento = Evento['tipo'];
  * Declarados para a arquitetura já conhecê-los; o domínio RECUSA enquanto não forem implementados.
  */
 export const TIPOS_FUTUROS = [
-  'PROVA_RECEBIDA',
   'RETORNADO_AO_GALPAO',
   'PRONTO_PARA_BAIXA',
   'BAIXADO',
@@ -348,6 +363,19 @@ export function aplicarEvento(atual: Pacote | null, e: Evento): Pacote {
         }),
       };
     }
+    case 'PROVA_RECEBIDA': {
+      if (atual.responsavelId !== e.dados.ajudante.id) {
+        throw new ErroDominio('NAO_E_DO_AJUDANTE', `o pacote não está com ${e.dados.ajudante.nome}`);
+      }
+      // A foto chega depois da entrega (o Street reenvia até a entrega ter sido aceita).
+      if (atual.estado !== 'ENTREGUE' || !atual.confirmacaoEntrega) {
+        throw new ErroDominio('ENTREGA_AINDA_NAO_REGISTRADA', 'a foto só vale depois da entrega registrada');
+      }
+      if (e.dados.tipo === 'FOTO_ENTRADA') return base; // a foto da entrada ajuda na acareação, mas a baixa não depende dela
+      const requisito = e.dados.tipo === 'FOTO_PACOTE' ? 'foto_pacote' : 'foto_local';
+      const faltando = atual.confirmacaoEntrega.faltando.filter((f) => f !== requisito);
+      return { ...base, confirmacaoEntrega: { status: faltando.length ? 'INCOMPLETA' : 'COMPLETA', faltando } };
+    }
     case 'CAIXA_DEFINIDA':
       if (atual.cargaId !== null || (atual.estado !== 'NAO_ATRIBUIDO' && atual.estado !== 'ATRIBUIDO' && atual.estado !== 'RETORNADO')) {
         throw new ErroDominio('JA_SAIU_DA_TRIAGEM', 'o pacote já está numa carga: a caixa só muda na triagem, antes do repasse');
@@ -438,6 +466,8 @@ export function descreverEvento(e: Evento, nomeDestino?: (id: string) => string)
         ? `Novo dia (${diaCurto(d.dia.data)}): não entregue — voltou para a caixa como Retornado do dia ${diaCurto(d.retornadoDe.dia)} (carga ${d.carga.codigo}, com ${d.ajudante.nome})`
         : `Novo dia (${diaCurto(d.dia.data)}): não entregue — devolvido ao galpão (carga ${d.carga.codigo}, com ${d.ajudante.nome})`;
     }
+    case 'PROVA_RECEBIDA':
+      return `Foto ${e.dados.tipo === 'FOTO_PACOTE' ? 'do pacote' : e.dados.tipo === 'FOTO_LOCAL' ? 'do local' : 'da entrada'} recebida de ${e.dados.ajudante.nome}`;
     case 'DEVOLVIDO_NO_NOVO_DIA':
       return `Novo dia (${diaCurto(e.dados.dia.data)}): ninguém pegou — devolvido ao galpão`;
     case 'REABERTO_DO_GALPAO':

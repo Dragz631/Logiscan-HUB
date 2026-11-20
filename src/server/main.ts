@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { criarContexto, criarContextoPg, urlDoPostgres } from '../infrastructure/contexto';
+import { criarArmazemDeProvasFs } from '../infrastructure/provasFs';
 import { criarApi } from './app';
 
 /** Raiz do projeto (funciona de qualquer pasta de onde o comando for chamado). */
@@ -24,6 +25,12 @@ if (urlPg) {
 } else {
   mkdirSync(PASTA_DADOS, { recursive: true });
   ctx = criarContexto(resolve(PASTA_DADOS, 'hub.db'));
+}
+// Fotos da entrega: só nesta cópia do HUB, a que tem disco (o PC). Sem HUB_PROVAS_PASTA o HUB não guarda foto (ex.: Vercel).
+if (process.env.HUB_PROVAS_PASTA) {
+  const pastaProvas = resolve(RAIZ, process.env.HUB_PROVAS_PASTA);
+  mkdirSync(pastaProvas, { recursive: true });
+  ctx.provas = criarArmazemDeProvasFs(pastaProvas);
 }
 const app = express();
 app.use('/api', criarApi(ctx));

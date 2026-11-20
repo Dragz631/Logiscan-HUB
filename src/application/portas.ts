@@ -202,4 +202,6 @@ export interface Contexto {
   armazem: Armazem;
   relogio: Relogio;
   ids: GeradorId;
+  /** Onde ficam as fotos (pasta do PC). Ausente = este HUB não guarda fotos (ex.: a Vercel, que não tem disco). */
+  provas?: ArmazemDeProvas;
 }

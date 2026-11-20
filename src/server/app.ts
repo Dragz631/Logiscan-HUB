@@ -39,6 +39,7 @@ import {
 import { criarRegiao, definirRegiao, listarRegioes, mapaDeRegioes } from '../application/regioes';
 import { definirResponsavelDaAssociacao, listasDasAssociacoes } from '../application/associacoes';
 import { fechamentoDaCarga, relatorioDoDia } from '../application/fechamento';
+import { lerProva, provasDoPacote } from '../application/provas';
 import { classificarPacote, classificarRua, pacotesDaCaixa, visaoTriagem } from '../application/triagem';
 import { detalharDia, encerrarDia, listarDias, previaNovoDia } from '../application/novoDia';
 import { pendenciasDaRota, repassarRota } from '../application/repasseRota';
@@ -243,6 +244,18 @@ export function criarApi(ctx: Contexto): express.Router {
 
   api.get('/pacotes/:id', (req, res) => {
     res.json(detalharPacote(ctx, req.params.id));
+  });
+
+  // Fotos da entrega (só admin; o arquivo só sai se o HUB tem o evento dela).
+  api.get('/pacotes/:id/provas', (req, res) => {
+    res.json(provasDoPacote(ctx, req.params.id));
+  });
+  api.get('/pacotes/:id/provas/:sha256', async (req, res) => {
+    const prova = await lerProva(ctx, req.params.id, req.params.sha256);
+    if (!prova) return res.status(404).json({ erro: 'PROVA_INEXISTENTE', codigo: 'PROVA_INEXISTENTE', mensagem: 'foto não encontrada' });
+    res.setHeader('Content-Type', prova.mime);
+    res.setHeader('Cache-Control', 'private, max-age=31536000, immutable'); // o nome é o hash do conteúdo: nunca muda
+    res.send(Buffer.from(prova.bytes));
   });
 
   api.post('/pacotes/entregar', (req, res) => {

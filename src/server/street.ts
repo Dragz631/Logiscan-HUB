@@ -9,6 +9,7 @@ import express from 'express';
 import { z } from 'zod';
 import { criarConta, definirPrimeiroPin, entrar, renovar, sair } from '../application/contas';
 import type { Contexto } from '../application/portas';
+import { TIPOS_DE_FOTO, TAMANHO_MAXIMO_DA_FOTO, receberProva } from '../application/provas';
 import { cargasDoPerfil, confirmarRecebimento, perfisParaStreet, receberEventosStreet } from '../application/transporteStreet';
 import { exigirAjudanteDoPerfil, exigirLogin, lerToken } from './autenticacao';
 
@@ -95,6 +96,31 @@ export function criarRotasStreet(ctx: Contexto): express.Router {
     (req, res) => {
       const resultado = receberEventosStreet(ctx, req.body);
       res.status(resultado.ok ? 200 : 422).json(resultado);
+    },
+  );
+
+  /**
+   * FOTO da entrega: o corpo do pedido é a imagem em si (image/jpeg, image/png ou image/webp), sem JSON nem base64,
+   * que é ~33% maior. Quem é o ajudante e qual é a foto vão na URL: `?ajudante=<id>&tipo=pacote|local|entrada[&tirada_em=<ISO>]`.
+   */
+  r.post(
+    '/provas/:pacoteId',
+    exigirAjudanteDoPerfil(ctx, (req) => (typeof req.query.ajudante === 'string' ? req.query.ajudante : undefined)),
+    express.raw({ type: [...TIPOS_DE_FOTO], limit: TAMANHO_MAXIMO_DA_FOTO }),
+    async (req, res) => {
+      const mime = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+      const tipo = req.query.tipo === 'pacote' ? 'FOTO_PACOTE' : req.query.tipo === 'local' ? 'FOTO_LOCAL' : req.query.tipo === 'entrada' ? 'FOTO_ENTRADA' : null;
+      if (!tipo) return res.status(400).json({ erro: 'TIPO_DE_FOTO_INVALIDO', codigo: 'TIPO_DE_FOTO_INVALIDO', mensagem: 'informe ?tipo=pacote, ?tipo=local ou ?tipo=entrada' });
+      const conteudo = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array(0);
+      const r2 = await receberProva(ctx, {
+        pacoteId: req.params.pacoteId as string,
+        ajudanteId: req.query.ajudante as string,
+        tipo,
+        conteudo,
+        mime,
+        tiradaEm: typeof req.query.tirada_em === 'string' ? req.query.tirada_em : undefined,
+      });
+      res.status(r2.repetida ? 200 : 201).json({ ok: true, ...r2 });
     },
   );
 
