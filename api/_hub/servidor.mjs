@@ -39,9 +39,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// node_modules/ms/index.js
+// ../LogiScan-HUB/node_modules/ms/index.js
 var require_ms = __commonJS({
-  "node_modules/ms/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/ms/index.js"(exports, module) {
     var s = 1e3;
     var m = s * 60;
     var h = m * 60;
@@ -155,9 +155,9 @@ var require_ms = __commonJS({
   }
 });
 
-// node_modules/debug/src/common.js
+// ../LogiScan-HUB/node_modules/debug/src/common.js
 var require_common = __commonJS({
-  "node_modules/debug/src/common.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/debug/src/common.js"(exports, module) {
     function setup(env) {
       createDebug.debug = createDebug;
       createDebug.default = createDebug;
@@ -332,9 +332,9 @@ var require_common = __commonJS({
   }
 });
 
-// node_modules/debug/src/browser.js
+// ../LogiScan-HUB/node_modules/debug/src/browser.js
 var require_browser = __commonJS({
-  "node_modules/debug/src/browser.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/debug/src/browser.js"(exports, module) {
     exports.formatArgs = formatArgs;
     exports.save = save;
     exports.load = load;
@@ -502,9 +502,9 @@ var require_browser = __commonJS({
   }
 });
 
-// node_modules/debug/src/node.js
+// ../LogiScan-HUB/node_modules/debug/src/node.js
 var require_node = __commonJS({
-  "node_modules/debug/src/node.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/debug/src/node.js"(exports, module) {
     var tty = __require("tty");
     var util = __require("util");
     exports.init = init;
@@ -676,9 +676,9 @@ var require_node = __commonJS({
   }
 });
 
-// node_modules/debug/src/index.js
+// ../LogiScan-HUB/node_modules/debug/src/index.js
 var require_src = __commonJS({
-  "node_modules/debug/src/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/debug/src/index.js"(exports, module) {
     if (typeof process === "undefined" || process.type === "renderer" || process.browser === true || process.__nwjs) {
       module.exports = require_browser();
     } else {
@@ -687,9 +687,9 @@ var require_src = __commonJS({
   }
 });
 
-// node_modules/depd/index.js
+// ../LogiScan-HUB/node_modules/depd/index.js
 var require_depd = __commonJS({
-  "node_modules/depd/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/depd/index.js"(exports, module) {
     var relative = __require("path").relative;
     module.exports = depd;
     var basePath = process.cwd();
@@ -993,9 +993,9 @@ var require_depd = __commonJS({
   }
 });
 
-// node_modules/setprototypeof/index.js
+// ../LogiScan-HUB/node_modules/setprototypeof/index.js
 var require_setprototypeof = __commonJS({
-  "node_modules/setprototypeof/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/setprototypeof/index.js"(exports, module) {
     "use strict";
     module.exports = Object.setPrototypeOf || ({ __proto__: [] } instanceof Array ? setProtoOf : mixinProperties);
     function setProtoOf(obj, proto) {
@@ -1013,9 +1013,9 @@ var require_setprototypeof = __commonJS({
   }
 });
 
-// node_modules/statuses/codes.json
+// ../LogiScan-HUB/node_modules/statuses/codes.json
 var require_codes = __commonJS({
-  "node_modules/statuses/codes.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/statuses/codes.json"(exports, module) {
     module.exports = {
       "100": "Continue",
       "101": "Switching Protocols",
@@ -1084,9 +1084,9 @@ var require_codes = __commonJS({
   }
 });
 
-// node_modules/statuses/index.js
+// ../LogiScan-HUB/node_modules/statuses/index.js
 var require_statuses = __commonJS({
-  "node_modules/statuses/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/statuses/index.js"(exports, module) {
     "use strict";
     var codes = require_codes();
     module.exports = status;
@@ -1155,9 +1155,9 @@ var require_statuses = __commonJS({
   }
 });
 
-// node_modules/inherits/inherits_browser.js
+// ../LogiScan-HUB/node_modules/inherits/inherits_browser.js
 var require_inherits_browser = __commonJS({
-  "node_modules/inherits/inherits_browser.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/inherits/inherits_browser.js"(exports, module) {
     if (typeof Object.create === "function") {
       module.exports = function inherits(ctor, superCtor) {
         if (superCtor) {
@@ -1187,9 +1187,9 @@ var require_inherits_browser = __commonJS({
   }
 });
 
-// node_modules/inherits/inherits.js
+// ../LogiScan-HUB/node_modules/inherits/inherits.js
 var require_inherits = __commonJS({
-  "node_modules/inherits/inherits.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/inherits/inherits.js"(exports, module) {
     try {
       util = __require("util");
       if (typeof util.inherits !== "function") throw "";
@@ -1201,9 +1201,9 @@ var require_inherits = __commonJS({
   }
 });
 
-// node_modules/toidentifier/index.js
+// ../LogiScan-HUB/node_modules/toidentifier/index.js
 var require_toidentifier = __commonJS({
-  "node_modules/toidentifier/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/toidentifier/index.js"(exports, module) {
     "use strict";
     module.exports = toIdentifier;
     function toIdentifier(str2) {
@@ -1214,9 +1214,9 @@ var require_toidentifier = __commonJS({
   }
 });
 
-// node_modules/http-errors/index.js
+// ../LogiScan-HUB/node_modules/http-errors/index.js
 var require_http_errors = __commonJS({
-  "node_modules/http-errors/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/http-errors/index.js"(exports, module) {
     "use strict";
     var deprecate = require_depd()("http-errors");
     var setPrototypeOf = require_setprototypeof();
@@ -1378,9 +1378,9 @@ var require_http_errors = __commonJS({
   }
 });
 
-// node_modules/bytes/index.js
+// ../LogiScan-HUB/node_modules/bytes/index.js
 var require_bytes = __commonJS({
-  "node_modules/bytes/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/bytes/index.js"(exports, module) {
     "use strict";
     module.exports = bytes;
     module.exports.format = format;
@@ -1467,9 +1467,9 @@ var require_bytes = __commonJS({
   }
 });
 
-// node_modules/safer-buffer/safer.js
+// ../LogiScan-HUB/node_modules/safer-buffer/safer.js
 var require_safer = __commonJS({
-  "node_modules/safer-buffer/safer.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/safer-buffer/safer.js"(exports, module) {
     "use strict";
     var buffer = __require("buffer");
     var Buffer2 = buffer.Buffer;
@@ -1535,9 +1535,9 @@ var require_safer = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/bom-handling.js
+// ../LogiScan-HUB/node_modules/iconv-lite/lib/bom-handling.js
 var require_bom_handling = __commonJS({
-  "node_modules/iconv-lite/lib/bom-handling.js"(exports) {
+  "../LogiScan-HUB/node_modules/iconv-lite/lib/bom-handling.js"(exports) {
     "use strict";
     var BOMChar = "\uFEFF";
     exports.PrependBOM = PrependBOMWrapper;
@@ -1581,9 +1581,9 @@ var require_bom_handling = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/helpers/merge-exports.js
+// ../LogiScan-HUB/node_modules/iconv-lite/lib/helpers/merge-exports.js
 var require_merge_exports = __commonJS({
-  "node_modules/iconv-lite/lib/helpers/merge-exports.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/lib/helpers/merge-exports.js"(exports, module) {
     "use strict";
     var hasOwn = typeof Object.hasOwn === "undefined" ? Function.call.bind(Object.prototype.hasOwnProperty) : Object.hasOwn;
     function mergeModules(target, module2) {
@@ -1597,9 +1597,9 @@ var require_merge_exports = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/internal.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/internal.js
 var require_internal = __commonJS({
-  "node_modules/iconv-lite/encodings/internal.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/internal.js"(exports, module) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     module.exports = {
@@ -1778,9 +1778,9 @@ var require_internal = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/utf32.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/utf32.js
 var require_utf32 = __commonJS({
-  "node_modules/iconv-lite/encodings/utf32.js"(exports) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/utf32.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports._utf32 = Utf32Codec;
@@ -2013,9 +2013,9 @@ var require_utf32 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/utf16.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/utf16.js
 var require_utf16 = __commonJS({
-  "node_modules/iconv-lite/encodings/utf16.js"(exports) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/utf16.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports.utf16be = Utf16BECodec;
@@ -2156,9 +2156,9 @@ var require_utf16 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/utf7.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/utf7.js
 var require_utf7 = __commonJS({
-  "node_modules/iconv-lite/encodings/utf7.js"(exports) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/utf7.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports.utf7 = Utf7Codec;
@@ -2374,9 +2374,9 @@ var require_utf7 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/sbcs-codec.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/sbcs-codec.js
 var require_sbcs_codec = __commonJS({
-  "node_modules/iconv-lite/encodings/sbcs-codec.js"(exports) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/sbcs-codec.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports._sbcs = SBCSCodec;
@@ -2436,9 +2436,9 @@ var require_sbcs_codec = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/sbcs-data.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/sbcs-data.js
 var require_sbcs_data = __commonJS({
-  "node_modules/iconv-lite/encodings/sbcs-data.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/sbcs-data.js"(exports, module) {
     "use strict";
     module.exports = {
       // Not supported by iconv, not sure why.
@@ -2591,9 +2591,9 @@ var require_sbcs_data = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/sbcs-data-generated.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/sbcs-data-generated.js
 var require_sbcs_data_generated = __commonJS({
-  "node_modules/iconv-lite/encodings/sbcs-data-generated.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/sbcs-data-generated.js"(exports, module) {
     "use strict";
     module.exports = {
       "437": "cp437",
@@ -3046,9 +3046,9 @@ var require_sbcs_data_generated = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/dbcs-codec.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/dbcs-codec.js
 var require_dbcs_codec = __commonJS({
-  "node_modules/iconv-lite/encodings/dbcs-codec.js"(exports) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/dbcs-codec.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports._dbcs = DBCSCodec;
@@ -3506,9 +3506,9 @@ var require_dbcs_codec = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/shiftjis.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/shiftjis.json
 var require_shiftjis = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/shiftjis.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/shiftjis.json"(exports, module) {
     module.exports = [
       ["0", "\0", 128],
       ["a1", "\uFF61", 62],
@@ -3637,9 +3637,9 @@ var require_shiftjis = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/eucjp.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/eucjp.json
 var require_eucjp = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/eucjp.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/eucjp.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127],
       ["8ea1", "\uFF61", 62],
@@ -3825,9 +3825,9 @@ var require_eucjp = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/cp936.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/cp936.json
 var require_cp936 = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/cp936.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/cp936.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127, "\u20AC"],
       ["8140", "\u4E02\u4E04\u4E05\u4E06\u4E0F\u4E12\u4E17\u4E1F\u4E20\u4E21\u4E23\u4E26\u4E29\u4E2E\u4E2F\u4E31\u4E33\u4E35\u4E37\u4E3C\u4E40\u4E41\u4E42\u4E44\u4E46\u4E4A\u4E51\u4E55\u4E57\u4E5A\u4E5B\u4E62\u4E63\u4E64\u4E65\u4E67\u4E68\u4E6A", 5, "\u4E72\u4E74", 9, "\u4E7F", 6, "\u4E87\u4E8A"],
@@ -4095,9 +4095,9 @@ var require_cp936 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/gbk-added.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/gbk-added.json
 var require_gbk_added = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/gbk-added.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/gbk-added.json"(exports, module) {
     module.exports = [
       ["a140", "\uE4C6", 62],
       ["a180", "\uE505", 32],
@@ -4157,16 +4157,16 @@ var require_gbk_added = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/gb18030-ranges.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/gb18030-ranges.json
 var require_gb18030_ranges = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/gb18030-ranges.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/gb18030-ranges.json"(exports, module) {
     module.exports = { uChars: [128, 165, 169, 178, 184, 216, 226, 235, 238, 244, 248, 251, 253, 258, 276, 284, 300, 325, 329, 334, 364, 463, 465, 467, 469, 471, 473, 475, 477, 506, 594, 610, 712, 716, 730, 930, 938, 962, 970, 1026, 1104, 1106, 8209, 8215, 8218, 8222, 8231, 8241, 8244, 8246, 8252, 8365, 8452, 8454, 8458, 8471, 8482, 8556, 8570, 8596, 8602, 8713, 8720, 8722, 8726, 8731, 8737, 8740, 8742, 8748, 8751, 8760, 8766, 8777, 8781, 8787, 8802, 8808, 8816, 8854, 8858, 8870, 8896, 8979, 9322, 9372, 9548, 9588, 9616, 9622, 9634, 9652, 9662, 9672, 9676, 9680, 9702, 9735, 9738, 9793, 9795, 11906, 11909, 11913, 11917, 11928, 11944, 11947, 11951, 11956, 11960, 11964, 11979, 12284, 12292, 12312, 12319, 12330, 12351, 12436, 12447, 12535, 12543, 12586, 12842, 12850, 12964, 13200, 13215, 13218, 13253, 13263, 13267, 13270, 13384, 13428, 13727, 13839, 13851, 14617, 14703, 14801, 14816, 14964, 15183, 15471, 15585, 16471, 16736, 17208, 17325, 17330, 17374, 17623, 17997, 18018, 18212, 18218, 18301, 18318, 18760, 18811, 18814, 18820, 18823, 18844, 18848, 18872, 19576, 19620, 19738, 19887, 40870, 59244, 59336, 59367, 59413, 59417, 59423, 59431, 59437, 59443, 59452, 59460, 59478, 59493, 63789, 63866, 63894, 63976, 63986, 64016, 64018, 64021, 64025, 64034, 64037, 64042, 65074, 65093, 65107, 65112, 65127, 65132, 65375, 65510, 65536], gbChars: [0, 36, 38, 45, 50, 81, 89, 95, 96, 100, 103, 104, 105, 109, 126, 133, 148, 172, 175, 179, 208, 306, 307, 308, 309, 310, 311, 312, 313, 341, 428, 443, 544, 545, 558, 741, 742, 749, 750, 805, 819, 820, 7922, 7924, 7925, 7927, 7934, 7943, 7944, 7945, 7950, 8062, 8148, 8149, 8152, 8164, 8174, 8236, 8240, 8262, 8264, 8374, 8380, 8381, 8384, 8388, 8390, 8392, 8393, 8394, 8396, 8401, 8406, 8416, 8419, 8424, 8437, 8439, 8445, 8482, 8485, 8496, 8521, 8603, 8936, 8946, 9046, 9050, 9063, 9066, 9076, 9092, 9100, 9108, 9111, 9113, 9131, 9162, 9164, 9218, 9219, 11329, 11331, 11334, 11336, 11346, 11361, 11363, 11366, 11370, 11372, 11375, 11389, 11682, 11686, 11687, 11692, 11694, 11714, 11716, 11723, 11725, 11730, 11736, 11982, 11989, 12102, 12336, 12348, 12350, 12384, 12393, 12395, 12397, 12510, 12553, 12851, 12962, 12973, 13738, 13823, 13919, 13933, 14080, 14298, 14585, 14698, 15583, 15847, 16318, 16434, 16438, 16481, 16729, 17102, 17122, 17315, 17320, 17402, 17418, 17859, 17909, 17911, 17915, 17916, 17936, 17939, 17961, 18664, 18703, 18814, 18962, 19043, 33469, 33470, 33471, 33484, 33485, 33490, 33497, 33501, 33505, 33513, 33520, 33536, 33550, 37845, 37921, 37948, 38029, 38038, 38064, 38065, 38066, 38069, 38075, 38076, 38078, 39108, 39109, 39113, 39114, 39115, 39116, 39265, 39394, 189e3] };
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/cp949.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/cp949.json
 var require_cp949 = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/cp949.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/cp949.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127],
       ["8141", "\uAC02\uAC03\uAC05\uAC06\uAC0B", 4, "\uAC18\uAC1E\uAC1F\uAC21\uAC22\uAC23\uAC25", 6, "\uAC2E\uAC32\uAC33\uAC34"],
@@ -4443,9 +4443,9 @@ var require_cp949 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/cp950.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/cp950.json
 var require_cp950 = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/cp950.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/cp950.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127],
       ["a140", "\u3000\uFF0C\u3001\u3002\uFF0E\u2027\uFF1B\uFF1A\uFF1F\uFF01\uFE30\u2026\u2025\uFE50\uFE51\uFE52\xB7\uFE54\uFE55\uFE56\uFE57\uFF5C\u2013\uFE31\u2014\uFE33\u2574\uFE34\uFE4F\uFF08\uFF09\uFE35\uFE36\uFF5B\uFF5D\uFE37\uFE38\u3014\u3015\uFE39\uFE3A\u3010\u3011\uFE3B\uFE3C\u300A\u300B\uFE3D\uFE3E\u3008\u3009\uFE3F\uFE40\u300C\u300D\uFE41\uFE42\u300E\u300F\uFE43\uFE44\uFE59\uFE5A"],
@@ -4626,9 +4626,9 @@ var require_cp950 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/big5-added.json
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/big5-added.json
 var require_big5_added = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/big5-added.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/tables/big5-added.json"(exports, module) {
     module.exports = [
       ["8740", "\u43F0\u4C32\u4603\u45A6\u4578\u{27267}\u4D77\u45B3\u{27CB1}\u4CE2\u{27CC5}\u3B95\u4736\u4744\u4C47\u4C40\u{242BF}\u{23617}\u{27352}\u{26E8B}\u{270D2}\u4C57\u{2A351}\u474F\u45DA\u4C85\u{27C6C}\u4D07\u4AA4\u46A1\u{26B23}\u7225\u{25A54}\u{21A63}\u{23E06}\u{23F61}\u664D\u56FB"],
       ["8767", "\u7D95\u591D\u{28BB9}\u3DF4\u9734\u{27BEF}\u5BDB\u{21D5E}\u5AA4\u3625\u{29EB0}\u5AD1\u5BB7\u5CFC\u676E\u8593\u{29945}\u7461\u749D\u3875\u{21D53}\u{2369E}\u{26021}\u3EEC"],
@@ -4754,9 +4754,9 @@ var require_big5_added = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/dbcs-data.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/dbcs-data.js
 var require_dbcs_data = __commonJS({
-  "node_modules/iconv-lite/encodings/dbcs-data.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/dbcs-data.js"(exports, module) {
     "use strict";
     module.exports = {
       // == Japanese/ShiftJIS ====================================================
@@ -5001,9 +5001,9 @@ var require_dbcs_data = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/index.js
+// ../LogiScan-HUB/node_modules/iconv-lite/encodings/index.js
 var require_encodings = __commonJS({
-  "node_modules/iconv-lite/encodings/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/encodings/index.js"(exports, module) {
     "use strict";
     var mergeModules = require_merge_exports();
     var modules = [
@@ -5026,9 +5026,9 @@ var require_encodings = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/streams.js
+// ../LogiScan-HUB/node_modules/iconv-lite/lib/streams.js
 var require_streams = __commonJS({
-  "node_modules/iconv-lite/lib/streams.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/lib/streams.js"(exports, module) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     module.exports = function(streamModule) {
@@ -5123,9 +5123,9 @@ var require_streams = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/index.js
+// ../LogiScan-HUB/node_modules/iconv-lite/lib/index.js
 var require_lib = __commonJS({
-  "node_modules/iconv-lite/lib/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/iconv-lite/lib/index.js"(exports, module) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     var bomHandling = require_bom_handling();
@@ -5255,9 +5255,9 @@ var require_lib = __commonJS({
   }
 });
 
-// node_modules/unpipe/index.js
+// ../LogiScan-HUB/node_modules/unpipe/index.js
 var require_unpipe = __commonJS({
-  "node_modules/unpipe/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/unpipe/index.js"(exports, module) {
     "use strict";
     module.exports = unpipe;
     function hasPipeDataListeners(stream) {
@@ -5293,9 +5293,9 @@ var require_unpipe = __commonJS({
   }
 });
 
-// node_modules/raw-body/index.js
+// ../LogiScan-HUB/node_modules/raw-body/index.js
 var require_raw_body = __commonJS({
-  "node_modules/raw-body/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/raw-body/index.js"(exports, module) {
     "use strict";
     var asyncHooks = tryRequireAsyncHooks();
     var bytes = require_bytes();
@@ -5482,9 +5482,9 @@ var require_raw_body = __commonJS({
   }
 });
 
-// node_modules/ee-first/index.js
+// ../LogiScan-HUB/node_modules/ee-first/index.js
 var require_ee_first = __commonJS({
-  "node_modules/ee-first/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/ee-first/index.js"(exports, module) {
     "use strict";
     module.exports = first;
     function first(stuff, done) {
@@ -5538,9 +5538,9 @@ var require_ee_first = __commonJS({
   }
 });
 
-// node_modules/on-finished/index.js
+// ../LogiScan-HUB/node_modules/on-finished/index.js
 var require_on_finished = __commonJS({
-  "node_modules/on-finished/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/on-finished/index.js"(exports, module) {
     "use strict";
     module.exports = onFinished;
     module.exports.isFinished = isFinished;
@@ -5642,9 +5642,9 @@ var require_on_finished = __commonJS({
   }
 });
 
-// node_modules/type-is/node_modules/content-type/dist/index.js
+// ../LogiScan-HUB/node_modules/type-is/node_modules/content-type/dist/index.js
 var require_dist = __commonJS({
-  "node_modules/type-is/node_modules/content-type/dist/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/type-is/node_modules/content-type/dist/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.format = format;
@@ -5781,9 +5781,9 @@ var require_dist = __commonJS({
   }
 });
 
-// node_modules/mime-db/db.json
+// ../LogiScan-HUB/node_modules/mime-db/db.json
 var require_db = __commonJS({
-  "node_modules/mime-db/db.json"(exports, module) {
+  "../LogiScan-HUB/node_modules/mime-db/db.json"(exports, module) {
     module.exports = {
       "application/1d-interleaved-parityfec": {
         source: "iana"
@@ -15129,16 +15129,16 @@ var require_db = __commonJS({
   }
 });
 
-// node_modules/mime-db/index.js
+// ../LogiScan-HUB/node_modules/mime-db/index.js
 var require_mime_db = __commonJS({
-  "node_modules/mime-db/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/mime-db/index.js"(exports, module) {
     module.exports = require_db();
   }
 });
 
-// node_modules/mime-types/mimeScore.js
+// ../LogiScan-HUB/node_modules/mime-types/mimeScore.js
 var require_mimeScore = __commonJS({
-  "node_modules/mime-types/mimeScore.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/mime-types/mimeScore.js"(exports, module) {
     var FACET_SCORES = {
       "prs.": 100,
       "x-": 200,
@@ -15180,9 +15180,9 @@ var require_mimeScore = __commonJS({
   }
 });
 
-// node_modules/mime-types/index.js
+// ../LogiScan-HUB/node_modules/mime-types/index.js
 var require_mime_types = __commonJS({
-  "node_modules/mime-types/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/mime-types/index.js"(exports) {
     "use strict";
     var db = require_mime_db();
     var extname = __require("path").extname;
@@ -15286,9 +15286,9 @@ var require_mime_types = __commonJS({
   }
 });
 
-// node_modules/media-typer/index.js
+// ../LogiScan-HUB/node_modules/media-typer/index.js
 var require_media_typer = __commonJS({
-  "node_modules/media-typer/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/media-typer/index.js"(exports) {
     "use strict";
     var SUBTYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_.-]{0,126}$/;
     var TYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126}$/;
@@ -15350,9 +15350,9 @@ var require_media_typer = __commonJS({
   }
 });
 
-// node_modules/type-is/index.js
+// ../LogiScan-HUB/node_modules/type-is/index.js
 var require_type_is = __commonJS({
-  "node_modules/type-is/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/type-is/index.js"(exports, module) {
     "use strict";
     var contentType = require_dist();
     var mime = require_mime_types();
@@ -15441,9 +15441,9 @@ var require_type_is = __commonJS({
   }
 });
 
-// node_modules/body-parser/node_modules/content-type/dist/index.js
+// ../LogiScan-HUB/node_modules/body-parser/node_modules/content-type/dist/index.js
 var require_dist2 = __commonJS({
-  "node_modules/body-parser/node_modules/content-type/dist/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/body-parser/node_modules/content-type/dist/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.format = format;
@@ -15580,9 +15580,9 @@ var require_dist2 = __commonJS({
   }
 });
 
-// node_modules/body-parser/lib/utils.js
+// ../LogiScan-HUB/node_modules/body-parser/lib/utils.js
 var require_utils = __commonJS({
-  "node_modules/body-parser/lib/utils.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/body-parser/lib/utils.js"(exports, module) {
     "use strict";
     var bytes = require_bytes();
     var contentType = require_dist2();
@@ -15632,9 +15632,9 @@ var require_utils = __commonJS({
   }
 });
 
-// node_modules/body-parser/lib/read.js
+// ../LogiScan-HUB/node_modules/body-parser/lib/read.js
 var require_read = __commonJS({
-  "node_modules/body-parser/lib/read.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/body-parser/lib/read.js"(exports, module) {
     "use strict";
     var createError = require_http_errors();
     var getBody = require_raw_body();
@@ -15790,9 +15790,9 @@ var require_read = __commonJS({
   }
 });
 
-// node_modules/body-parser/lib/types/json.js
+// ../LogiScan-HUB/node_modules/body-parser/lib/types/json.js
 var require_json = __commonJS({
-  "node_modules/body-parser/lib/types/json.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/body-parser/lib/types/json.js"(exports, module) {
     "use strict";
     var debug = require_src()("body-parser:json");
     var read = require_read();
@@ -15889,9 +15889,9 @@ var require_json = __commonJS({
   }
 });
 
-// node_modules/body-parser/lib/types/raw.js
+// ../LogiScan-HUB/node_modules/body-parser/lib/types/raw.js
 var require_raw = __commonJS({
-  "node_modules/body-parser/lib/types/raw.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/body-parser/lib/types/raw.js"(exports, module) {
     "use strict";
     var debug = require_src()("body-parser:raw");
     var read = require_read();
@@ -15911,9 +15911,9 @@ var require_raw = __commonJS({
   }
 });
 
-// node_modules/body-parser/lib/types/text.js
+// ../LogiScan-HUB/node_modules/body-parser/lib/types/text.js
 var require_text = __commonJS({
-  "node_modules/body-parser/lib/types/text.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/body-parser/lib/types/text.js"(exports, module) {
     "use strict";
     var debug = require_src()("body-parser:text");
     var read = require_read();
@@ -15928,24 +15928,24 @@ var require_text = __commonJS({
   }
 });
 
-// node_modules/es-errors/type.js
+// ../LogiScan-HUB/node_modules/es-errors/type.js
 var require_type = __commonJS({
-  "node_modules/es-errors/type.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-errors/type.js"(exports, module) {
     "use strict";
     module.exports = TypeError;
   }
 });
 
-// node_modules/object-inspect/util.inspect.js
+// ../LogiScan-HUB/node_modules/object-inspect/util.inspect.js
 var require_util_inspect = __commonJS({
-  "node_modules/object-inspect/util.inspect.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/object-inspect/util.inspect.js"(exports, module) {
     module.exports = __require("util").inspect;
   }
 });
 
-// node_modules/object-inspect/index.js
+// ../LogiScan-HUB/node_modules/object-inspect/index.js
 var require_object_inspect = __commonJS({
-  "node_modules/object-inspect/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/object-inspect/index.js"(exports, module) {
     var hasMap = typeof Map === "function" && Map.prototype;
     var mapSizeDescriptor = Object.getOwnPropertyDescriptor && hasMap ? Object.getOwnPropertyDescriptor(Map.prototype, "size") : null;
     var mapSize = hasMap && mapSizeDescriptor && typeof mapSizeDescriptor.get === "function" ? mapSizeDescriptor.get : null;
@@ -16474,9 +16474,9 @@ var require_object_inspect = __commonJS({
   }
 });
 
-// node_modules/side-channel-list/index.js
+// ../LogiScan-HUB/node_modules/side-channel-list/index.js
 var require_side_channel_list = __commonJS({
-  "node_modules/side-channel-list/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/side-channel-list/index.js"(exports, module) {
     "use strict";
     var inspect = require_object_inspect();
     var $TypeError = require_type();
@@ -16567,113 +16567,113 @@ var require_side_channel_list = __commonJS({
   }
 });
 
-// node_modules/es-object-atoms/index.js
+// ../LogiScan-HUB/node_modules/es-object-atoms/index.js
 var require_es_object_atoms = __commonJS({
-  "node_modules/es-object-atoms/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-object-atoms/index.js"(exports, module) {
     "use strict";
     module.exports = Object;
   }
 });
 
-// node_modules/es-errors/index.js
+// ../LogiScan-HUB/node_modules/es-errors/index.js
 var require_es_errors = __commonJS({
-  "node_modules/es-errors/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-errors/index.js"(exports, module) {
     "use strict";
     module.exports = Error;
   }
 });
 
-// node_modules/es-errors/eval.js
+// ../LogiScan-HUB/node_modules/es-errors/eval.js
 var require_eval = __commonJS({
-  "node_modules/es-errors/eval.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-errors/eval.js"(exports, module) {
     "use strict";
     module.exports = EvalError;
   }
 });
 
-// node_modules/es-errors/range.js
+// ../LogiScan-HUB/node_modules/es-errors/range.js
 var require_range = __commonJS({
-  "node_modules/es-errors/range.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-errors/range.js"(exports, module) {
     "use strict";
     module.exports = RangeError;
   }
 });
 
-// node_modules/es-errors/ref.js
+// ../LogiScan-HUB/node_modules/es-errors/ref.js
 var require_ref = __commonJS({
-  "node_modules/es-errors/ref.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-errors/ref.js"(exports, module) {
     "use strict";
     module.exports = ReferenceError;
   }
 });
 
-// node_modules/es-errors/syntax.js
+// ../LogiScan-HUB/node_modules/es-errors/syntax.js
 var require_syntax = __commonJS({
-  "node_modules/es-errors/syntax.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-errors/syntax.js"(exports, module) {
     "use strict";
     module.exports = SyntaxError;
   }
 });
 
-// node_modules/es-errors/uri.js
+// ../LogiScan-HUB/node_modules/es-errors/uri.js
 var require_uri = __commonJS({
-  "node_modules/es-errors/uri.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-errors/uri.js"(exports, module) {
     "use strict";
     module.exports = URIError;
   }
 });
 
-// node_modules/math-intrinsics/abs.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/abs.js
 var require_abs = __commonJS({
-  "node_modules/math-intrinsics/abs.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/abs.js"(exports, module) {
     "use strict";
     module.exports = Math.abs;
   }
 });
 
-// node_modules/math-intrinsics/floor.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/floor.js
 var require_floor = __commonJS({
-  "node_modules/math-intrinsics/floor.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/floor.js"(exports, module) {
     "use strict";
     module.exports = Math.floor;
   }
 });
 
-// node_modules/math-intrinsics/max.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/max.js
 var require_max = __commonJS({
-  "node_modules/math-intrinsics/max.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/max.js"(exports, module) {
     "use strict";
     module.exports = Math.max;
   }
 });
 
-// node_modules/math-intrinsics/min.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/min.js
 var require_min = __commonJS({
-  "node_modules/math-intrinsics/min.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/min.js"(exports, module) {
     "use strict";
     module.exports = Math.min;
   }
 });
 
-// node_modules/math-intrinsics/pow.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/pow.js
 var require_pow = __commonJS({
-  "node_modules/math-intrinsics/pow.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/pow.js"(exports, module) {
     "use strict";
     module.exports = Math.pow;
   }
 });
 
-// node_modules/math-intrinsics/round.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/round.js
 var require_round = __commonJS({
-  "node_modules/math-intrinsics/round.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/round.js"(exports, module) {
     "use strict";
     module.exports = Math.round;
   }
 });
 
-// node_modules/math-intrinsics/isNaN.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/isNaN.js
 var require_isNaN = __commonJS({
-  "node_modules/math-intrinsics/isNaN.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/isNaN.js"(exports, module) {
     "use strict";
     module.exports = Number.isNaN || function isNaN2(a) {
       return a !== a;
@@ -16681,9 +16681,9 @@ var require_isNaN = __commonJS({
   }
 });
 
-// node_modules/math-intrinsics/sign.js
+// ../LogiScan-HUB/node_modules/math-intrinsics/sign.js
 var require_sign = __commonJS({
-  "node_modules/math-intrinsics/sign.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/math-intrinsics/sign.js"(exports, module) {
     "use strict";
     var $isNaN = require_isNaN();
     module.exports = function sign(number4) {
@@ -16695,17 +16695,17 @@ var require_sign = __commonJS({
   }
 });
 
-// node_modules/gopd/gOPD.js
+// ../LogiScan-HUB/node_modules/gopd/gOPD.js
 var require_gOPD = __commonJS({
-  "node_modules/gopd/gOPD.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/gopd/gOPD.js"(exports, module) {
     "use strict";
     module.exports = Object.getOwnPropertyDescriptor;
   }
 });
 
-// node_modules/gopd/index.js
+// ../LogiScan-HUB/node_modules/gopd/index.js
 var require_gopd = __commonJS({
-  "node_modules/gopd/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/gopd/index.js"(exports, module) {
     "use strict";
     var $gOPD = require_gOPD();
     if ($gOPD) {
@@ -16719,9 +16719,9 @@ var require_gopd = __commonJS({
   }
 });
 
-// node_modules/es-define-property/index.js
+// ../LogiScan-HUB/node_modules/es-define-property/index.js
 var require_es_define_property = __commonJS({
-  "node_modules/es-define-property/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/es-define-property/index.js"(exports, module) {
     "use strict";
     var $defineProperty = Object.defineProperty || false;
     if ($defineProperty) {
@@ -16735,9 +16735,9 @@ var require_es_define_property = __commonJS({
   }
 });
 
-// node_modules/has-symbols/shams.js
+// ../LogiScan-HUB/node_modules/has-symbols/shams.js
 var require_shams = __commonJS({
-  "node_modules/has-symbols/shams.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/has-symbols/shams.js"(exports, module) {
     "use strict";
     module.exports = function hasSymbols() {
       if (typeof Symbol !== "function" || typeof Object.getOwnPropertySymbols !== "function") {
@@ -16790,9 +16790,9 @@ var require_shams = __commonJS({
   }
 });
 
-// node_modules/has-symbols/index.js
+// ../LogiScan-HUB/node_modules/has-symbols/index.js
 var require_has_symbols = __commonJS({
-  "node_modules/has-symbols/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/has-symbols/index.js"(exports, module) {
     "use strict";
     var origSymbol = typeof Symbol !== "undefined" && Symbol;
     var hasSymbolSham = require_shams();
@@ -16814,26 +16814,26 @@ var require_has_symbols = __commonJS({
   }
 });
 
-// node_modules/get-proto/Reflect.getPrototypeOf.js
+// ../LogiScan-HUB/node_modules/get-proto/Reflect.getPrototypeOf.js
 var require_Reflect_getPrototypeOf = __commonJS({
-  "node_modules/get-proto/Reflect.getPrototypeOf.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/get-proto/Reflect.getPrototypeOf.js"(exports, module) {
     "use strict";
     module.exports = typeof Reflect !== "undefined" && Reflect.getPrototypeOf || null;
   }
 });
 
-// node_modules/get-proto/Object.getPrototypeOf.js
+// ../LogiScan-HUB/node_modules/get-proto/Object.getPrototypeOf.js
 var require_Object_getPrototypeOf = __commonJS({
-  "node_modules/get-proto/Object.getPrototypeOf.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/get-proto/Object.getPrototypeOf.js"(exports, module) {
     "use strict";
     var $Object = require_es_object_atoms();
     module.exports = $Object.getPrototypeOf || null;
   }
 });
 
-// node_modules/function-bind/implementation.js
+// ../LogiScan-HUB/node_modules/function-bind/implementation.js
 var require_implementation = __commonJS({
-  "node_modules/function-bind/implementation.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/function-bind/implementation.js"(exports, module) {
     "use strict";
     var ERROR_MESSAGE = "Function.prototype.bind called on incompatible ";
     var toStr = Object.prototype.toString;
@@ -16907,42 +16907,42 @@ var require_implementation = __commonJS({
   }
 });
 
-// node_modules/function-bind/index.js
+// ../LogiScan-HUB/node_modules/function-bind/index.js
 var require_function_bind = __commonJS({
-  "node_modules/function-bind/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/function-bind/index.js"(exports, module) {
     "use strict";
     var implementation = require_implementation();
     module.exports = Function.prototype.bind || implementation;
   }
 });
 
-// node_modules/call-bind-apply-helpers/functionCall.js
+// ../LogiScan-HUB/node_modules/call-bind-apply-helpers/functionCall.js
 var require_functionCall = __commonJS({
-  "node_modules/call-bind-apply-helpers/functionCall.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/call-bind-apply-helpers/functionCall.js"(exports, module) {
     "use strict";
     module.exports = Function.prototype.call;
   }
 });
 
-// node_modules/call-bind-apply-helpers/functionApply.js
+// ../LogiScan-HUB/node_modules/call-bind-apply-helpers/functionApply.js
 var require_functionApply = __commonJS({
-  "node_modules/call-bind-apply-helpers/functionApply.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/call-bind-apply-helpers/functionApply.js"(exports, module) {
     "use strict";
     module.exports = Function.prototype.apply;
   }
 });
 
-// node_modules/call-bind-apply-helpers/reflectApply.js
+// ../LogiScan-HUB/node_modules/call-bind-apply-helpers/reflectApply.js
 var require_reflectApply = __commonJS({
-  "node_modules/call-bind-apply-helpers/reflectApply.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/call-bind-apply-helpers/reflectApply.js"(exports, module) {
     "use strict";
     module.exports = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
   }
 });
 
-// node_modules/call-bind-apply-helpers/actualApply.js
+// ../LogiScan-HUB/node_modules/call-bind-apply-helpers/actualApply.js
 var require_actualApply = __commonJS({
-  "node_modules/call-bind-apply-helpers/actualApply.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/call-bind-apply-helpers/actualApply.js"(exports, module) {
     "use strict";
     var bind = require_function_bind();
     var $apply = require_functionApply();
@@ -16952,9 +16952,9 @@ var require_actualApply = __commonJS({
   }
 });
 
-// node_modules/call-bind-apply-helpers/index.js
+// ../LogiScan-HUB/node_modules/call-bind-apply-helpers/index.js
 var require_call_bind_apply_helpers = __commonJS({
-  "node_modules/call-bind-apply-helpers/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/call-bind-apply-helpers/index.js"(exports, module) {
     "use strict";
     var bind = require_function_bind();
     var $TypeError = require_type();
@@ -16969,9 +16969,9 @@ var require_call_bind_apply_helpers = __commonJS({
   }
 });
 
-// node_modules/dunder-proto/get.js
+// ../LogiScan-HUB/node_modules/dunder-proto/get.js
 var require_get = __commonJS({
-  "node_modules/dunder-proto/get.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/dunder-proto/get.js"(exports, module) {
     "use strict";
     var callBind = require_call_bind_apply_helpers();
     var gOPD = require_gopd();
@@ -17000,9 +17000,9 @@ var require_get = __commonJS({
   }
 });
 
-// node_modules/get-proto/index.js
+// ../LogiScan-HUB/node_modules/get-proto/index.js
 var require_get_proto = __commonJS({
-  "node_modules/get-proto/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/get-proto/index.js"(exports, module) {
     "use strict";
     var reflectGetProto = require_Reflect_getPrototypeOf();
     var originalGetProto = require_Object_getPrototypeOf();
@@ -17020,9 +17020,9 @@ var require_get_proto = __commonJS({
   }
 });
 
-// node_modules/hasown/index.js
+// ../LogiScan-HUB/node_modules/hasown/index.js
 var require_hasown = __commonJS({
-  "node_modules/hasown/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/hasown/index.js"(exports, module) {
     "use strict";
     var call = Function.prototype.call;
     var $hasOwn = Object.prototype.hasOwnProperty;
@@ -17031,9 +17031,9 @@ var require_hasown = __commonJS({
   }
 });
 
-// node_modules/get-intrinsic/index.js
+// ../LogiScan-HUB/node_modules/get-intrinsic/index.js
 var require_get_intrinsic = __commonJS({
-  "node_modules/get-intrinsic/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/get-intrinsic/index.js"(exports, module) {
     "use strict";
     var undefined2;
     var $Object = require_es_object_atoms();
@@ -17362,9 +17362,9 @@ var require_get_intrinsic = __commonJS({
   }
 });
 
-// node_modules/call-bound/index.js
+// ../LogiScan-HUB/node_modules/call-bound/index.js
 var require_call_bound = __commonJS({
-  "node_modules/call-bound/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/call-bound/index.js"(exports, module) {
     "use strict";
     var GetIntrinsic = require_get_intrinsic();
     var callBindBasic = require_call_bind_apply_helpers();
@@ -17385,9 +17385,9 @@ var require_call_bound = __commonJS({
   }
 });
 
-// node_modules/side-channel-map/index.js
+// ../LogiScan-HUB/node_modules/side-channel-map/index.js
 var require_side_channel_map = __commonJS({
-  "node_modules/side-channel-map/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/side-channel-map/index.js"(exports, module) {
     "use strict";
     var GetIntrinsic = require_get_intrinsic();
     var callBound = require_call_bound();
@@ -17441,9 +17441,9 @@ var require_side_channel_map = __commonJS({
   }
 });
 
-// node_modules/side-channel-weakmap/index.js
+// ../LogiScan-HUB/node_modules/side-channel-weakmap/index.js
 var require_side_channel_weakmap = __commonJS({
-  "node_modules/side-channel-weakmap/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/side-channel-weakmap/index.js"(exports, module) {
     "use strict";
     var GetIntrinsic = require_get_intrinsic();
     var callBound = require_call_bound();
@@ -17514,9 +17514,9 @@ var require_side_channel_weakmap = __commonJS({
   }
 });
 
-// node_modules/side-channel/index.js
+// ../LogiScan-HUB/node_modules/side-channel/index.js
 var require_side_channel = __commonJS({
-  "node_modules/side-channel/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/side-channel/index.js"(exports, module) {
     "use strict";
     var $TypeError = require_type();
     var inspect = require_object_inspect();
@@ -17554,9 +17554,9 @@ var require_side_channel = __commonJS({
   }
 });
 
-// node_modules/qs/lib/formats.js
+// ../LogiScan-HUB/node_modules/qs/lib/formats.js
 var require_formats = __commonJS({
-  "node_modules/qs/lib/formats.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/qs/lib/formats.js"(exports, module) {
     "use strict";
     var replace = String.prototype.replace;
     var percentTwenties = /%20/g;
@@ -17580,9 +17580,9 @@ var require_formats = __commonJS({
   }
 });
 
-// node_modules/qs/lib/utils.js
+// ../LogiScan-HUB/node_modules/qs/lib/utils.js
 var require_utils2 = __commonJS({
-  "node_modules/qs/lib/utils.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/qs/lib/utils.js"(exports, module) {
     "use strict";
     var formats = require_formats();
     var getSideChannel = require_side_channel();
@@ -17886,9 +17886,9 @@ var require_utils2 = __commonJS({
   }
 });
 
-// node_modules/qs/lib/stringify.js
+// ../LogiScan-HUB/node_modules/qs/lib/stringify.js
 var require_stringify = __commonJS({
-  "node_modules/qs/lib/stringify.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/qs/lib/stringify.js"(exports, module) {
     "use strict";
     var getSideChannel = require_side_channel();
     var utils = require_utils2();
@@ -18183,9 +18183,9 @@ var require_stringify = __commonJS({
   }
 });
 
-// node_modules/qs/lib/parse.js
+// ../LogiScan-HUB/node_modules/qs/lib/parse.js
 var require_parse = __commonJS({
-  "node_modules/qs/lib/parse.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/qs/lib/parse.js"(exports, module) {
     "use strict";
     var utils = require_utils2();
     var has = Object.prototype.hasOwnProperty;
@@ -18511,9 +18511,9 @@ var require_parse = __commonJS({
   }
 });
 
-// node_modules/qs/lib/index.js
+// ../LogiScan-HUB/node_modules/qs/lib/index.js
 var require_lib2 = __commonJS({
-  "node_modules/qs/lib/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/qs/lib/index.js"(exports, module) {
     "use strict";
     var stringify = require_stringify();
     var parse4 = require_parse();
@@ -18526,9 +18526,9 @@ var require_lib2 = __commonJS({
   }
 });
 
-// node_modules/body-parser/lib/types/urlencoded.js
+// ../LogiScan-HUB/node_modules/body-parser/lib/types/urlencoded.js
 var require_urlencoded = __commonJS({
-  "node_modules/body-parser/lib/types/urlencoded.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/body-parser/lib/types/urlencoded.js"(exports, module) {
     "use strict";
     var createError = require_http_errors();
     var debug = require_src()("body-parser:urlencoded");
@@ -18612,9 +18612,9 @@ var require_urlencoded = __commonJS({
   }
 });
 
-// node_modules/body-parser/index.js
+// ../LogiScan-HUB/node_modules/body-parser/index.js
 var require_body_parser = __commonJS({
-  "node_modules/body-parser/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/body-parser/index.js"(exports, module) {
     "use strict";
     exports = module.exports = bodyParser;
     exports.json = require_json();
@@ -18627,9 +18627,9 @@ var require_body_parser = __commonJS({
   }
 });
 
-// node_modules/merge-descriptors/index.js
+// ../LogiScan-HUB/node_modules/merge-descriptors/index.js
 var require_merge_descriptors = __commonJS({
-  "node_modules/merge-descriptors/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/merge-descriptors/index.js"(exports, module) {
     "use strict";
     function mergeDescriptors(destination, source, overwrite = true) {
       if (!destination) {
@@ -18651,9 +18651,9 @@ var require_merge_descriptors = __commonJS({
   }
 });
 
-// node_modules/encodeurl/index.js
+// ../LogiScan-HUB/node_modules/encodeurl/index.js
 var require_encodeurl = __commonJS({
-  "node_modules/encodeurl/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/encodeurl/index.js"(exports, module) {
     "use strict";
     module.exports = encodeUrl;
     var ENCODE_CHARS_REGEXP = /(?:[^\x21\x23-\x3B\x3D\x3F-\x5F\x61-\x7A\x7C\x7E]|%(?:[^0-9A-Fa-f]|[0-9A-Fa-f][^0-9A-Fa-f]|$))+/g;
@@ -18665,9 +18665,9 @@ var require_encodeurl = __commonJS({
   }
 });
 
-// node_modules/escape-html/index.js
+// ../LogiScan-HUB/node_modules/escape-html/index.js
 var require_escape_html = __commonJS({
-  "node_modules/escape-html/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/escape-html/index.js"(exports, module) {
     "use strict";
     var matchHtmlRegExp = /["'&<>]/;
     module.exports = escapeHtml;
@@ -18712,9 +18712,9 @@ var require_escape_html = __commonJS({
   }
 });
 
-// node_modules/parseurl/index.js
+// ../LogiScan-HUB/node_modules/parseurl/index.js
 var require_parseurl = __commonJS({
-  "node_modules/parseurl/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/parseurl/index.js"(exports, module) {
     "use strict";
     var url2 = __require("url");
     var parse4 = url2.parse;
@@ -18796,9 +18796,9 @@ var require_parseurl = __commonJS({
   }
 });
 
-// node_modules/finalhandler/index.js
+// ../LogiScan-HUB/node_modules/finalhandler/index.js
 var require_finalhandler = __commonJS({
-  "node_modules/finalhandler/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/finalhandler/index.js"(exports, module) {
     "use strict";
     var debug = require_src()("finalhandler");
     var encodeUrl = require_encodeurl();
@@ -18923,9 +18923,9 @@ var require_finalhandler = __commonJS({
   }
 });
 
-// node_modules/express/lib/view.js
+// ../LogiScan-HUB/node_modules/express/lib/view.js
 var require_view = __commonJS({
-  "node_modules/express/lib/view.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/express/lib/view.js"(exports, module) {
     "use strict";
     var debug = require_src()("express:view");
     var path = __require("node:path");
@@ -19017,9 +19017,9 @@ var require_view = __commonJS({
   }
 });
 
-// node_modules/content-type/index.js
+// ../LogiScan-HUB/node_modules/content-type/index.js
 var require_content_type = __commonJS({
-  "node_modules/content-type/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/content-type/index.js"(exports) {
     "use strict";
     var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
     var TEXT_REGEXP = /^[\u000b\u0020-\u007e\u0080-\u00ff]+$/;
@@ -19121,9 +19121,9 @@ var require_content_type = __commonJS({
   }
 });
 
-// node_modules/etag/index.js
+// ../LogiScan-HUB/node_modules/etag/index.js
 var require_etag = __commonJS({
-  "node_modules/etag/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/etag/index.js"(exports, module) {
     "use strict";
     module.exports = etag;
     var crypto = __require("crypto");
@@ -19163,9 +19163,9 @@ var require_etag = __commonJS({
   }
 });
 
-// node_modules/forwarded/index.js
+// ../LogiScan-HUB/node_modules/forwarded/index.js
 var require_forwarded = __commonJS({
-  "node_modules/forwarded/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/forwarded/index.js"(exports, module) {
     "use strict";
     module.exports = forwarded;
     function forwarded(req) {
@@ -19210,9 +19210,9 @@ var require_forwarded = __commonJS({
   }
 });
 
-// node_modules/ipaddr.js/lib/ipaddr.js
+// ../LogiScan-HUB/node_modules/ipaddr.js/lib/ipaddr.js
 var require_ipaddr = __commonJS({
-  "node_modules/ipaddr.js/lib/ipaddr.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/ipaddr.js/lib/ipaddr.js"(exports, module) {
     (function() {
       var expandIPv6, ipaddr, ipv4Part, ipv4Regexes, ipv6Part, ipv6Regexes, matchCIDR, root, zoneIndex;
       ipaddr = {};
@@ -19832,9 +19832,9 @@ var require_ipaddr = __commonJS({
   }
 });
 
-// node_modules/proxy-addr/index.js
+// ../LogiScan-HUB/node_modules/proxy-addr/index.js
 var require_proxy_addr = __commonJS({
-  "node_modules/proxy-addr/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/proxy-addr/index.js"(exports, module) {
     "use strict";
     module.exports = proxyaddr;
     module.exports.all = alladdrs;
@@ -20007,9 +20007,9 @@ var require_proxy_addr = __commonJS({
   }
 });
 
-// node_modules/express/lib/utils.js
+// ../LogiScan-HUB/node_modules/express/lib/utils.js
 var require_utils3 = __commonJS({
-  "node_modules/express/lib/utils.js"(exports) {
+  "../LogiScan-HUB/node_modules/express/lib/utils.js"(exports) {
     "use strict";
     var { METHODS } = __require("node:http");
     var contentType = require_content_type();
@@ -20134,9 +20134,9 @@ var require_utils3 = __commonJS({
   }
 });
 
-// node_modules/wrappy/wrappy.js
+// ../LogiScan-HUB/node_modules/wrappy/wrappy.js
 var require_wrappy = __commonJS({
-  "node_modules/wrappy/wrappy.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/wrappy/wrappy.js"(exports, module) {
     module.exports = wrappy;
     function wrappy(fn, cb) {
       if (fn && cb) return wrappy(fn)(cb);
@@ -20164,9 +20164,9 @@ var require_wrappy = __commonJS({
   }
 });
 
-// node_modules/once/once.js
+// ../LogiScan-HUB/node_modules/once/once.js
 var require_once = __commonJS({
-  "node_modules/once/once.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/once/once.js"(exports, module) {
     var wrappy = require_wrappy();
     module.exports = wrappy(once);
     module.exports.strict = wrappy(onceStrict);
@@ -20208,9 +20208,9 @@ var require_once = __commonJS({
   }
 });
 
-// node_modules/is-promise/index.js
+// ../LogiScan-HUB/node_modules/is-promise/index.js
 var require_is_promise = __commonJS({
-  "node_modules/is-promise/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/is-promise/index.js"(exports, module) {
     module.exports = isPromise;
     module.exports.default = isPromise;
     function isPromise(obj) {
@@ -20219,9 +20219,9 @@ var require_is_promise = __commonJS({
   }
 });
 
-// node_modules/path-to-regexp/dist/index.js
+// ../LogiScan-HUB/node_modules/path-to-regexp/dist/index.js
 var require_dist3 = __commonJS({
-  "node_modules/path-to-regexp/dist/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/path-to-regexp/dist/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PathError = exports.TokenData = void 0;
@@ -20588,9 +20588,9 @@ var require_dist3 = __commonJS({
   }
 });
 
-// node_modules/router/lib/layer.js
+// ../LogiScan-HUB/node_modules/router/lib/layer.js
 var require_layer = __commonJS({
-  "node_modules/router/lib/layer.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/router/lib/layer.js"(exports, module) {
     "use strict";
     var isPromise = require_is_promise();
     var pathRegexp = require_dist3();
@@ -20738,9 +20738,9 @@ var require_layer = __commonJS({
   }
 });
 
-// node_modules/router/lib/route.js
+// ../LogiScan-HUB/node_modules/router/lib/route.js
 var require_route = __commonJS({
-  "node_modules/router/lib/route.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/router/lib/route.js"(exports, module) {
     "use strict";
     var debug = require_src()("router:route");
     var Layer = require_layer();
@@ -20858,9 +20858,9 @@ var require_route = __commonJS({
   }
 });
 
-// node_modules/router/index.js
+// ../LogiScan-HUB/node_modules/router/index.js
 var require_router = __commonJS({
-  "node_modules/router/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/router/index.js"(exports, module) {
     "use strict";
     var isPromise = require_is_promise();
     var Layer = require_layer();
@@ -21256,9 +21256,9 @@ var require_router = __commonJS({
   }
 });
 
-// node_modules/express/lib/application.js
+// ../LogiScan-HUB/node_modules/express/lib/application.js
 var require_application = __commonJS({
-  "node_modules/express/lib/application.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/express/lib/application.js"(exports, module) {
     "use strict";
     var finalhandler = require_finalhandler();
     var debug = require_src()("express:application");
@@ -21517,9 +21517,9 @@ var require_application = __commonJS({
   }
 });
 
-// node_modules/negotiator/node_modules/content-type/dist/index.js
+// ../LogiScan-HUB/node_modules/negotiator/node_modules/content-type/dist/index.js
 var require_dist4 = __commonJS({
-  "node_modules/negotiator/node_modules/content-type/dist/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/negotiator/node_modules/content-type/dist/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.format = format;
@@ -21656,9 +21656,9 @@ var require_dist4 = __commonJS({
   }
 });
 
-// node_modules/negotiator/lib/accept.js
+// ../LogiScan-HUB/node_modules/negotiator/lib/accept.js
 var require_accept = __commonJS({
-  "node_modules/negotiator/lib/accept.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/negotiator/lib/accept.js"(exports, module) {
     "use strict";
     var contentType = require_dist4();
     module.exports = parseAccept;
@@ -21684,9 +21684,9 @@ var require_accept = __commonJS({
   }
 });
 
-// node_modules/negotiator/lib/charset.js
+// ../LogiScan-HUB/node_modules/negotiator/lib/charset.js
 var require_charset = __commonJS({
-  "node_modules/negotiator/lib/charset.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/negotiator/lib/charset.js"(exports, module) {
     "use strict";
     var parseAccept = require_accept();
     module.exports = preferredCharsets;
@@ -21756,9 +21756,9 @@ var require_charset = __commonJS({
   }
 });
 
-// node_modules/negotiator/lib/encoding.js
+// ../LogiScan-HUB/node_modules/negotiator/lib/encoding.js
 var require_encoding = __commonJS({
-  "node_modules/negotiator/lib/encoding.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/negotiator/lib/encoding.js"(exports, module) {
     "use strict";
     var parseAccept = require_accept();
     module.exports = preferredEncodings;
@@ -21856,9 +21856,9 @@ var require_encoding = __commonJS({
   }
 });
 
-// node_modules/negotiator/lib/language.js
+// ../LogiScan-HUB/node_modules/negotiator/lib/language.js
 var require_language = __commonJS({
-  "node_modules/negotiator/lib/language.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/negotiator/lib/language.js"(exports, module) {
     "use strict";
     var contentType = require_dist4();
     var parseAccept = require_accept();
@@ -21940,9 +21940,9 @@ var require_language = __commonJS({
   }
 });
 
-// node_modules/negotiator/lib/mediaType.js
+// ../LogiScan-HUB/node_modules/negotiator/lib/mediaType.js
 var require_mediaType = __commonJS({
-  "node_modules/negotiator/lib/mediaType.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/negotiator/lib/mediaType.js"(exports, module) {
     "use strict";
     var contentType = require_dist4();
     var parseAcceptHeader = require_accept();
@@ -22037,9 +22037,9 @@ var require_mediaType = __commonJS({
   }
 });
 
-// node_modules/negotiator/index.js
+// ../LogiScan-HUB/node_modules/negotiator/index.js
 var require_negotiator = __commonJS({
-  "node_modules/negotiator/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/negotiator/index.js"(exports, module) {
     "use strict";
     var preferredCharsets = require_charset();
     var preferredEncodings = require_encoding();
@@ -22093,9 +22093,9 @@ var require_negotiator = __commonJS({
   }
 });
 
-// node_modules/accepts/index.js
+// ../LogiScan-HUB/node_modules/accepts/index.js
 var require_accepts = __commonJS({
-  "node_modules/accepts/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/accepts/index.js"(exports, module) {
     "use strict";
     var Negotiator = require_negotiator();
     var mime = require_mime_types();
@@ -22174,9 +22174,9 @@ var require_accepts = __commonJS({
   }
 });
 
-// node_modules/fresh/index.js
+// ../LogiScan-HUB/node_modules/fresh/index.js
 var require_fresh = __commonJS({
-  "node_modules/fresh/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/fresh/index.js"(exports, module) {
     "use strict";
     var CACHE_CONTROL_NO_CACHE_REGEXP = /(?:^|,)\s*?no-cache\s*?(?:,|$)/;
     module.exports = fresh;
@@ -22246,9 +22246,9 @@ var require_fresh = __commonJS({
   }
 });
 
-// node_modules/range-parser/index.js
+// ../LogiScan-HUB/node_modules/range-parser/index.js
 var require_range_parser = __commonJS({
-  "node_modules/range-parser/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/range-parser/index.js"(exports, module) {
     "use strict";
     module.exports = rangeParser;
     function rangeParser(size, str2, options) {
@@ -22339,9 +22339,9 @@ var require_range_parser = __commonJS({
   }
 });
 
-// node_modules/express/lib/request.js
+// ../LogiScan-HUB/node_modules/express/lib/request.js
 var require_request = __commonJS({
-  "node_modules/express/lib/request.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/express/lib/request.js"(exports, module) {
     "use strict";
     var accepts = require_accepts();
     var isIP = __require("node:net").isIP;
@@ -22487,9 +22487,9 @@ var require_request = __commonJS({
   }
 });
 
-// node_modules/content-disposition/index.js
+// ../LogiScan-HUB/node_modules/content-disposition/index.js
 var require_content_disposition = __commonJS({
-  "node_modules/content-disposition/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/content-disposition/index.js"(exports, module) {
     "use strict";
     module.exports = contentDisposition;
     module.exports.parse = parse4;
@@ -22696,9 +22696,9 @@ var require_content_disposition = __commonJS({
   }
 });
 
-// node_modules/cookie-signature/index.js
+// ../LogiScan-HUB/node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
-  "node_modules/cookie-signature/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/cookie-signature/index.js"(exports) {
     var crypto = __require("crypto");
     exports.sign = function(val, secret) {
       if ("string" != typeof val) throw new TypeError("Cookie value must be provided as a string.");
@@ -22714,9 +22714,9 @@ var require_cookie_signature = __commonJS({
   }
 });
 
-// node_modules/cookie/index.js
+// ../LogiScan-HUB/node_modules/cookie/index.js
 var require_cookie = __commonJS({
-  "node_modules/cookie/index.js"(exports) {
+  "../LogiScan-HUB/node_modules/cookie/index.js"(exports) {
     "use strict";
     exports.parse = parse4;
     exports.serialize = serialize;
@@ -22880,9 +22880,9 @@ var require_cookie = __commonJS({
   }
 });
 
-// node_modules/send/index.js
+// ../LogiScan-HUB/node_modules/send/index.js
 var require_send = __commonJS({
-  "node_modules/send/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/send/index.js"(exports, module) {
     "use strict";
     var createError = require_http_errors();
     var debug = require_src()("send");
@@ -23363,9 +23363,9 @@ var require_send = __commonJS({
   }
 });
 
-// node_modules/vary/index.js
+// ../LogiScan-HUB/node_modules/vary/index.js
 var require_vary = __commonJS({
-  "node_modules/vary/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/vary/index.js"(exports, module) {
     "use strict";
     module.exports = vary;
     module.exports.append = append;
@@ -23436,9 +23436,9 @@ var require_vary = __commonJS({
   }
 });
 
-// node_modules/express/lib/response.js
+// ../LogiScan-HUB/node_modules/express/lib/response.js
 var require_response = __commonJS({
-  "node_modules/express/lib/response.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/express/lib/response.js"(exports, module) {
     "use strict";
     var contentDisposition = require_content_disposition();
     var createError = require_http_errors();
@@ -23906,9 +23906,9 @@ var require_response = __commonJS({
   }
 });
 
-// node_modules/serve-static/index.js
+// ../LogiScan-HUB/node_modules/serve-static/index.js
 var require_serve_static = __commonJS({
-  "node_modules/serve-static/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/serve-static/index.js"(exports, module) {
     "use strict";
     var encodeUrl = require_encodeurl();
     var escapeHtml = require_escape_html();
@@ -24010,9 +24010,9 @@ var require_serve_static = __commonJS({
   }
 });
 
-// node_modules/express/lib/express.js
+// ../LogiScan-HUB/node_modules/express/lib/express.js
 var require_express = __commonJS({
-  "node_modules/express/lib/express.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/express/lib/express.js"(exports, module) {
     "use strict";
     var bodyParser = require_body_parser();
     var EventEmitter = __require("node:events").EventEmitter;
@@ -24050,9 +24050,9 @@ var require_express = __commonJS({
   }
 });
 
-// node_modules/express/index.js
+// ../LogiScan-HUB/node_modules/express/index.js
 var require_express2 = __commonJS({
-  "node_modules/express/index.js"(exports, module) {
+  "../LogiScan-HUB/node_modules/express/index.js"(exports, module) {
     "use strict";
     module.exports = require_express();
   }
@@ -24061,29 +24061,141 @@ var require_express2 = __commonJS({
 // src/server/vercel.ts
 var import_express3 = __toESM(require_express2(), 1);
 
-// src/infrastructure/contexto.ts
-import { randomUUID } from "node:crypto";
-import { readFileSync as readFileSync2 } from "node:fs";
+// src/domain/destino/texto.ts
+var MARCAS_COMBINANTES = /[̀-ͯ]/g;
+function dobrarAcentos(texto3) {
+  let saida = "";
+  for (const ch of texto3.normalize("NFC")) {
+    const base2 = ch.normalize("NFD").replace(MARCAS_COMBINANTES, "");
+    saida += base2.length === ch.length ? base2 : ch;
+  }
+  return saida;
+}
+function limparEspacos(texto3) {
+  return (texto3 ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
+}
+function chaveTexto(texto3) {
+  return dobrarAcentos(texto3 ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function capitalizarInicial(texto3) {
+  return texto3 ? texto3.charAt(0).toUpperCase() + texto3.slice(1) : texto3;
+}
 
-// src/domain/contas.ts
-var PAPEIS = ["AJUDANTE", "ADMIN", "ADMIN_AJUDANTE"];
-var SUFIXO_USUARIO = "@logiscan.log";
-var temAdmin = (p) => p === "ADMIN" || p === "ADMIN_AJUDANTE";
-var temAjudante = (p) => p === "AJUDANTE" || p === "ADMIN_AJUDANTE";
-function publica(c) {
-  const { pinHash, ativacaoHash: _a3, ativacaoExpiraEm: _e, ...resto } = c;
-  return { ...resto, temPin: pinHash !== null };
+// src/domain/listaAssociacao.ts
+var SEM_NOME = "Morador";
+var LIGACOES = /* @__PURE__ */ new Set(["de", "da", "do", "das", "dos", "e"]);
+function nomeParaLista(nome) {
+  return nome.split(" ").map((palavra, i) => {
+    if (!palavra) return palavra;
+    const toda = palavra === palavra.toUpperCase() && palavra !== palavra.toLowerCase();
+    const base2 = toda ? palavra.toLowerCase() : palavra;
+    if (i > 0 && LIGACOES.has(base2.toLowerCase())) return base2.toLowerCase();
+    return base2.charAt(0).toUpperCase() + base2.slice(1);
+  }).join(" ");
 }
-function normalizarUsuario(bruto) {
-  let u = bruto.trim().toLowerCase();
-  if (u.endsWith(SUFIXO_USUARIO)) u = u.slice(0, -SUFIXO_USUARIO.length);
-  return u.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "");
+function agruparPessoas(pacotes) {
+  const porNome = /* @__PURE__ */ new Map();
+  for (const p of pacotes) {
+    const nome = nomeParaLista(p.destinatario.replace(/\s+/g, " ").trim() || SEM_NOME);
+    const chave = chaveTexto(nome) || chaveTexto(SEM_NOME);
+    if (!porNome.has(chave)) porNome.set(chave, { nome, pacotes: 0, pacoteIds: [], ruas: [] });
+    const g = porNome.get(chave);
+    g.pacotes++;
+    g.pacoteIds.push(p.id);
+    if (p.rua && !g.ruas.includes(p.rua)) g.ruas.push(p.rua);
+  }
+  return [...porNome.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
 }
-function erroDeUsuario(usuario) {
-  if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) return "o usu\xE1rio deve ter de 3 a 30 letras (sem acento), n\xFAmeros, ponto, tra\xE7o ou sublinhado";
-  return null;
+function dataEHoraSP(agora) {
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(agora);
+  const v = (tipo) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${v("day")}/${v("month")}/${v("year")} \xE0s ${v("hour")}:${v("minute")}`;
 }
-var PIN_VALIDO = /^\d{6}$/;
+
+// src/domain/fechamento.ts
+function situacaoDoFechamento(total, entregues, insucessos) {
+  if (total > 0 && entregues === total) return "PERFEITA";
+  if (total > 0 && entregues + insucessos === total) return "CONCLUIDA";
+  return "PARCIAL";
+}
+var plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+var TIPOS_DE_RECEBEDOR = {
+  proprio_morador: "pelo pr\xF3prio morador",
+  morador: "pelo morador",
+  vizinho: "por um vizinho",
+  portaria: "pela portaria",
+  porteiro: "pelo porteiro",
+  familiar: "por um familiar",
+  funcionario: "por um funcion\xE1rio"
+};
+function fraseDoRecebedor(r) {
+  if (!r) return "Recebedor n\xE3o informado";
+  const bruto = r.tipo.replace(/_/g, " ").trim();
+  const tipo = TIPOS_DE_RECEBEDOR[r.tipo.trim().toLowerCase()] ?? (bruto ? `por ${bruto}` : "por quem estava");
+  const nome = r.detalhes.trim();
+  const dobrar = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s_]+/g, "");
+  const repete = [r.tipo, tipo, tipo.replace(/^(por|pelo|pela) (um |uma )?/, "")].some((t) => dobrar(t) === dobrar(nome));
+  return `Recebido ${tipo}${nome && !repete ? `: ${nome}` : ""}`;
+}
+var enderecoCurto = (e) => `${e.rua}, ${e.numero || "S/N"}${e.complemento ? ` \xB7 ${e.complemento}` : ""}`;
+var DEPOIS = { amanha: "ficou para amanh\xE3", galpao: "voltou ao galp\xE3o" };
+function textoDoRelatorioDoDia(e) {
+  const dia = `${e.dataRef.slice(8, 10)}/${e.dataRef.slice(5, 7)}/${e.dataRef.slice(0, 4)}`;
+  const total = e.rotas.reduce((n, r) => n + r.total, 0);
+  const entregues = e.rotas.reduce((n, r) => n + r.entregues, 0);
+  const falhas = e.rotas.flatMap((r) => r.falhas.map((x) => ({ ...x, quem: r.ajudante.nome })));
+  const linhas = [
+    `\u{1F4CB} *Relat\xF3rio do dia \u2014 ${dia}*${e.teste ? " (dia de teste)" : ""}`,
+    `\u2705 *Entregues:* ${entregues} de ${total} em ${plural(e.rotas.length, "rota", "rotas")}`
+  ];
+  if (falhas.length > 0) linhas.push(`\u26A0\uFE0F *N\xE3o entregues:* ${falhas.length}`);
+  if (e.semResponsavel && e.semResponsavel.pacotes > 0) {
+    linhas.push(`\u{1F4E6} *Nas caixas sem ajudante:* ${e.semResponsavel.pacotes} (${DEPOIS[e.semResponsavel.destino]})`);
+  }
+  linhas.push("", "*Por ajudante:*");
+  for (const r of e.rotas) {
+    const selo = r.situacao === "PERFEITA" ? " \u{1F3C6} rota perfeita" : "";
+    linhas.push(`- *${r.ajudante.nome}*: ${r.entregues} de ${r.total}${r.insucessos ? ` \xB7 ${plural(r.insucessos, "insucesso", "insucessos")}` : ""}${r.semDesfecho ? ` \xB7 ${r.semDesfecho} sem registro` : ""}${selo}`);
+  }
+  if (falhas.length > 0) {
+    linhas.push("", "*O que ficou de fora:*");
+    for (const x of falhas) {
+      const motivo = x.situacao === "INSUCESSO" ? `insucesso${x.motivo ? `: ${x.motivo}` : ""}` : "sem registro na rota";
+      linhas.push(`- *${x.destinatario || "Morador"}* \u2014 ${enderecoCurto(x)} (${x.quem} \xB7 ${motivo}${x.depois ? ` \xB7 ${DEPOIS[x.depois]}` : ""})`);
+    }
+  }
+  return linhas.join("\n");
+}
+
+// src/domain/legenda.ts
+var LIMITE_DA_LEGENDA = 1024;
+function legendaDoArquivo(pacotes) {
+  if (pacotes.length === 0) return { legenda: "Foto sem pacote", resto: null };
+  const [p] = pacotes;
+  const rodape = `${fraseDoRecebedor(p.recebedor)}
+${p.ajudante} \xB7 ${dataEHoraSP(new Date(p.quando))}`;
+  if (pacotes.length === 1) return { legenda: cortar(`${p.codigo}
+${p.destinatario}
+${p.endereco}
+${rodape}`), resto: null };
+  const cabecalho = `${pacotes.length} pacotes \xB7 ${p.endereco}
+${rodape}
+`;
+  const comNomes = cabecalho + pacotes.map((x) => `${x.codigo} ${x.destinatario}`).join("\n");
+  if (comNomes.length <= LIMITE_DA_LEGENDA) return { legenda: comNomes, resto: null };
+  const soCodigos = cabecalho + pacotes.map((x) => x.codigo).join("\n");
+  if (soCodigos.length <= LIMITE_DA_LEGENDA) return { legenda: soCodigos, resto: null };
+  return { legenda: cortar(cabecalho.trimEnd()), resto: pacotes.map((x) => `${x.codigo} ${x.destinatario}`).join("\n").slice(0, 4096) };
+}
+var cortar = (t) => t.length <= LIMITE_DA_LEGENDA ? t : `${t.slice(0, LIMITE_DA_LEGENDA - 1)}\u2026`;
 
 // src/application/erros.ts
 var ErroAplicacao = class extends Error {
@@ -24098,55 +24210,6 @@ var ErroAplicacao = class extends Error {
   status;
   extra;
 };
-
-// src/domain/carga.ts
-var DESFECHO = ["ENTREGUE", "INSUCESSO", "RETORNADO", "DEVOLVIDO", "PRONTO_PARA_BAIXA", "BAIXADO"];
-var ESTADOS_DESFECHO = DESFECHO;
-function situacaoCarga(rotaIniciadaEm, estados, finalizadaEm = null) {
-  if (finalizadaEm) return "FINALIZADA";
-  if (!rotaIniciadaEm) return "MONTADA";
-  return estados.length > 0 && estados.every((e) => DESFECHO.includes(e)) ? "CONCLUIDA" : "EM_ROTA";
-}
-function codigoCarga(agoraIso, nomeAjudante, sequenciaNoDia) {
-  return `${prefixoCarga(agoraIso, nomeAjudante)}${sequenciaNoDia}`;
-}
-function dataSP(iso) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
-}
-function prefixoCarga(agoraIso, nomeAjudante) {
-  const dia = dataSP(agoraIso).replace(/-/g, "");
-  const nome = nomeAjudante.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "").slice(0, 10) || "AJUDANTE";
-  return `C-${dia}-${nome}-`;
-}
-function descreverEventoCarga(e) {
-  switch (e.tipo) {
-    case "CARGA_CRIADA":
-      return e.dados.repassadaDe ? `Repasse do ${e.dados.repassadaDe.ajudante.nome} para ${e.dados.ajudante.nome}: carga nova com ${e.dados.quantidade} pacote(s) da rota ${e.dados.repassadaDe.carga.codigo}${e.dados.repassadaDe.motivo ? ` \u2014 ${e.dados.repassadaDe.motivo}` : ""}` : `Carga montada para ${e.dados.ajudante.nome} com ${e.dados.quantidade} pacote(s)`;
-    case "RUAS_ADICIONADAS":
-      return `Rua(s) atribu\xEDda(s): ${e.dados.ruas.map((r) => `${r.nome} (${r.quantidade})`).join(", ")}`;
-    case "RUA_REMOVIDA":
-      return e.dados.motivo === "reatribuida" ? `${e.dados.rua.nome} (${e.dados.rua.quantidade}) reatribu\xEDda para ${e.dados.para?.nome}` : `${e.dados.rua.nome} (${e.dados.rua.quantidade}) removida da carga \u2014 pacotes voltaram ao galp\xE3o`;
-    case "ROTA_FINALIZADA":
-      return e.dados.diaId ? `Novo dia: rota encerrada com ${e.dados.entregues} entregue(s)${e.dados.pendentes ? `, ${e.dados.pendentes} n\xE3o entregue(s) (voltaram \xE0 caixa ou ao galp\xE3o)` : ""}` : `Rota finalizada: ${e.dados.entregues} entregue(s), ${e.dados.insucessos} insucesso(s)`;
-    case "CARGA_DESFEITA":
-      return `Novo dia: carga montada desfeita \u2014 ${e.dados.quantidade} pacote(s) voltaram para as caixas`;
-    case "ROTA_REPASSADA":
-      return `Repasse de rota: ${e.dados.pacotes} pacote(s) em ${e.dados.caixas.length} caixa(s) passaram para ${e.dados.para.nome} (carga ${e.dados.paraCarga.codigo})${e.dados.motivo ? ` \u2014 ${e.dados.motivo}` : ""}`;
-    case "RECEBIDA_NO_STREET":
-      return `Carga recebida no Street pelo perfil de ${e.dados.ajudante.nome} (${e.dados.quantidade} pacote(s))`;
-    case "ROTA_INICIADA":
-      return e.dados.repasse ? `Rota assumida por repasse: ${e.dados.quantidade} pacote(s) j\xE1 est\xE3o na rua` : `Rota iniciada: ${e.dados.quantidade} pacote(s) sa\xEDram para a rua`;
-    case "CARGA_EXPORTADA":
-      return `Arquivo da carga gerado para o Street (${e.dados.arquivo})`;
-    case "RETORNO_RECEBIDO": {
-      const d = e.dados;
-      const partes = [`${d.aceitos} acontecimento(s) registrado(s)`];
-      if (d.repetidos) partes.push(`${d.repetidos} repetido(s) ignorado(s)`);
-      if (d.recusados.length) partes.push(`${d.recusados.length} recusado(s)`);
-      return `Retorno do Street recebido (${d.arquivo}): ${partes.join(", ")}`;
-    }
-  }
-}
 
 // src/domain/confirmacao.ts
 var ROTULO_REQUISITO = {
@@ -24164,26 +24227,6 @@ function avaliarEntrega(ev) {
   if (!ev.provas.fotoLocal) faltando.push("foto_local");
   if (!ev.ocorridoEm || Number.isNaN(Date.parse(ev.ocorridoEm))) faltando.push("horario");
   return { status: faltando.length ? "INCOMPLETA" : "COMPLETA", faltando };
-}
-
-// src/domain/destino/texto.ts
-var MARCAS_COMBINANTES = /[̀-ͯ]/g;
-function dobrarAcentos(texto3) {
-  let saida = "";
-  for (const ch of texto3.normalize("NFC")) {
-    const base = ch.normalize("NFD").replace(MARCAS_COMBINANTES, "");
-    saida += base.length === ch.length ? base : ch;
-  }
-  return saida;
-}
-function limparEspacos(texto3) {
-  return (texto3 ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
-}
-function chaveTexto(texto3) {
-  return dobrarAcentos(texto3 ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-}
-function capitalizarInicial(texto3) {
-  return texto3 ? texto3.charAt(0).toUpperCase() + texto3.slice(1) : texto3;
 }
 
 // src/domain/pacote.ts
@@ -24209,9 +24252,10 @@ var TRANSICOES = {
   RETORNADO: ["NAO_ATRIBUIDO", "ATRIBUIDO", "DEVOLVIDO"],
   // Devolvido ao galpão só volta se o mesmo código chegar de novo num lote (reabertura).
   DEVOLVIDO: ["NAO_ATRIBUIDO"],
-  ENTREGUE: ["PRONTO_PARA_BAIXA"],
+  ENTREGUE: ["PRONTO_PARA_BAIXA", "BAIXADO"],
   PRONTO_PARA_BAIXA: ["BAIXADO"],
-  BAIXADO: []
+  BAIXADO: ["ENTREGUE"]
+  // só pela baixa desfeita (engano de quem deu a baixa)
 };
 function podeTransitar(de, para) {
   return TRANSICOES[de].includes(para);
@@ -24288,14 +24332,14 @@ function aplicarEvento(atual, e) {
   }
   if (!atual) throw new ErroDominio("PACOTE_INEXISTENTE", `evento ${e.tipo} para pacote inexistente`);
   if (atual.id !== e.pacoteId) throw new ErroDominio("PACOTE_ERRADO", "evento n\xE3o pertence a este pacote");
-  const base = { ...atual, atualizadoEm: e.registradoEm, versao: atual.versao + 1 };
+  const base2 = { ...atual, atualizadoEm: e.registradoEm, versao: atual.versao + 1 };
   switch (e.tipo) {
     case "CONFLITO_RESOLVIDO": {
-      if (e.dados.decisao === "manter_atual") return base;
+      if (e.dados.decisao === "manter_atual") return base2;
       const destinoId = e.dados.destinoId ?? null;
       const candidatos = e.dados.destinoCandidatos ?? [];
       return {
-        ...base,
+        ...base2,
         dados: limparDados(e.dados.recebido),
         destinoId,
         destinoCandidatos: candidatos,
@@ -24304,7 +24348,7 @@ function aplicarEvento(atual, e) {
     }
     case "DESTINO_CONFIRMADO":
       return {
-        ...base,
+        ...base2,
         destinoId: e.dados.destinoId,
         destinoCandidatos: [],
         pendencias: atual.pendencias.filter((p) => p !== "DESTINO_A_CONFIRMAR")
@@ -24316,7 +24360,7 @@ function aplicarEvento(atual, e) {
       if (!podeTransitar(atual.estado, "ATRIBUIDO")) {
         throw new ErroDominio("TRANSICAO_INVALIDA", `n\xE3o \xE9 poss\xEDvel atribuir um pacote em ${atual.estado}`);
       }
-      return { ...base, estado: "ATRIBUIDO", responsavelId: e.dados.ajudante.id, retornadoDe: null };
+      return { ...base2, estado: "ATRIBUIDO", responsavelId: e.dados.ajudante.id, retornadoDe: null };
     case "REATRIBUIDO":
       if (atual.responsavelId !== e.dados.de.id) {
         throw new ErroDominio("RESPONSAVEL_DIVERGENTE", "o respons\xE1vel atual n\xE3o \xE9 o informado como anterior");
@@ -24328,7 +24372,7 @@ function aplicarEvento(atual, e) {
       if (!podeTransitar(atual.estado, "ATRIBUIDO")) {
         throw new ErroDominio("TRANSICAO_INVALIDA", `n\xE3o \xE9 poss\xEDvel reatribuir um pacote em ${atual.estado}`);
       }
-      return { ...base, estado: "ATRIBUIDO", responsavelId: e.dados.para.id };
+      return { ...base2, estado: "ATRIBUIDO", responsavelId: e.dados.para.id };
     case "INCLUIDO_EM_CARGA":
       if (atual.responsavelId !== e.dados.ajudante.id) {
         throw new ErroDominio("NAO_E_DO_AJUDANTE", `o pacote n\xE3o est\xE1 com ${e.dados.ajudante.nome}`);
@@ -24336,17 +24380,17 @@ function aplicarEvento(atual, e) {
       if (atual.estado !== "ATRIBUIDO" || atual.cargaId !== null) {
         throw new ErroDominio("FORA_DO_GALPAO", `pacote em ${atual.estado}${atual.cargaId ? " e j\xE1 em carga" : ""} n\xE3o pode entrar em carga`);
       }
-      return { ...base, cargaId: e.dados.carga.id };
+      return { ...base2, cargaId: e.dados.carga.id };
     case "RETIRADO_DA_CARGA":
       if (atual.cargaId !== e.dados.carga.id || atual.estado !== "ATRIBUIDO") {
         throw new ErroDominio("FORA_DA_CARGA", `s\xF3 sai da carga ${e.dados.carga.codigo} um pacote dela ainda no galp\xE3o`);
       }
-      return { ...base, cargaId: null };
+      return { ...base2, cargaId: null };
     case "DESATRIBUIDO":
       if (atual.estado !== "ATRIBUIDO" || atual.cargaId !== null || atual.responsavelId !== e.dados.de.id) {
         throw new ErroDominio("TRANSICAO_INVALIDA", "s\xF3 volta ao galp\xE3o sem respons\xE1vel um pacote atribu\xEDdo e fora de carga");
       }
-      return { ...base, estado: "NAO_ATRIBUIDO", responsavelId: null };
+      return { ...base2, estado: "NAO_ATRIBUIDO", responsavelId: null };
     case "SAIU_PARA_ROTA":
       if (atual.responsavelId !== e.dados.ajudante.id) {
         throw new ErroDominio("NAO_E_DO_AJUDANTE", `o pacote n\xE3o est\xE1 com ${e.dados.ajudante.nome}`);
@@ -24357,7 +24401,7 @@ function aplicarEvento(atual, e) {
       if (!podeTransitar(atual.estado, "EM_ROTA")) {
         throw new ErroDominio("TRANSICAO_INVALIDA", `pacote em ${atual.estado} n\xE3o pode sair para rota`);
       }
-      return { ...base, estado: "EM_ROTA", cargaId: e.dados.carga.id };
+      return { ...base2, estado: "EM_ROTA", cargaId: e.dados.carga.id };
     case "ENTREGA_REGISTRADA":
     case "INSUCESSO_REGISTRADO": {
       if (atual.cargaId !== e.dados.carga.id) {
@@ -24377,10 +24421,10 @@ function aplicarEvento(atual, e) {
       }
       if (e.tipo === "INSUCESSO_REGISTRADO") {
         if (!e.dados.motivo.trim()) throw new ErroDominio("SEM_MOTIVO", "insucesso precisa de motivo");
-        return { ...base, estado: "INSUCESSO", motivoInsucesso: e.dados.motivo.trim(), confirmacaoEntrega: null };
+        return { ...base2, estado: "INSUCESSO", motivoInsucesso: e.dados.motivo.trim(), confirmacaoEntrega: null };
       }
       return {
-        ...base,
+        ...base2,
         estado: "ENTREGUE",
         motivoInsucesso: null,
         confirmacaoEntrega: avaliarEntrega({
@@ -24390,11 +24434,35 @@ function aplicarEvento(atual, e) {
         })
       };
     }
+    case "PROVA_RECEBIDA": {
+      if (atual.responsavelId !== e.dados.ajudante.id) {
+        throw new ErroDominio("NAO_E_DO_AJUDANTE", `o pacote n\xE3o est\xE1 com ${e.dados.ajudante.nome}`);
+      }
+      if (atual.estado !== "ENTREGUE" && atual.estado !== "BAIXADO" || !atual.confirmacaoEntrega) {
+        throw new ErroDominio("ENTREGA_AINDA_NAO_REGISTRADA", "a foto s\xF3 vale depois da entrega registrada");
+      }
+      if (e.dados.tipo === "FOTO_ENTRADA") return base2;
+      const requisito = e.dados.tipo === "FOTO_PACOTE" ? "foto_pacote" : "foto_local";
+      const faltando = atual.confirmacaoEntrega.faltando.filter((f) => f !== requisito);
+      return { ...base2, confirmacaoEntrega: { status: faltando.length ? "INCOMPLETA" : "COMPLETA", faltando } };
+    }
+    case "BAIXADO":
+      if (!podeTransitar(atual.estado, "BAIXADO")) {
+        throw new ErroDominio("NAO_ENTREGUE", `s\xF3 se d\xE1 baixa de pacote entregue (est\xE1 ${atual.estado})`);
+      }
+      return { ...base2, estado: "BAIXADO" };
+    case "BAIXA_DESFEITA":
+      if (atual.estado !== "BAIXADO") throw new ErroDominio("SEM_BAIXA", `o pacote n\xE3o est\xE1 baixado (est\xE1 ${atual.estado})`);
+      return { ...base2, estado: "ENTREGUE" };
+    case "PROBLEMA_NA_BAIXA":
+      if (atual.estado !== "ENTREGUE") throw new ErroDominio("NAO_ENTREGUE", `s\xF3 separa da Esteira um pacote entregue (est\xE1 ${atual.estado})`);
+      if (!e.dados.motivo.trim()) throw new ErroDominio("SEM_MOTIVO", "diga qual foi o problema");
+      return base2;
     case "CAIXA_DEFINIDA":
       if (atual.cargaId !== null || atual.estado !== "NAO_ATRIBUIDO" && atual.estado !== "ATRIBUIDO" && atual.estado !== "RETORNADO") {
         throw new ErroDominio("JA_SAIU_DA_TRIAGEM", "o pacote j\xE1 est\xE1 numa carga: a caixa s\xF3 muda na triagem, antes do repasse");
       }
-      return { ...base, caixaId: e.dados.caixa.id };
+      return { ...base2, caixaId: e.dados.caixa.id };
     case "DIA_ENCERRADO": {
       if (atual.cargaId !== e.dados.carga.id) {
         throw new ErroDominio("FORA_DA_CARGA", `o pacote n\xE3o est\xE1 na carga ${e.dados.carga.codigo}`);
@@ -24404,7 +24472,7 @@ function aplicarEvento(atual, e) {
         throw new ErroDominio("TRANSICAO_INVALIDA", `s\xF3 encerra o dia de um pacote em rota ou com insucesso (est\xE1 ${atual.estado})`);
       }
       return {
-        ...base,
+        ...base2,
         estado: alvo,
         responsavelId: null,
         cargaId: null,
@@ -24417,12 +24485,12 @@ function aplicarEvento(atual, e) {
       if (atual.cargaId !== null || atual.estado !== "NAO_ATRIBUIDO" && atual.estado !== "RETORNADO") {
         throw new ErroDominio("TRANSICAO_INVALIDA", `s\xF3 devolve ao galp\xE3o, no novo dia, o pacote que est\xE1 na caixa sem ajudante (est\xE1 ${atual.estado})`);
       }
-      return { ...base, estado: "DEVOLVIDO", responsavelId: null, cargaId: null, retornadoDe: null };
+      return { ...base2, estado: "DEVOLVIDO", responsavelId: null, cargaId: null, retornadoDe: null };
     case "REABERTO_DO_GALPAO":
       if (atual.estado !== "DEVOLVIDO") {
         throw new ErroDominio("NAO_DEVOLVIDO", `s\xF3 reabre um pacote devolvido ao galp\xE3o (est\xE1 ${atual.estado})`);
       }
-      return { ...base, estado: "NAO_ATRIBUIDO", responsavelId: null, cargaId: null, retornadoDe: null };
+      return { ...base2, estado: "NAO_ATRIBUIDO", responsavelId: null, cargaId: null, retornadoDe: null };
     case "REPASSADO_EM_ROTA":
       if (atual.estado !== "EM_ROTA") {
         throw new ErroDominio("NAO_ESTA_EM_ROTA", `s\xF3 se repassa pacote em rota (est\xE1 ${atual.estado})`);
@@ -24433,14 +24501,14 @@ function aplicarEvento(atual, e) {
       if (e.dados.de.ajudante.id === e.dados.para.ajudante.id) {
         throw new ErroDominio("MESMO_RESPONSAVEL", "o pacote j\xE1 est\xE1 com esse ajudante");
       }
-      return { ...base, responsavelId: e.dados.para.ajudante.id, cargaId: e.dados.para.carga.id };
+      return { ...base2, responsavelId: e.dados.para.ajudante.id, cargaId: e.dados.para.carga.id };
     case "CORRECAO_REGISTRADA": {
       const alvo = e.dados.eventoCorrigido.tipo === "ENTREGA_REGISTRADA" ? "ENTREGUE" : "INSUCESSO";
       if (atual.estado !== alvo) {
         throw new ErroDominio("NADA_A_CORRIGIR", `o pacote n\xE3o est\xE1 em ${alvo}: n\xE3o h\xE1 desfecho desse tipo para corrigir`);
       }
       if (!e.dados.motivo.trim()) throw new ErroDominio("SEM_MOTIVO", "corre\xE7\xE3o precisa de motivo");
-      return { ...base, estado: "EM_ROTA", confirmacaoEntrega: null, motivoInsucesso: null };
+      return { ...base2, estado: "EM_ROTA", confirmacaoEntrega: null, motivoInsucesso: null };
     }
   }
 }
@@ -24467,6 +24535,14 @@ function descreverEvento(e, nomeDestino) {
       const d = e.dados;
       return d.destino === "amanha" ? `Novo dia (${diaCurto(d.dia.data)}): n\xE3o entregue \u2014 voltou para a caixa como Retornado do dia ${diaCurto(d.retornadoDe.dia)} (carga ${d.carga.codigo}, com ${d.ajudante.nome})` : `Novo dia (${diaCurto(d.dia.data)}): n\xE3o entregue \u2014 devolvido ao galp\xE3o (carga ${d.carga.codigo}, com ${d.ajudante.nome})`;
     }
+    case "BAIXADO":
+      return e.dados.faltando.length ? "Baixado na transportadora (sem a prova completa)" : "Baixado na transportadora";
+    case "BAIXA_DESFEITA":
+      return `Baixa desfeita: ${e.dados.motivo}`;
+    case "PROBLEMA_NA_BAIXA":
+      return `Problema na baixa: ${e.dados.motivo}`;
+    case "PROVA_RECEBIDA":
+      return `Foto ${e.dados.tipo === "FOTO_PACOTE" ? "do pacote" : e.dados.tipo === "FOTO_LOCAL" ? "do local" : "da entrada"} recebida de ${e.dados.ajudante.nome}`;
     case "DEVOLVIDO_NO_NOVO_DIA":
       return `Novo dia (${diaCurto(e.dados.dia.data)}): ningu\xE9m pegou \u2014 devolvido ao galp\xE3o`;
     case "REABERTO_DO_GALPAO":
@@ -24490,6 +24566,551 @@ function descreverEvento(e, nomeDestino) {
       return `Insucesso registrado no Street por ${e.dados.ajudante.nome} \u2014 motivo: ${e.dados.motivo}`;
     case "CORRECAO_REGISTRADA":
       return `Corre\xE7\xE3o: ${e.dados.eventoCorrigido.tipo === "ENTREGA_REGISTRADA" ? "entrega" : "insucesso"} anterior revertido (o registro original continua no hist\xF3rico) \u2014 motivo: ${e.dados.motivo}`;
+  }
+}
+
+// src/application/registrarEvento.ts
+function registrarEvento(armazem, e) {
+  const repetido = armazem.eventos.porChave(e.chaveIdempotencia);
+  if (repetido) {
+    const pacote = armazem.pacotes.porId(repetido.pacoteId);
+    if (!pacote) throw new Error(`evento ${repetido.id} sem pacote`);
+    return { gravado: false, evento: repetido, pacote };
+  }
+  const atual = e.tipo === "IMPORTADO" ? null : armazem.pacotes.porId(e.pacoteId) ?? null;
+  const novo = aplicarEvento(atual, e);
+  armazem.eventos.anexar(e);
+  armazem.pacotes.salvar(novo, atual ? atual.versao : null);
+  return { gravado: true, evento: e, pacote: novo };
+}
+function reprojetarPacotes(armazem) {
+  return armazem.transacao(() => {
+    let n = 0;
+    for (const atual of armazem.pacotes.listar()) {
+      const eventos = armazem.eventos.doPacote(atual.id);
+      if (eventos.length === 0) continue;
+      const certo = eventos.reduce((p, e) => aplicarEvento(p, e), null);
+      if (certo && JSON.stringify(certo) !== JSON.stringify(atual)) {
+        armazem.pacotes.salvar(certo, atual.versao);
+        n++;
+      }
+    }
+    return n;
+  });
+}
+
+// src/application/provas.ts
+var TAMANHO_MAXIMO_DA_FOTO = 3 * 1024 * 1024;
+var TIPOS_DE_FOTO = ["image/jpeg", "image/png", "image/webp"];
+var PAPEIS = ["FOTO_PACOTE", "FOTO_LOCAL", "FOTO_ENTRADA"];
+function pareceImagem(mime, b) {
+  if (mime === "image/jpeg") return b[0] === 255 && b[1] === 216 && b[2] === 255;
+  if (mime === "image/png") return b[0] === 137 && b[1] === 80 && b[2] === 78 && b[3] === 71;
+  return b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP";
+}
+function depositoDe(ctx) {
+  if (!ctx.provas) throw new ErroAplicacao("SEM_ARMAZEM_DE_FOTOS", "este HUB n\xE3o guarda fotos (sem dep\xF3sito de fotos configurado)", 409);
+  return ctx.provas;
+}
+async function receberProva(ctx, f) {
+  const deposito = depositoDe(ctx);
+  const tipos = [...new Set(f.tipos)];
+  const pacoteIds = [...new Set(f.pacoteIds)];
+  if (tipos.length === 0 || tipos.some((t) => !PAPEIS.includes(t))) throw new ErroAplicacao("TIPO_DE_FOTO_INVALIDO", 'o tipo da foto \xE9 "pacote", "local" ou "entrada"', 400);
+  if (pacoteIds.length === 0 || pacoteIds.length > 100) throw new ErroAplicacao("PACOTES_INVALIDOS", "diga de quais pacotes \xE9 a foto (de 1 a 100)", 400);
+  if (!TIPOS_DE_FOTO.includes(f.mime)) throw new ErroAplicacao("FORMATO_DE_FOTO_INVALIDO", "s\xF3 aceito foto JPEG, PNG ou WebP", 400);
+  if (f.conteudo.byteLength === 0) throw new ErroAplicacao("FOTO_VAZIA", "a foto veio vazia", 400);
+  if (f.conteudo.byteLength > TAMANHO_MAXIMO_DA_FOTO) throw new ErroAplicacao("FOTO_GRANDE_DEMAIS", "a foto passa de 3 MB: reduza antes de enviar", 400);
+  if (!pareceImagem(f.mime, f.conteudo)) throw new ErroAplicacao("FOTO_INVALIDA", "o arquivo n\xE3o \xE9 uma imagem do formato informado", 400);
+  const { armazem } = ctx;
+  const ajudante = armazem.ajudantes.porId(f.ajudanteId);
+  if (!ajudante) throw new ErroAplicacao("AJUDANTE_INEXISTENTE", "ajudante n\xE3o encontrado", 404);
+  const esperando = [];
+  const recusados = [];
+  const podem = [];
+  for (const id of pacoteIds) {
+    const p = armazem.pacotes.porId(id);
+    if (!p) recusados.push({ pacoteId: id, codigo: "PACOTE_INEXISTENTE", mensagem: "pacote n\xE3o encontrado no HUB" });
+    else if (p.responsavelId !== ajudante.id) recusados.push({ pacoteId: id, codigo: "NAO_E_DO_AJUDANTE", mensagem: `o pacote n\xE3o est\xE1 com ${ajudante.nome}` });
+    else if (p.estado === "EM_ROTA" || p.estado === "ATRIBUIDO") esperando.push(id);
+    else podem.push(id);
+  }
+  if (podem.length === 0) return { sha256: "", tamanho: f.conteudo.byteLength, aceitos: [], esperando, recusados };
+  const { sha256, tamanho } = await deposito.guardar(f.conteudo, f.mime);
+  const agora = ctx.relogio.agora();
+  const tirada = f.tiradaEm && !Number.isNaN(Date.parse(f.tiradaEm)) ? new Date(f.tiradaEm).toISOString() : agora;
+  const aceitos = [];
+  armazem.transacao(() => {
+    armazem.fotos.registrar({ sha256, mime: f.mime, tamanho, recebidaEm: agora });
+    for (const pacoteId of podem) {
+      try {
+        for (const tipo of tipos) {
+          registrarEvento(armazem, {
+            id: ctx.ids.novo(),
+            pacoteId,
+            tipo: "PROVA_RECEBIDA",
+            dados: { ajudante: { id: ajudante.id, nome: ajudante.nome }, tipo, sha256, mime: f.mime, tamanho },
+            ator: ajudante.nome,
+            origem: "street",
+            ocorridoEm: tirada,
+            registradoEm: agora,
+            chaveIdempotencia: `prova:${pacoteId}:${tipo}:${sha256}`
+          });
+          armazem.fotos.vincular({ sha256, pacoteId, tipo });
+        }
+        aceitos.push(pacoteId);
+      } catch (e) {
+        if (!(e instanceof ErroDominio)) throw e;
+        recusados.push({ pacoteId, codigo: e.codigo, mensagem: e.message });
+      }
+    }
+  });
+  return { sha256, tamanho, aceitos, esperando, recusados };
+}
+function provasDoPacote(ctx, pacoteId) {
+  const lugar = new Map(ctx.armazem.fotos.fotosDosPacotes([pacoteId]).map((v) => [v.sha256, v.foto]));
+  const lista2 = [];
+  for (const e of ctx.armazem.eventos.doPacote(pacoteId)) {
+    if (e.tipo !== "PROVA_RECEBIDA") continue;
+    const f = lugar.get(e.dados.sha256);
+    lista2.push({
+      tipo: e.dados.tipo,
+      sha256: e.dados.sha256,
+      mime: e.dados.mime,
+      tamanho: e.dados.tamanho,
+      enviadoPor: e.dados.ajudante.nome,
+      tiradaEm: e.ocorridoEm,
+      recebidaEm: e.registradoEm,
+      onde: f?.noHub ? "HUB" : f?.arquivoRef && !f.expiradaEm ? "ARQUIVO" : "APAGADA"
+    });
+  }
+  return lista2;
+}
+
+// src/application/segredos.ts
+import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+var N = 16384;
+var R = 8;
+var P = 1;
+var TAMANHO = 32;
+function hashPin(pin) {
+  const sal = randomBytes(16);
+  const h = scryptSync(pin, sal, TAMANHO, { N, r: R, p: P });
+  return `scrypt$${N}$${R}$${P}$${sal.toString("base64")}$${h.toString("base64")}`;
+}
+function conferirPin(pin, guardado) {
+  if (!guardado) return false;
+  const [tipo, n, r, p, sal, hash2] = guardado.split("$");
+  if (tipo !== "scrypt" || !sal || !hash2) return false;
+  const esperado = Buffer.from(hash2, "base64");
+  const calculado = scryptSync(pin, Buffer.from(sal, "base64"), esperado.length, { N: Number(n), r: Number(r), p: Number(p) });
+  return calculado.length === esperado.length && timingSafeEqual(calculado, esperado);
+}
+var hashFalso;
+function conferenciaFalsa(pin) {
+  hashFalso ??= hashPin("000000");
+  conferirPin(pin, hashFalso);
+}
+var novoToken = () => randomBytes(32).toString("base64url");
+var hashToken = (token) => createHash("sha256").update(token).digest("hex");
+function iguaisEmTempoConstante(a, b) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+function cifrar(texto3, segredo2) {
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", createHash("sha256").update(`logiscan-config:${segredo2}`).digest(), iv);
+  const corpo2 = Buffer.concat([c.update(texto3, "utf8"), c.final()]);
+  return ["v1", iv.toString("base64"), c.getAuthTag().toString("base64"), corpo2.toString("base64")].join("$");
+}
+function decifrar(guardado, segredo2) {
+  const [v, iv, marca, corpo2] = guardado.split("$");
+  if (v !== "v1" || !iv || !marca || !corpo2) return void 0;
+  try {
+    const d = createDecipheriv("aes-256-gcm", createHash("sha256").update(`logiscan-config:${segredo2}`).digest(), Buffer.from(iv, "base64"));
+    d.setAuthTag(Buffer.from(marca, "base64"));
+    return Buffer.concat([d.update(Buffer.from(corpo2, "base64")), d.final()]).toString("utf8");
+  } catch {
+    return void 0;
+  }
+}
+
+// src/application/arquivo.ts
+var CHAVE_TOKEN = "arquivo.token";
+var CHAVE_CHAT = "arquivo.chat";
+var CHAVE_TITULO = "arquivo.titulo";
+var CHAVE_BOT = "arquivo.bot";
+var CHAVE_PAUSA = "arquivo.pausa";
+var FOTOS_POR_MINUTO = 18;
+var FOTOS_POR_ALBUM = 10;
+var ESPERA_DO_CONJUNTO_MS = 3 * 6e4;
+var RESERVA_VENCE_MS = 10 * 6e4;
+var FOLGA_DEPOIS_DA_BAIXA_MS = 30 * 6e4;
+var DIAS_NO_ARQUIVO = 90;
+var LIMITE_DO_DEPOSITO = 1024 * 1024 * 1024;
+var antes = (iso, ms) => new Date(Date.parse(iso) - ms).toISOString();
+function segredo() {
+  const s = process.env.HUB_SEGREDO || process.env.SUPABASE_JWT_SECRET || process.env.POSTGRES_PASSWORD;
+  if (!s) throw new ErroAplicacao("SEM_SEGREDO", "este HUB n\xE3o tem onde guardar o c\xF3digo do bot com seguran\xE7a", 409);
+  return s;
+}
+function tokenGuardado(ctx) {
+  const c = ctx.armazem.configuracoes.ler(CHAVE_TOKEN);
+  return c ? decifrar(c, segredo()) : void 0;
+}
+function acesso(ctx) {
+  const chat = ctx.armazem.configuracoes.ler(CHAVE_CHAT);
+  if (!ctx.arquivo || !chat) return void 0;
+  const token = tokenGuardado(ctx);
+  return token ? { token, chat } : void 0;
+}
+function situacaoDoArquivo(ctx) {
+  const { configuracoes, fotos } = ctx.armazem;
+  const r = fotos.resumo();
+  const temBot = !!ctx.arquivo && !!configuracoes.ler(CHAVE_TOKEN);
+  return {
+    situacao: !temBot ? "DESLIGADO" : configuracoes.ler(CHAVE_CHAT) ? "LIGADO" : "SEM_GRUPO",
+    bot: configuracoes.ler(CHAVE_BOT) ?? null,
+    grupo: configuracoes.ler(CHAVE_TITULO) ?? null,
+    esperando: r.esperandoArquivo,
+    comErro: r.comErro,
+    fotosNoHub: r.noHub,
+    ocupacao: Math.min(1, r.bytesNoHub / LIMITE_DO_DEPOSITO)
+  };
+}
+var portaDo = (ctx) => {
+  if (!ctx.arquivo) throw new ErroAplicacao("SEM_ARQUIVO", "este HUB n\xE3o tem liga\xE7\xE3o com o Telegram", 409);
+  return ctx.arquivo;
+};
+async function ligarBot(ctx, e) {
+  const token = e.token.trim();
+  if (!/^\d{5,}:[\w-]{30,}$/.test(token)) throw new ErroAplicacao("CODIGO_INVALIDO", "este n\xE3o parece ser o c\xF3digo do bot (\xE9 um n\xFAmero, dois pontos e um texto comprido)", 400);
+  const quem = await portaDo(ctx).identidade(token);
+  const guardado = cifrar(token, segredo());
+  const { configuracoes } = ctx.armazem;
+  const agora = ctx.relogio.agora();
+  ctx.armazem.transacao(() => {
+    if (configuracoes.ler(CHAVE_BOT) !== quem.usuario) for (const c of [CHAVE_CHAT, CHAVE_TITULO, CHAVE_PAUSA]) configuracoes.apagar(c);
+    configuracoes.gravar(CHAVE_TOKEN, guardado, agora, e.ator);
+    configuracoes.gravar(CHAVE_BOT, quem.usuario, agora, e.ator);
+  });
+  return { bot: quem.usuario };
+}
+async function gruposDoBot(ctx) {
+  const token = tokenGuardado(ctx);
+  if (!token) throw new ErroAplicacao("SEM_BOT", "primeiro coloque o c\xF3digo do bot", 409);
+  return portaDo(ctx).gruposRecentes(token);
+}
+async function escolherGrupo(ctx, e) {
+  const token = tokenGuardado(ctx);
+  if (!token) throw new ErroAplicacao("SEM_BOT", "primeiro coloque o c\xF3digo do bot", 409);
+  await portaDo(ctx).avisar({ token, chat: e.id }, "LogiScan ligado aqui. As fotos das entregas v\xE3o chegar neste grupo.\nPara achar uma foto, pesquise pelo n\xFAmero do pacote.");
+  const agora = ctx.relogio.agora();
+  ctx.armazem.transacao(() => {
+    ctx.armazem.configuracoes.gravar(CHAVE_CHAT, e.id, agora, e.ator);
+    ctx.armazem.configuracoes.gravar(CHAVE_TITULO, e.titulo, agora, e.ator);
+  });
+}
+var ErroDoArquivo = class extends Error {
+  constructor(mensagem, esperarSegundos = null, novoChat = null) {
+    super(mensagem);
+    this.esperarSegundos = esperarSegundos;
+    this.novoChat = novoChat;
+  }
+  esperarSegundos;
+  novoChat;
+};
+async function passoDoArquivo(ctx, op = {}) {
+  const r = { mandadas: 0, apagadasDoHub: 0, expiradas: 0, erro: null };
+  const a = acesso(ctx);
+  if (!a) return r;
+  try {
+    for (let n = 0; n < (op.albuns ?? 1); n++) {
+      const mandadas = await mandarUmAlbum(ctx, a);
+      if (mandadas === 0) break;
+      r.mandadas += mandadas;
+    }
+  } catch (e) {
+    r.erro = e.message;
+  }
+  r.apagadasDoHub = await tirarDoHub(ctx, 20);
+  if (op.faxina) r.expiradas = await expirar(ctx, a);
+  return r;
+}
+async function mandarUmAlbum(ctx, a) {
+  const { armazem } = ctx;
+  const agora = ctx.relogio.agora();
+  const pausa = armazem.configuracoes.ler(CHAVE_PAUSA);
+  if (pausa && pausa > agora) return 0;
+  const vencida = antes(agora, RESERVA_VENCE_MS);
+  const reservadas = armazem.transacao(() => {
+    const vagas = FOTOS_POR_MINUTO - armazem.fotos.contarArquivadasDesde(antes(agora, 6e4));
+    if (vagas <= 0) return [];
+    const album = proximoAlbum(ctx, armazem.fotos.aArquivar(vencida, 200), agora).slice(0, Math.min(vagas, FOTOS_POR_ALBUM));
+    const minhas = new Set(armazem.fotos.reservar(album.map((f) => f.sha256), agora, vencida));
+    return album.filter((f) => minhas.has(f.sha256));
+  });
+  if (reservadas.length === 0) return 0;
+  const shas = reservadas.map((f) => f.sha256);
+  try {
+    const deposito = depositoDe(ctx);
+    const bytes = await Promise.all(reservadas.map((f) => deposito.ler(f.sha256)));
+    const sumidas = shas.filter((_, i) => !bytes[i]);
+    if (sumidas.length) armazem.fotos.falhou(sumidas, "o arquivo da foto n\xE3o est\xE1 mais no HUB");
+    const presentes = reservadas.map((f, i) => ({ f, bytes: bytes[i] })).filter((x) => !!x.bytes);
+    if (presentes.length === 0) return 0;
+    const { legenda, resto } = legendaDoArquivo(pacotesDoAlbum(ctx, presentes.map((x) => x.f.sha256)));
+    const mandadas = await portaDo(ctx).mandar(a, presentes.map((x, i) => ({ bytes: x.bytes, mime: x.f.mime, legenda: i === 0 ? legenda : void 0 })));
+    const em = ctx.relogio.agora();
+    armazem.transacao(() => presentes.forEach((x, i) => armazem.fotos.arquivada(x.f.sha256, em, { chat: a.chat, ...mandadas[i] })));
+    if (resto) await portaDo(ctx).avisar(a, resto).catch(() => void 0);
+    return presentes.length;
+  } catch (e) {
+    const erro = e;
+    armazem.fotos.falhou(shas, erro.message);
+    if (erro instanceof ErroDoArquivo) {
+      if (erro.esperarSegundos) armazem.configuracoes.gravar(CHAVE_PAUSA, new Date(Date.parse(agora) + erro.esperarSegundos * 1e3).toISOString(), agora, "HUB");
+      if (erro.novoChat) armazem.configuracoes.gravar(CHAVE_CHAT, erro.novoChat, agora, "HUB");
+    }
+    throw e;
+  }
+}
+function proximoAlbum(ctx, pendentes, agora) {
+  if (pendentes.length === 0) return [];
+  const { fotos, pacotes } = ctx.armazem;
+  const vinculos = fotos.fotosDosPacotes([...new Set(fotos.vinculosDasFotos(pendentes.map((f) => f.sha256)).map((v) => v.pacoteId))]);
+  const pacotesDe = /* @__PURE__ */ new Map();
+  const fotosDe = /* @__PURE__ */ new Map();
+  for (const v of vinculos) {
+    pacotesDe.set(v.sha256, [...pacotesDe.get(v.sha256) ?? [], v.pacoteId]);
+    fotosDe.set(v.pacoteId, [...fotosDe.get(v.pacoteId) ?? [], v.sha256]);
+  }
+  const limite = antes(agora, ESPERA_DO_CONJUNTO_MS);
+  const vistas = /* @__PURE__ */ new Set();
+  for (const f of pendentes) {
+    if (vistas.has(f.sha256)) continue;
+    const conjunto = /* @__PURE__ */ new Set([f.sha256]);
+    const ids = /* @__PURE__ */ new Set();
+    for (const sha of conjunto) {
+      for (const p of pacotesDe.get(sha) ?? []) {
+        if (ids.has(p)) continue;
+        ids.add(p);
+        for (const s of fotosDe.get(p) ?? []) conjunto.add(s);
+      }
+    }
+    conjunto.forEach((s) => vistas.add(s));
+    const velha = f.recebidaEm <= limite;
+    const completo = velha || [...ids].every((id) => pacotes.porId(id)?.confirmacaoEntrega?.faltando.every((x) => x !== "foto_pacote" && x !== "foto_local") ?? true);
+    if (completo) return pendentes.filter((x) => conjunto.has(x.sha256));
+  }
+  return [];
+}
+function pacotesDoAlbum(ctx, shas) {
+  const vinculos = ctx.armazem.fotos.vinculosDasFotos(shas);
+  const deEtiqueta = vinculos.filter((v) => v.tipo === "FOTO_PACOTE");
+  const ids = [...new Set((deEtiqueta.length ? deEtiqueta : vinculos).map((v) => v.pacoteId))];
+  return ids.flatMap((id) => {
+    const p = ctx.armazem.pacotes.porId(id);
+    if (!p) return [];
+    const entrega = ctx.armazem.eventos.doPacote(id).findLast((e) => e.tipo === "ENTREGA_REGISTRADA");
+    return [{
+      codigo: p.codigo,
+      destinatario: p.dados.destinatario || "Morador",
+      endereco: `${p.dados.rua}, ${p.dados.numero || "S/N"}${p.dados.complemento ? ` \xB7 ${p.dados.complemento}` : ""}`,
+      recebedor: entrega?.dados.recebedor ?? null,
+      ajudante: entrega?.dados.ajudante.nome ?? "",
+      quando: entrega?.ocorridoEm ?? p.atualizadoEm
+    }];
+  });
+}
+async function tirarDoHub(ctx, limite) {
+  if (!ctx.provas) return 0;
+  let n = 0;
+  for (const f of ctx.armazem.fotos.podemSairDoHub(antes(ctx.relogio.agora(), FOLGA_DEPOIS_DA_BAIXA_MS), limite)) {
+    try {
+      await ctx.provas.apagar(f.sha256);
+      ctx.armazem.fotos.saiuDoHub(f.sha256);
+      n++;
+    } catch {
+      break;
+    }
+  }
+  return n;
+}
+async function expirar(ctx, a) {
+  const agora = ctx.relogio.agora();
+  const velhas = ctx.armazem.fotos.arquivadasAntesDe(antes(agora, DIAS_NO_ARQUIVO * 864e5), 100).filter((f) => f.arquivoChat === a.chat && f.arquivoMsg);
+  if (velhas.length === 0) return 0;
+  try {
+    await portaDo(ctx).apagar(a, velhas.map((f) => f.arquivoMsg));
+  } catch {
+    return 0;
+  }
+  ctx.armazem.fotos.expirou(velhas.map((f) => f.sha256), agora);
+  return velhas.length;
+}
+async function lerFoto(ctx, pacoteId, sha256) {
+  const v = ctx.armazem.fotos.fotosDosPacotes([pacoteId]).find((x) => x.sha256 === sha256);
+  if (!v) return void 0;
+  if (v.foto.noHub && ctx.provas) {
+    const bytes2 = await ctx.provas.ler(sha256);
+    if (bytes2) return { bytes: bytes2, mime: v.foto.mime };
+  }
+  const a = acesso(ctx);
+  if (!a || !v.foto.arquivoRef || v.foto.expiradaEm) return void 0;
+  const bytes = await portaDo(ctx).buscar(a, v.foto.arquivoRef);
+  return bytes ? { bytes, mime: "image/jpeg" } : void 0;
+}
+
+// src/infrastructure/arquivoTelegram.ts
+var API = "https://api.telegram.org";
+var EM_PORTUGUES = [
+  [/unauthorized|not found/i, "o Telegram n\xE3o reconheceu o c\xF3digo do bot"],
+  [/chat not found|kicked|not a member/i, "o bot n\xE3o est\xE1 mais no grupo"],
+  [/not enough rights|have no rights|need administrator/i, "o bot n\xE3o tem permiss\xE3o para isso no grupo"],
+  [/too many requests/i, "o Telegram pediu para ir mais devagar"]
+];
+function criarArquivoTelegram(api = API, buscar = fetch) {
+  async function chamar(token, metodo, corpo2) {
+    let r;
+    try {
+      const res = await buscar(`${api}/bot${token}/${metodo}`, {
+        method: "POST",
+        ...corpo2 instanceof FormData ? { body: corpo2 } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo2 ?? {}) },
+        signal: AbortSignal.timeout(25e3)
+      });
+      r = await res.json();
+    } catch {
+      throw new ErroDoArquivo("o Telegram n\xE3o respondeu");
+    }
+    if (r.ok && r.result !== void 0) return r.result;
+    const bruto = r.description ?? "recusou o pedido";
+    const mensagem = EM_PORTUGUES.find(([re]) => re.test(bruto))?.[1] ?? `o Telegram respondeu: ${bruto.replaceAll(token, "\u2026")}`;
+    throw new ErroDoArquivo(mensagem, r.parameters?.retry_after ?? null, r.parameters?.migrate_to_chat_id ? String(r.parameters.migrate_to_chat_id) : null);
+  }
+  const referencia = (m) => {
+    const maior = [...m.photo ?? []].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    if (!maior) throw new ErroDoArquivo("o Telegram n\xE3o devolveu a refer\xEAncia da foto");
+    return { msg: String(m.message_id), ref: maior.file_id };
+  };
+  const arquivo = (f) => new Blob([f.bytes], { type: f.mime });
+  return {
+    async identidade(token) {
+      const eu = await chamar(token, "getMe");
+      return { usuario: eu.username, nome: eu.first_name };
+    },
+    async gruposRecentes(token) {
+      const novidades = await chamar(token, "getUpdates", { allowed_updates: ["message", "channel_post", "my_chat_member"], timeout: 0 });
+      const grupos = /* @__PURE__ */ new Map();
+      for (const n of novidades) {
+        const c = n.my_chat_member?.chat ?? n.message?.chat ?? n.channel_post?.chat;
+        if (!c || c.type === "private") continue;
+        if (n.my_chat_member && ["left", "kicked"].includes(n.my_chat_member.new_chat_member.status)) grupos.delete(String(c.id));
+        else grupos.set(String(c.id), c.title ?? "Grupo sem nome");
+      }
+      return [...grupos].map(([id, titulo]) => ({ id, titulo }));
+    },
+    async avisar(a, texto3) {
+      return { msg: String((await chamar(a.token, "sendMessage", { chat_id: a.chat, text: texto3 })).message_id) };
+    },
+    async mandar(a, fotos) {
+      const form = new FormData();
+      form.set("chat_id", a.chat);
+      form.set("disable_notification", "true");
+      if (fotos.length === 1) {
+        form.set("photo", arquivo(fotos[0]), "foto.jpg");
+        if (fotos[0].legenda) form.set("caption", fotos[0].legenda);
+        return [referencia(await chamar(a.token, "sendPhoto", form))];
+      }
+      form.set("media", JSON.stringify(fotos.map((f, i) => ({ type: "photo", media: `attach://f${i}`, ...f.legenda ? { caption: f.legenda } : {} }))));
+      fotos.forEach((f, i) => form.set(`f${i}`, arquivo(f), `foto${i}.jpg`));
+      const msgs = await chamar(a.token, "sendMediaGroup", form);
+      if (msgs.length !== fotos.length) throw new ErroDoArquivo("o Telegram n\xE3o confirmou todas as fotos");
+      return msgs.map(referencia);
+    },
+    async buscar(a, ref) {
+      const f = await chamar(a.token, "getFile", { file_id: ref });
+      if (!f.file_path) return void 0;
+      const r = await buscar(`${api}/file/bot${a.token}/${f.file_path}`, { signal: AbortSignal.timeout(25e3) }).catch(() => void 0);
+      return r?.ok ? new Uint8Array(await r.arrayBuffer()) : void 0;
+    },
+    async apagar(a, msgs) {
+      await chamar(a.token, "deleteMessages", { chat_id: a.chat, message_ids: msgs.map(Number) });
+    }
+  };
+}
+
+// src/infrastructure/contexto.ts
+import { randomUUID } from "node:crypto";
+import { readFileSync as readFileSync2 } from "node:fs";
+
+// src/domain/contas.ts
+var PAPEIS2 = ["AJUDANTE", "ADMIN", "ADMIN_AJUDANTE"];
+var SUFIXO_USUARIO = "@logiscan.log";
+var temAdmin = (p) => p === "ADMIN" || p === "ADMIN_AJUDANTE";
+var temAjudante = (p) => p === "AJUDANTE" || p === "ADMIN_AJUDANTE";
+function publica(c) {
+  const { pinHash, ativacaoHash: _a3, ativacaoExpiraEm: _e, ...resto } = c;
+  return { ...resto, temPin: pinHash !== null };
+}
+function normalizarUsuario(bruto) {
+  let u = bruto.trim().toLowerCase();
+  if (u.endsWith(SUFIXO_USUARIO)) u = u.slice(0, -SUFIXO_USUARIO.length);
+  return u.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "");
+}
+function erroDeUsuario(usuario) {
+  if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) return "o usu\xE1rio deve ter de 3 a 30 letras (sem acento), n\xFAmeros, ponto, tra\xE7o ou sublinhado";
+  return null;
+}
+var PIN_VALIDO = /^\d{6}$/;
+
+// src/domain/carga.ts
+var DESFECHO = ["ENTREGUE", "INSUCESSO", "RETORNADO", "DEVOLVIDO", "PRONTO_PARA_BAIXA", "BAIXADO"];
+var ESTADOS_DESFECHO = DESFECHO;
+function situacaoCarga(rotaIniciadaEm, estados, finalizadaEm = null) {
+  if (finalizadaEm) return "FINALIZADA";
+  if (!rotaIniciadaEm) return "MONTADA";
+  return estados.length > 0 && estados.every((e) => DESFECHO.includes(e)) ? "CONCLUIDA" : "EM_ROTA";
+}
+function codigoCarga(agoraIso, nomeAjudante, sequenciaNoDia) {
+  return `${prefixoCarga(agoraIso, nomeAjudante)}${sequenciaNoDia}`;
+}
+function dataSP(iso) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+}
+function prefixoCarga(agoraIso, nomeAjudante) {
+  const dia = dataSP(agoraIso).replace(/-/g, "");
+  const nome = nomeAjudante.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "").slice(0, 10) || "AJUDANTE";
+  return `C-${dia}-${nome}-`;
+}
+function descreverEventoCarga(e) {
+  switch (e.tipo) {
+    case "CARGA_CRIADA":
+      return e.dados.repassadaDe ? `Repasse do ${e.dados.repassadaDe.ajudante.nome} para ${e.dados.ajudante.nome}: carga nova com ${e.dados.quantidade} pacote(s) da rota ${e.dados.repassadaDe.carga.codigo}${e.dados.repassadaDe.motivo ? ` \u2014 ${e.dados.repassadaDe.motivo}` : ""}` : `Carga montada para ${e.dados.ajudante.nome} com ${e.dados.quantidade} pacote(s)`;
+    case "RUAS_ADICIONADAS":
+      return `Rua(s) atribu\xEDda(s): ${e.dados.ruas.map((r) => `${r.nome} (${r.quantidade})`).join(", ")}`;
+    case "RUA_REMOVIDA":
+      return e.dados.motivo === "reatribuida" ? `${e.dados.rua.nome} (${e.dados.rua.quantidade}) reatribu\xEDda para ${e.dados.para?.nome}` : `${e.dados.rua.nome} (${e.dados.rua.quantidade}) removida da carga \u2014 pacotes voltaram ao galp\xE3o`;
+    case "ROTA_FINALIZADA":
+      return e.dados.diaId ? `Novo dia: rota encerrada com ${e.dados.entregues} entregue(s)${e.dados.pendentes ? `, ${e.dados.pendentes} n\xE3o entregue(s) (voltaram \xE0 caixa ou ao galp\xE3o)` : ""}` : `Rota finalizada: ${e.dados.entregues} entregue(s), ${e.dados.insucessos} insucesso(s)`;
+    case "CARGA_DESFEITA":
+      return `Novo dia: carga montada desfeita \u2014 ${e.dados.quantidade} pacote(s) voltaram para as caixas`;
+    case "ROTA_REPASSADA":
+      return `Repasse de rota: ${e.dados.pacotes} pacote(s) em ${e.dados.caixas.length} caixa(s) passaram para ${e.dados.para.nome} (carga ${e.dados.paraCarga.codigo})${e.dados.motivo ? ` \u2014 ${e.dados.motivo}` : ""}`;
+    case "RECEBIDA_NO_STREET":
+      return `Carga recebida no Street pelo perfil de ${e.dados.ajudante.nome} (${e.dados.quantidade} pacote(s))`;
+    case "ROTA_INICIADA":
+      return e.dados.repasse ? `Rota assumida por repasse: ${e.dados.quantidade} pacote(s) j\xE1 est\xE3o na rua` : `Rota iniciada: ${e.dados.quantidade} pacote(s) sa\xEDram para a rua`;
+    case "CARGA_EXPORTADA":
+      return `Arquivo da carga gerado para o Street (${e.dados.arquivo})`;
+    case "RETORNO_RECEBIDO": {
+      const d = e.dados;
+      const partes = [`${d.aceitos} acontecimento(s) registrado(s)`];
+      if (d.repetidos) partes.push(`${d.repetidos} repetido(s) ignorado(s)`);
+      if (d.recusados.length) partes.push(`${d.recusados.length} recusado(s)`);
+      return `Retorno do Street recebido (${d.arquivo}): ${partes.join(", ")}`;
+    }
   }
 }
 
@@ -24571,7 +25192,7 @@ function resolverLogradouro(nome, conhecidos) {
   if (igual) return { como: "igual", id, nome: limparEspacos(igual) };
   return { como: "desconhecido", id, nome: limpo };
 }
-var LIGACOES = /* @__PURE__ */ new Set(["de", "da", "do", "das", "dos", "e"]);
+var LIGACOES2 = /* @__PURE__ */ new Set(["de", "da", "do", "das", "dos", "e"]);
 function distancia(a, b) {
   const linha2 = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -24589,8 +25210,8 @@ function nomeQuaseIgual(a, b) {
   const pa = partesDoLogradouro(idLogradouro(a));
   const pb = partesDoLogradouro(idLogradouro(b));
   if (pa.tipo !== null && pb.tipo !== null && pa.tipo !== pb.tipo) return false;
-  const na = pa.nucleo.split(" ").filter((t) => !LIGACOES.has(t)).join(" ");
-  const nb = pb.nucleo.split(" ").filter((t) => !LIGACOES.has(t)).join(" ");
+  const na = pa.nucleo.split(" ").filter((t) => !LIGACOES2.has(t)).join(" ");
+  const nb = pb.nucleo.split(" ").filter((t) => !LIGACOES2.has(t)).join(" ");
   if (na === nb) return na.length > 0;
   const menor = Math.min(na.length, nb.length);
   if (menor < 6) return false;
@@ -24625,15 +25246,15 @@ function agruparPorRua(pacotes, ruaDe = ruaDoCard) {
     if (!grupos.has(chave)) grupos.set(chave, []);
     grupos.get(chave).push(p);
   }
-  return [...grupos].map(([chave, lista]) => {
+  return [...grupos].map(([chave, lista2]) => {
     const grafias = /* @__PURE__ */ new Map();
-    for (const p of lista) grafias.set(limparEspacos(p.dados.rua), (grafias.get(limparEspacos(p.dados.rua)) ?? 0) + 1);
+    for (const p of lista2) grafias.set(limparEspacos(p.dados.rua), (grafias.get(limparEspacos(p.dados.rua)) ?? 0) + 1);
     const nome = nomeFixo.get(chave) ?? [...grafias].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
-    const conta = (f) => lista.filter(f).length;
+    const conta = (f) => lista2.filter(f).length;
     return {
       chave,
       nome,
-      total: lista.length,
+      total: lista2.length,
       disponiveis: conta((p) => p.estado === "NAO_ATRIBUIDO" || p.estado === "RETORNADO"),
       atribuidos: conta((p) => p.responsavelId !== null),
       emRota: conta((p) => p.estado === "EM_ROTA"),
@@ -24641,44 +25262,14 @@ function agruparPorRua(pacotes, ruaDe = ruaDoCard) {
       insucessos: conta((p) => p.estado === "INSUCESSO"),
       revisao: conta((p) => p.pendencias.length > 0),
       retornados: conta((p) => p.estado === "RETORNADO"),
-      diasRetornados: [...new Set(lista.map((p) => p.retornadoDe?.dia).filter((d) => !!d))].sort(),
-      destinos: new Set(lista.map((p) => p.destinoId ?? `sem-destino:${p.id}`)).size,
+      diasRetornados: [...new Set(lista2.map((p) => p.retornadoDe?.dia).filter((d) => !!d))].sort(),
+      destinos: new Set(lista2.map((p) => p.destinoId ?? `sem-destino:${p.id}`)).size,
       logradouros: [...grafias.keys()].sort((a, b) => a.localeCompare(b, "pt-BR")),
-      responsaveis: [...new Set(lista.map((p) => p.responsavelId).filter((r) => !!r))],
-      cargaIds: [...new Set(lista.map((p) => p.cargaId).filter((c) => !!c))],
-      estado: estadoDaRua(lista.map((p) => p.estado))
+      responsaveis: [...new Set(lista2.map((p) => p.responsavelId).filter((r) => !!r))],
+      cargaIds: [...new Set(lista2.map((p) => p.cargaId).filter((c) => !!c))],
+      estado: estadoDaRua(lista2.map((p) => p.estado))
     };
   }).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-}
-
-// src/application/registrarEvento.ts
-function registrarEvento(armazem, e) {
-  const repetido = armazem.eventos.porChave(e.chaveIdempotencia);
-  if (repetido) {
-    const pacote = armazem.pacotes.porId(repetido.pacoteId);
-    if (!pacote) throw new Error(`evento ${repetido.id} sem pacote`);
-    return { gravado: false, evento: repetido, pacote };
-  }
-  const atual = e.tipo === "IMPORTADO" ? null : armazem.pacotes.porId(e.pacoteId) ?? null;
-  const novo = aplicarEvento(atual, e);
-  armazem.eventos.anexar(e);
-  armazem.pacotes.salvar(novo, atual ? atual.versao : null);
-  return { gravado: true, evento: e, pacote: novo };
-}
-function reprojetarPacotes(armazem) {
-  return armazem.transacao(() => {
-    let n = 0;
-    for (const atual of armazem.pacotes.listar()) {
-      const eventos = armazem.eventos.doPacote(atual.id);
-      if (eventos.length === 0) continue;
-      const certo = eventos.reduce((p, e) => aplicarEvento(p, e), null);
-      if (certo && JSON.stringify(certo) !== JSON.stringify(atual)) {
-        armazem.pacotes.salvar(certo, atual.versao);
-        n++;
-      }
-    }
-    return n;
-  });
 }
 
 // src/domain/caixas.ts
@@ -24687,11 +25278,11 @@ function chavePessoa(nome, ruaId) {
   return n && ruaId ? `${n}|${ruaId}` : "";
 }
 var PALAVRAS_DE_RUA = /* @__PURE__ */ new Set(["rua", "avenida", "av", "travessa", "tv", "beco", "alameda", "estrada", "praca", "associacao"]);
-var LIGACOES2 = /* @__PURE__ */ new Set(["da", "do", "de", "dos", "das", "e"]);
+var LIGACOES3 = /* @__PURE__ */ new Set(["da", "do", "de", "dos", "das", "e"]);
 var MINIMO_DO_TERMO = 6;
 function termoDoNome(nome) {
   const palavras = chaveTexto(nome).split(" ").filter(Boolean);
-  while (palavras.length > 0 && (PALAVRAS_DE_RUA.has(palavras[0]) || LIGACOES2.has(palavras[0]))) palavras.shift();
+  while (palavras.length > 0 && (PALAVRAS_DE_RUA.has(palavras[0]) || LIGACOES3.has(palavras[0]))) palavras.shift();
   const termo = palavras.join(" ");
   return termo.length >= MINIMO_DO_TERMO ? termo : "";
 }
@@ -24723,17 +25314,17 @@ function menciona(texto3, chave) {
 function ruaOperacional(dados, conhecidas) {
   const nomeCard = limparEspacos(dados.rua);
   const chaveCard = idLogradouro(nomeCard);
-  const base = conhecidas.get(chaveCard);
-  if (!base || base.regiaoId === null) return { chave: chaveCard, nome: nomeCard, ajustada: false };
+  const base2 = conhecidas.get(chaveCard);
+  if (!base2 || base2.regiaoId === null) return { chave: chaveCard, nome: nomeCard, ajustada: false };
   const texto3 = idLogradouro(`${dados.rua} ${dados.complemento}`);
-  const limite = base.prioridade ?? Number.POSITIVE_INFINITY;
+  const limite = base2.prioridade ?? Number.POSITIVE_INFINITY;
   const candidatas = [...conhecidas.values()].filter(
-    (r) => r.regiaoId === base.regiaoId && r.chave !== base.chave && r.prioridade !== null && r.prioridade < limite && menciona(texto3, r.chave)
+    (r) => r.regiaoId === base2.regiaoId && r.chave !== base2.chave && r.prioridade !== null && r.prioridade < limite && menciona(texto3, r.chave)
   );
-  if (candidatas.length === 0) return { chave: base.chave, nome: nomeCard, ajustada: false };
+  if (candidatas.length === 0) return { chave: base2.chave, nome: nomeCard, ajustada: false };
   const menor = Math.min(...candidatas.map((r) => r.prioridade));
   const vencedoras = candidatas.filter((r) => r.prioridade === menor);
-  if (vencedoras.length !== 1) return { chave: base.chave, nome: nomeCard, ajustada: false };
+  if (vencedoras.length !== 1) return { chave: base2.chave, nome: nomeCard, ajustada: false };
   return { chave: vencedoras[0].chave, nome: vencedoras[0].nome, ajustada: true };
 }
 
@@ -24921,7 +25512,7 @@ function resolvedorDeNome(v) {
       const r = resolverLogradouro(nome, v.nomes);
       const c = normalizarCep(cep);
       const comTipo = partesDoLogradouro(r.id).tipo !== null;
-      const porCep = (lista) => c ? lista.find(
+      const porCep = (lista2) => c ? lista2.find(
         (o) => idLogradouro(o) !== r.id && !(comTipo && partesDoLogradouro(idLogradouro(o)).tipo === null) && nomeQuaseIgual(r.nome, o) && v.cepsPorId.get(idLogradouro(o))?.has(c)
       ) : void 0;
       let res;
@@ -24941,10 +25532,10 @@ function resolvedorDeNome(v) {
   };
 }
 function associacoesEfetivas(ctx, nomes) {
-  const base = ctx.armazem.regioes.associacoes();
+  const base2 = ctx.armazem.regioes.associacoes();
   const mapa = /* @__PURE__ */ new Map();
-  for (const a of base.values()) mapa.set(idLogradouro(a.ruaNome) || a.ruaChave, a);
-  for (const a of base.values()) {
+  for (const a of base2.values()) mapa.set(idLogradouro(a.ruaNome) || a.ruaChave, a);
+  for (const a of base2.values()) {
     const id = idLogradouro(a.ruaNome);
     if (partesDoLogradouro(id).tipo !== null) continue;
     const r = resolverLogradouro(a.ruaNome, nomes);
@@ -25008,15 +25599,15 @@ function caixasCitaveis(ctx, regioes, agrupa) {
     if (!ruasPorCaixa.has(a.regiaoId)) ruasPorCaixa.set(a.regiaoId, []);
     ruasPorCaixa.get(a.regiaoId).push(a.ruaNome);
   }
-  const lista = [];
+  const lista2 = [];
   for (const r of regioes.values()) {
     if (agrupa.has(r.id) || r.repasseUnico) continue;
     const doNome = termoDoNome(r.nome);
     const dasRuas = r.paiId ? [] : (ruasPorCaixa.get(r.id) ?? []).map(termoDoNome);
     const termos = [...new Set([doNome, ...dasRuas].filter(Boolean))];
-    if (termos.length > 0) lista.push({ id: r.id, termos });
+    if (termos.length > 0) lista2.push({ id: r.id, termos });
   }
-  return lista;
+  return lista2;
 }
 function identidadeDaRua(ctx) {
   const caixaDe = resolvedorDeCaixa(ctx);
@@ -25074,7 +25665,7 @@ function editarPerfil(ctx, id, d) {
 }
 function pacotesNaOperacao(ctx) {
   const ativas = ctx.armazem.cargas.idsAtivas();
-  return { pacotes: ctx.armazem.pacotes.listar().filter((p) => naOperacao(p, ativas)), ativas };
+  return { pacotes: ctx.armazem.pacotes.listar({ naOperacao: true }).filter((p) => naOperacao(p, ativas)), ativas };
 }
 var refCaixa = (c) => ({ id: c.id, numero: c.numero, nome: c.nome });
 function resolvedorDeUnidade(ctx) {
@@ -25108,8 +25699,8 @@ function listarUnidades(ctx) {
     const u = unidadeDe(p);
     if (u.caixa) porCaixa.set(u.caixa.id, [...porCaixa.get(u.caixa.id) ?? [], p]);
   }
-  const caixa = (c, lista) => {
-    const [r] = agruparPorRua(lista, () => ({ chave: `regiao:${c.id}`, nome: c.nome }));
+  const caixa = (c, lista2) => {
+    const [r] = agruparPorRua(lista2, () => ({ chave: `regiao:${c.id}`, nome: c.nome }));
     const regiao = { status: "conhecida", id: c.id, nome: c.nome };
     return {
       chave: `regiao:${c.id}`,
@@ -25124,15 +25715,15 @@ function listarUnidades(ctx) {
       responsaveis: r.responsaveis,
       retornados: r.retornados,
       diasRetornados: r.diasRetornados,
-      ruas: agruparPorRua(lista, (p) => unidadeDe(p).rua).map((x) => ({ ...x, regiao })),
+      ruas: agruparPorRua(lista2, (p) => unidadeDe(p).rua).map((x) => ({ ...x, regiao })),
       subcaixas: []
     };
   };
   const soltas = [];
   const grupos = /* @__PURE__ */ new Map();
-  for (const [id, lista] of porCaixa) {
+  for (const [id, lista2] of porCaixa) {
     const c = regioes.get(id);
-    const u = caixa(c, lista);
+    const u = caixa(c, lista2);
     const pai = c.paiId ? regioes.get(c.paiId) : void 0;
     if (!pai) {
       soltas.push(u);
@@ -25262,10 +25853,10 @@ function montarCaixas(pacotes, unidadeDe, ruaDe) {
       n.destinos.push(parada);
       Object.assign(n, contar(n.destinos.flatMap((d) => d.pacotes)));
     }
-    const lista = [...numeros.values()].sort(
+    const lista2 = [...numeros.values()].sort(
       (a, b) => a.rua.localeCompare(b.rua, "pt-BR") || numeroOrdem(a.numero) - numeroOrdem(b.numero) || a.numero.localeCompare(b.numero, "pt-BR")
     );
-    return { chave: c.chave, numero: c.caixa?.numero ?? null, nome: c.nome, ...contar(c.pacotes), numeros: lista };
+    return { chave: c.chave, numero: c.caixa?.numero ?? null, nome: c.nome, ...contar(c.pacotes), numeros: lista2 };
   });
 }
 function ruasDaCarga(pacotes, ruaDe) {
@@ -25327,10 +25918,10 @@ function expandirPedido(ctx, chave, pacotes, unidadeDe, ajudanteId) {
   const caixas = [];
   const deFora = [];
   for (const f of filhas) {
-    const lista = pacotes.filter((p) => unidadeDe(p).caixa?.id === f.id);
-    const noGalpao = lista.filter((p) => livre(p) && p.responsavelId === null).length;
-    if (lista.filter(livre).length === 0) continue;
-    const outro = lista.find((p) => p.responsavelId !== null && p.responsavelId !== ajudanteId);
+    const lista2 = pacotes.filter((p) => unidadeDe(p).caixa?.id === f.id);
+    const noGalpao = lista2.filter((p) => livre(p) && p.responsavelId === null).length;
+    if (lista2.filter(livre).length === 0) continue;
+    const outro = lista2.find((p) => p.responsavelId !== null && p.responsavelId !== ajudanteId);
     if (outro) {
       deFora.push({ rua: f.nome, com: ctx.armazem.ajudantes.porId(outro.responsavelId)?.nome ?? "outro ajudante", pacotes: noGalpao });
       continue;
@@ -25383,14 +25974,14 @@ function atribuirRuas(ctx, entrada) {
     const ruasRef = [];
     const entram = [];
     for (const k of chaves) {
-      const lista = porCaixa.get(k) ?? [];
-      const nome = lista[0] ? unidadeDe(lista[0]).nome : k;
-      const deOutro = lista.filter((p) => p.responsavelId !== null && p.responsavelId !== ajudante.id);
+      const lista2 = porCaixa.get(k) ?? [];
+      const nome = lista2[0] ? unidadeDe(lista2[0]).nome : k;
+      const deOutro = lista2.filter((p) => p.responsavelId !== null && p.responsavelId !== ajudante.id);
       if (deOutro.length > 0) {
         const outro = armazem.ajudantes.porId(deOutro[0].responsavelId)?.nome ?? "outro ajudante";
         throw new ErroAplicacao("CAIXA_DE_OUTRO", `a caixa ${nome} tem ${deOutro.length} pacote(s) com ${outro}: uma caixa n\xE3o fica com dois ajudantes`, 409);
       }
-      const livres = lista.filter(livre);
+      const livres = lista2.filter(livre);
       if (livres.length === 0) throw new ErroAplicacao("CAIXA_SEM_PACOTES", `a caixa ${nome} n\xE3o tem pacotes dispon\xEDveis para repassar`, 409);
       ruasRef.push({ chave: k, nome, quantidade: livres.length });
       entram.push(...livres.map((p) => ({ p, caixa: unidadeDe(p).caixa })));
@@ -25420,11 +26011,11 @@ function atribuirRuas(ctx, entrada) {
       });
     }
     const cargaRef = { id: carga.id, codigo: carga.codigo };
-    const base = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
+    const base2 = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
     for (const { p, caixa } of entram) {
       if (p.estado === "NAO_ATRIBUIDO" || p.estado === "RETORNADO") {
         erroDominio(() => registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: p.id,
           tipo: "ATRIBUIDO",
@@ -25433,7 +26024,7 @@ function atribuirRuas(ctx, entrada) {
         }), p.codigo);
       }
       erroDominio(() => registrarEvento(armazem, {
-        ...base,
+        ...base2,
         id: ctx.ids.novo(),
         pacoteId: p.id,
         tipo: "INCLUIDO_EM_CARGA",
@@ -25476,12 +26067,12 @@ function removerRuaDaCarga(ctx, entrada) {
     if (entrada.paraAjudanteId && (!para || !para.ativo)) throw new ErroAplicacao("AJUDANTE_INEXISTENTE", "ajudante de destino n\xE3o encontrado", 404);
     if (para?.id === carga.ajudante.id) throw new ErroAplicacao("MESMO_AJUDANTE", "a caixa j\xE1 est\xE1 com esse ajudante", 409);
     const agora = ctx.relogio.agora();
-    const base = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
+    const base2 = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
     const motivo = para ? `caixa ${rua.nome} reatribu\xEDda para ${para.nome}` : `caixa ${rua.nome} removida da carga`;
     const marca = ctx.ids.novo();
     for (const p of pacotes) {
       erroDominio(() => registrarEvento(armazem, {
-        ...base,
+        ...base2,
         id: ctx.ids.novo(),
         pacoteId: p.id,
         tipo: "RETIRADO_DA_CARGA",
@@ -25490,7 +26081,7 @@ function removerRuaDaCarga(ctx, entrada) {
       }), p.codigo);
       if (para) {
         erroDominio(() => registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: p.id,
           tipo: "REATRIBUIDO",
@@ -25499,7 +26090,7 @@ function removerRuaDaCarga(ctx, entrada) {
         }), p.codigo);
       } else {
         erroDominio(() => registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: p.id,
           tipo: "DESATRIBUIDO",
@@ -25565,38 +26156,6 @@ function confirmarRepasses(ctx, entrada) {
       return { ajudante: r.carga.ajudante.nome, codigo: r.carga.codigo, pacotes: r.pacotes, ruas: r.ruas.length };
     })
   }));
-}
-
-// src/application/segredos.ts
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-var N = 16384;
-var R = 8;
-var P = 1;
-var TAMANHO = 32;
-function hashPin(pin) {
-  const sal = randomBytes(16);
-  const h = scryptSync(pin, sal, TAMANHO, { N, r: R, p: P });
-  return `scrypt$${N}$${R}$${P}$${sal.toString("base64")}$${h.toString("base64")}`;
-}
-function conferirPin(pin, guardado) {
-  if (!guardado) return false;
-  const [tipo, n, r, p, sal, hash2] = guardado.split("$");
-  if (tipo !== "scrypt" || !sal || !hash2) return false;
-  const esperado = Buffer.from(hash2, "base64");
-  const calculado = scryptSync(pin, Buffer.from(sal, "base64"), esperado.length, { N: Number(n), r: Number(r), p: Number(p) });
-  return calculado.length === esperado.length && timingSafeEqual(calculado, esperado);
-}
-var hashFalso;
-function conferenciaFalsa(pin) {
-  hashFalso ??= hashPin("000000");
-  conferirPin(pin, hashFalso);
-}
-var novoToken = () => randomBytes(32).toString("base64url");
-var hashToken = (token) => createHash("sha256").update(token).digest("hex");
-function iguaisEmTempoConstante(a, b) {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
 }
 
 // src/application/contas.ts
@@ -25746,7 +26305,7 @@ function exigirMaster(ator2) {
   if (!ator2.master) throw new ErroAplicacao("SO_O_MASTER", "s\xF3 a conta master aprova contas e muda pap\xE9is", 403);
 }
 function perfilDoPapel(ctx, conta, e) {
-  if (!PAPEIS.includes(e.como)) throw invalido(`como: use ${PAPEIS.join(", ")}`);
+  if (!PAPEIS2.includes(e.como)) throw invalido(`como: use ${PAPEIS2.join(", ")}`);
   if (!temAjudante(e.como)) return null;
   const { armazem } = ctx;
   if (e.ajudanteId) {
@@ -25972,6 +26531,7 @@ var BancoPg = class {
   }
 };
 function migrarPg(db, reiniciar = false) {
+  let aplicadas = 0;
   if (reiniciar) db.exec("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
   db.exec("CREATE TABLE IF NOT EXISTS migracoes (nome TEXT PRIMARY KEY, aplicada_em TEXT NOT NULL)");
   db.exec("ALTER TABLE migracoes ENABLE ROW LEVEL SECURITY");
@@ -25986,16 +26546,17 @@ function migrarPg(db, reiniciar = false) {
       db.exec(readFileSync(PASTA_MIGRACOES + nome, "utf8"));
       db.prepare("INSERT INTO migracoes (nome, aplicada_em) VALUES (?, ?)").run(nome, (/* @__PURE__ */ new Date()).toISOString());
       db.exec("COMMIT");
+      aplicadas++;
     } catch (e) {
       db.exec("ROLLBACK");
       throw e;
     }
   }
+  return aplicadas;
 }
 function abrirBancoPg(opcoes) {
   const db = new BancoPg(new PonteSincrona({ url: opcoes.url, ssl: opcoes.ssl }));
-  migrarPg(db, opcoes.reiniciar);
-  return db;
+  return { db, migracoesAplicadas: migrarPg(db, opcoes.reiniciar) };
 }
 
 // src/infrastructure/sqlite.ts
@@ -26056,6 +26617,11 @@ var Pacotes = class {
     const r = this.db.prepare("SELECT * FROM pacotes WHERE transportadora = ? AND codigo = ?").get(transportadora, codigo);
     return r ? pacoteDaLinha(r) : void 0;
   }
+  porIds(ids) {
+    if (ids.length === 0) return [];
+    const achados = new Map(this.db.prepare(`SELECT * FROM pacotes WHERE id IN (${marcas(ids)})`).all(...ids).map((r) => [String(r.id), pacoteDaLinha(r)]));
+    return ids.flatMap((id) => achados.get(id) ?? []);
+  }
   /** Prefixo numérico do número da casa (12A → 12; sem número → 0), igual nos dois motores. */
   numeroInteiro() {
     return this.dialeto === "postgres" ? "COALESCE(NULLIF(substring(numero from '^[0-9]+'), '')::bigint, 0)" : "CAST(numero AS INTEGER)";
@@ -26068,17 +26634,18 @@ var Pacotes = class {
     if (f.semResponsavel) onde.push("responsavel_id IS NULL");
     if (f.revisaoPendente) onde.push("pendencias <> '[]'");
     if (f.destinoId) onde.push("destino_id = ?"), args.push(f.destinoId);
+    if (f.naOperacao) onde.push(`(estado IN ('NAO_ATRIBUIDO','ATRIBUIDO','EM_ROTA','RETORNADO') OR carga_id IN (SELECT id FROM cargas WHERE finalizada_em IS NULL))`);
     const sql = `SELECT * FROM pacotes ${onde.length ? `WHERE ${onde.join(" AND ")}` : ""} ORDER BY lower(rua), ${this.numeroInteiro()}, numero, complemento, codigo`;
-    let lista = this.db.prepare(sql).all(...args).map(pacoteDaLinha);
+    let lista2 = this.db.prepare(sql).all(...args).map(pacoteDaLinha);
     if (f.busca) {
       const alvo = chaveTexto(f.busca);
-      lista = lista.filter(
+      lista2 = lista2.filter(
         (p) => [p.codigo, p.dados.destinatario, p.dados.rua, p.dados.complemento, p.dados.numero].some(
           (c) => chaveTexto(c).includes(alvo)
         )
       );
     }
-    return lista;
+    return lista2;
   }
   salvar(p, versaoEsperada) {
     const valores = [
@@ -26129,6 +26696,9 @@ var Pacotes = class {
     ).run(...valores, p.id, versaoEsperada);
     if (Number(r.changes) !== 1) throw new Error(`pacote ${p.codigo} foi alterado por outra opera\xE7\xE3o; tente de novo`);
   }
+  contarNoEstadoDesde(estado, desde) {
+    return Number(this.db.prepare("SELECT COUNT(*) AS n FROM pacotes WHERE estado = ? AND atualizado_em >= ?").get(estado, desde)?.n ?? 0);
+  }
 };
 function eventoDaLinha(r) {
   return {
@@ -26163,6 +26733,22 @@ var Eventos = class {
   }
   doPacote(pacoteId) {
     return this.db.prepare("SELECT * FROM eventos WHERE pacote_id = ? ORDER BY seq").all(pacoteId).map(eventoDaLinha);
+  }
+  dosPacotesNoEstado(estado, tipos) {
+    return this.db.prepare(
+      `SELECT e.* FROM eventos e JOIN pacotes p ON p.id = e.pacote_id
+          WHERE p.estado = ? AND e.tipo IN (${marcas(tipos)}) ORDER BY e.seq`
+    ).all(estado, ...tipos).map(eventoDaLinha);
+  }
+  dosPacotes(ids, tipos) {
+    if (ids.length === 0) return [];
+    return this.db.prepare(`SELECT * FROM eventos WHERE pacote_id IN (${marcas(ids)}) AND tipo IN (${marcas(tipos)}) ORDER BY seq`).all(...ids, ...tipos).map(eventoDaLinha);
+  }
+  ultimaSeq() {
+    return Number(this.db.prepare("SELECT COALESCE(MAX(seq), 0) AS s FROM eventos").get()?.s ?? 0);
+  }
+  pacotesMexidosDesde(seq) {
+    return this.db.prepare("SELECT DISTINCT pacote_id FROM eventos WHERE seq > ?").all(seq).map((r) => String(r.pacote_id));
   }
 };
 function destinoDaLinha(r) {
@@ -26476,6 +27062,14 @@ var Cargas = class {
     this.db = db;
   }
   db;
+  marcaDaAtiva(ajudanteId) {
+    const r = this.db.prepare(
+      `SELECT c.id, c.rota_iniciada_em, (SELECT COUNT(*) FROM cargas_pacotes cp WHERE cp.carga_id = c.id) AS n,
+                (SELECT MAX(e.seq) FROM eventos_carga e WHERE e.carga_id = c.id) AS s
+           FROM cargas c WHERE c.ajudante_id = ? AND c.finalizada_em IS NULL ORDER BY c.criada_em DESC LIMIT 1`
+    ).get(ajudanteId);
+    return r ? `${r.id}.${r.n}.${r.s ?? 0}.${r.rota_iniciada_em ? 1 : 0}` : "nenhuma";
+  }
   montar = (r) => ({
     id: String(r.id),
     codigo: String(r.codigo),
@@ -26653,6 +27247,125 @@ var Pessoas = class {
     return this.db.prepare("SELECT * FROM eventos_pessoa WHERE chave = ? ORDER BY seq").all(chave).map((r) => ({ id: String(r.id), chave: String(r.chave), tipo: "PESSOA_NA_CAIXA", dados: parse(r.dados), ator: String(r.ator), ocorridoEm: String(r.ocorrido_em) }));
   }
 };
+var marcas = (lista2) => lista2.map(() => "?").join(",");
+function fotoDaLinha(r) {
+  return {
+    sha256: String(r.sha256),
+    mime: String(r.mime),
+    tamanho: Number(r.tamanho),
+    recebidaEm: String(r.recebida_em),
+    noHub: Number(r.no_hub) === 1,
+    tentativas: Number(r.tentativas),
+    ultimoErro: str(r.ultimo_erro),
+    arquivadaEm: str(r.arquivada_em),
+    arquivoChat: str(r.arquivo_chat),
+    arquivoMsg: str(r.arquivo_msg),
+    arquivoRef: str(r.arquivo_ref),
+    expiradaEm: str(r.expirada_em)
+  };
+}
+var Fotos = class {
+  constructor(db) {
+    this.db = db;
+  }
+  db;
+  registrar(f) {
+    this.db.prepare(
+      `INSERT INTO fotos (sha256, mime, tamanho, recebida_em) VALUES (?,?,?,?)
+         ON CONFLICT (sha256) DO UPDATE SET no_hub = 1`
+    ).run(f.sha256, f.mime, f.tamanho, f.recebidaEm);
+  }
+  vincular(v) {
+    this.db.prepare("INSERT INTO fotos_pacotes (sha256, pacote_id, tipo) VALUES (?,?,?) ON CONFLICT DO NOTHING").run(v.sha256, v.pacoteId, v.tipo);
+  }
+  porSha(sha256) {
+    const r = this.db.prepare("SELECT * FROM fotos WHERE sha256 = ?").get(sha256);
+    return r ? fotoDaLinha(r) : void 0;
+  }
+  vinculosDasFotos(shas) {
+    if (shas.length === 0) return [];
+    return this.db.prepare(`SELECT * FROM fotos_pacotes WHERE sha256 IN (${marcas(shas)})`).all(...shas).map((r) => ({ sha256: String(r.sha256), pacoteId: String(r.pacote_id), tipo: String(r.tipo) }));
+  }
+  fotosDosPacotes(pacoteIds) {
+    if (pacoteIds.length === 0) return [];
+    return this.db.prepare(
+      `SELECT f.*, fp.pacote_id, fp.tipo FROM fotos_pacotes fp JOIN fotos f ON f.sha256 = fp.sha256
+          WHERE fp.pacote_id IN (${marcas(pacoteIds)}) ORDER BY f.recebida_em, f.sha256`
+    ).all(...pacoteIds).map((r) => ({ sha256: String(r.sha256), pacoteId: String(r.pacote_id), tipo: String(r.tipo), foto: fotoDaLinha(r) }));
+  }
+  aArquivar(tentandoAntesDe, limite) {
+    return this.db.prepare(
+      `SELECT * FROM fotos WHERE arquivada_em IS NULL AND no_hub = 1 AND (tentando_desde IS NULL OR tentando_desde < ?)
+          ORDER BY recebida_em, sha256 LIMIT ?`
+    ).all(tentandoAntesDe, limite).map(fotoDaLinha);
+  }
+  reservar(shas, em, tentandoAntesDe) {
+    return shas.filter(
+      (s) => Number(
+        this.db.prepare(
+          `UPDATE fotos SET tentando_desde = ?, tentativas = tentativas + 1
+                WHERE sha256 = ? AND arquivada_em IS NULL AND (tentando_desde IS NULL OR tentando_desde < ?)`
+        ).run(em, s, tentandoAntesDe).changes
+      ) === 1
+    );
+  }
+  arquivada(sha256, em, onde) {
+    this.db.prepare("UPDATE fotos SET arquivada_em=?, arquivo_chat=?, arquivo_msg=?, arquivo_ref=?, tentando_desde=NULL, ultimo_erro=NULL WHERE sha256=?").run(em, onde.chat, onde.msg, onde.ref, sha256);
+  }
+  falhou(shas, erro) {
+    for (const s of shas) this.db.prepare("UPDATE fotos SET tentando_desde=NULL, ultimo_erro=? WHERE sha256=?").run(erro.slice(0, 300), s);
+  }
+  contarArquivadasDesde(em) {
+    return Number(
+      this.db.prepare("SELECT COUNT(*) AS n FROM fotos WHERE arquivada_em >= ? OR (arquivada_em IS NULL AND tentando_desde >= ?)").get(em, em)?.n ?? 0
+    );
+  }
+  podemSairDoHub(baixadosAntesDe, limite) {
+    return this.db.prepare(
+      `SELECT f.* FROM fotos f WHERE f.no_hub = 1 AND f.arquivada_em IS NOT NULL
+          AND EXISTS (SELECT 1 FROM fotos_pacotes x WHERE x.sha256 = f.sha256)
+          AND NOT EXISTS (SELECT 1 FROM fotos_pacotes fp JOIN pacotes p ON p.id = fp.pacote_id
+                           WHERE fp.sha256 = f.sha256 AND (p.estado <> 'BAIXADO' OR p.atualizado_em > ?))
+          ORDER BY f.recebida_em LIMIT ?`
+    ).all(baixadosAntesDe, limite).map(fotoDaLinha);
+  }
+  saiuDoHub(sha256) {
+    this.db.prepare("UPDATE fotos SET no_hub = 0 WHERE sha256 = ?").run(sha256);
+  }
+  arquivadasAntesDe(em, limite) {
+    return this.db.prepare("SELECT * FROM fotos WHERE arquivada_em < ? AND expirada_em IS NULL AND no_hub = 0 ORDER BY arquivada_em LIMIT ?").all(em, limite).map(fotoDaLinha);
+  }
+  expirou(shas, em) {
+    for (const s of shas) this.db.prepare("UPDATE fotos SET expirada_em = ? WHERE sha256 = ?").run(em, s);
+  }
+  resumo() {
+    const r = this.db.prepare(
+      `SELECT COALESCE(SUM(no_hub),0) AS no_hub, COALESCE(SUM(CASE WHEN no_hub = 1 THEN tamanho ELSE 0 END),0) AS bytes,
+                COALESCE(SUM(CASE WHEN arquivada_em IS NULL THEN 1 ELSE 0 END),0) AS esperando,
+                COALESCE(SUM(CASE WHEN arquivada_em IS NULL AND ultimo_erro IS NOT NULL THEN 1 ELSE 0 END),0) AS com_erro FROM fotos`
+    ).get();
+    return { noHub: Number(r.no_hub), bytesNoHub: Number(r.bytes), esperandoArquivo: Number(r.esperando), comErro: Number(r.com_erro) };
+  }
+};
+var Configuracoes = class {
+  constructor(db) {
+    this.db = db;
+  }
+  db;
+  ler(chave) {
+    const r = this.db.prepare("SELECT valor FROM configuracoes WHERE chave = ?").get(chave);
+    return r ? String(r.valor) : void 0;
+  }
+  gravar(chave, valor, em, por) {
+    this.db.prepare(
+      `INSERT INTO configuracoes (chave, valor, atualizada_em, atualizada_por) VALUES (?,?,?,?)
+         ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor, atualizada_em = excluded.atualizada_em, atualizada_por = excluded.atualizada_por`
+    ).run(chave, valor, em, por);
+  }
+  apagar(chave) {
+    this.db.prepare("DELETE FROM configuracoes WHERE chave = ?").run(chave);
+  }
+};
 function criarArmazemSqlite(db, dialeto = "sqlite") {
   let profundidade = 0;
   return {
@@ -26666,6 +27379,8 @@ function criarArmazemSqlite(db, dialeto = "sqlite") {
     pessoas: new Pessoas(db),
     dias: new Dias(db),
     contas: new Contas(db),
+    fotos: new Fotos(db),
+    configuracoes: new Configuracoes(db),
     transacao(fn) {
       if (profundidade > 0) return fn();
       if (dialeto === "postgres") {
@@ -26699,9 +27414,9 @@ function prepararConexaoPg(url2) {
   u.search = "";
   return { url: u.toString(), ssl: !local };
 }
-function montarContexto(db, dialeto) {
+function montarContexto(db, dialeto, reprojetar = true) {
   const armazem = criarArmazemSqlite(db, dialeto);
-  const corrigidos = reprojetarPacotes(armazem);
+  const corrigidos = reprojetar ? reprojetarPacotes(armazem) : 0;
   if (corrigidos > 0) console.log(`HUB: ${corrigidos} pacote(s) reprojetado(s) a partir do hist\xF3rico.`);
   const ctx = {
     armazem,
@@ -26734,13 +27449,58 @@ function garantirMasterDoAmbiente(ctx) {
 }
 function criarContextoPg(url2) {
   const c = prepararConexaoPg(url2);
-  return montarContexto(abrirBancoPg({ url: c.url, ssl: c.ssl }), "postgres");
+  const { db, migracoesAplicadas } = abrirBancoPg({ url: c.url, ssl: c.ssl });
+  return montarContexto(db, "postgres", migracoesAplicadas > 0);
+}
+
+// src/infrastructure/provasSupabase.ts
+import { createHash as createHash2 } from "node:crypto";
+var BUCKET = "provas";
+function criarArmazemDeProvasSupabase(url2, chave, buscar = fetch) {
+  const raiz = `${url2.replace(/\/+$/, "")}/storage/v1`;
+  const cabecalhos = { apikey: chave, Authorization: `Bearer ${chave}` };
+  const caminho = (sha) => `${sha.slice(0, 2)}/${sha}`;
+  const falha = async (oQue, r) => new Error(`o dep\xF3sito de fotos n\xE3o ${oQue} (HTTP ${r.status}: ${(await r.text().catch(() => "")).slice(0, 160)})`);
+  const subir = (sha, conteudo, mime) => buscar(`${raiz}/object/${BUCKET}/${caminho(sha)}`, {
+    method: "POST",
+    headers: { ...cabecalhos, "Content-Type": mime, "x-upsert": "true", "Cache-Control": "private, max-age=3600" },
+    body: conteudo
+  });
+  return {
+    async guardar(conteudo, mime) {
+      const sha256 = createHash2("sha256").update(conteudo).digest("hex");
+      let r = await subir(sha256, conteudo, mime);
+      if (!r.ok && /bucket not found/i.test(await r.clone().text().catch(() => ""))) {
+        const novo = await buscar(`${raiz}/bucket`, {
+          method: "POST",
+          headers: { ...cabecalhos, "Content-Type": "application/json" },
+          body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, file_size_limit: 3 * 1024 * 1024, allowed_mime_types: ["image/jpeg", "image/png", "image/webp"] })
+        });
+        if (!novo.ok && novo.status !== 409) throw await falha("p\xF4de ser criado", novo);
+        r = await subir(sha256, conteudo, mime);
+      }
+      if (!r.ok) throw await falha("guardou a foto", r);
+      return { sha256, tamanho: conteudo.byteLength };
+    },
+    async ler(sha256) {
+      if (!/^[0-9a-f]{64}$/.test(sha256)) return void 0;
+      const r = await buscar(`${raiz}/object/${BUCKET}/${caminho(sha256)}`, { headers: cabecalhos });
+      if (r.status === 404 || r.status === 400) return void 0;
+      if (!r.ok) throw await falha("devolveu a foto", r);
+      return new Uint8Array(await r.arrayBuffer());
+    },
+    async apagar(sha256) {
+      if (!/^[0-9a-f]{64}$/.test(sha256)) return;
+      const r = await buscar(`${raiz}/object/${BUCKET}/${caminho(sha256)}`, { method: "DELETE", headers: cabecalhos });
+      if (!r.ok && r.status !== 404 && r.status !== 400) throw await falha("apagou a foto", r);
+    }
+  };
 }
 
 // src/server/app.ts
 var import_express2 = __toESM(require_express2(), 1);
 
-// node_modules/zod/v4/classic/external.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -27003,7 +27763,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/core/index.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -27320,7 +28080,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// node_modules/zod/v4/core/util.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -28163,7 +28923,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// node_modules/zod/v4/core/core.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -28285,7 +29045,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// node_modules/zod/v4/core/errors.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -28477,7 +29237,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// node_modules/zod/v4/core/parse.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -28637,7 +29397,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// node_modules/zod/v4/core/regexes.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -28809,7 +29569,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// node_modules/zod/v4/core/checks.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -29285,7 +30045,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// node_modules/zod/v4/core/doc.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -29326,14 +30086,14 @@ ${content.join("\n")}
   }
 };
 
-// node_modules/zod/v4/core/versions.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 5
 };
 
-// node_modules/zod/v4/core/schemas.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -31747,7 +32507,7 @@ function handleRefineResult(result, payload, input2, inst) {
   }
 }
 
-// node_modules/zod/v4/core/memoizer.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -31931,14 +32691,14 @@ var memo = {
     var _a3;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
           throw new $ZodCyclicError();
-        return base(payload, ctx);
+        return base2(payload, ctx);
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   },
@@ -31950,15 +32710,15 @@ var memo = {
     let lastBucket;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (isRecursiveInst === void 0) {
           const walked = isRecursive(inst, /* @__PURE__ */ new Set(), false);
           if (walked === NONE) {
-            inst._zod.parse = base;
+            inst._zod.parse = base2;
             if (inst._zod.run === wrapped)
-              inst._zod.run = base;
-            return base(payload, ctx);
+              inst._zod.run = base2;
+            return base2(payload, ctx);
           }
           if (walked === PROVEN || rechecked)
             isRecursiveInst = true;
@@ -31967,7 +32727,7 @@ var memo = {
         }
         const input2 = payload.value;
         if (!isRef(input2))
-          return base(payload, ctx);
+          return base2(payload, ctx);
         let state = ctx[STATE];
         if (!state) {
           state = { buckets: /* @__PURE__ */ new WeakMap(), backEdges: void 0 };
@@ -31996,7 +32756,7 @@ var memo = {
         }
         handoff = bucket;
         const depth = open.length;
-        const result = base(payload, ctx);
+        const result = base2(payload, ctx);
         handoff = void 0;
         const entry = open.length > depth ? open.pop() : void 0;
         if (result instanceof Promise) {
@@ -32011,7 +32771,7 @@ var memo = {
         return result;
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   }
@@ -32024,7 +32784,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// node_modules/zod/v4/locales/index.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -32092,7 +32852,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// node_modules/zod/v4/locales/ar.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -32204,7 +32964,7 @@ function ar_default() {
   };
 }
 
-// node_modules/zod/v4/locales/az.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -32315,7 +33075,7 @@ function az_default() {
   };
 }
 
-// node_modules/zod/v4/locales/be.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -32484,7 +33244,7 @@ function be_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bg.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -32610,7 +33370,7 @@ function bg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bn.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -32724,7 +33484,7 @@ function bn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ca.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -32838,7 +33598,7 @@ function ca_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ckb.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -32971,7 +33731,7 @@ function ckb_default() {
   };
 }
 
-// node_modules/zod/v4/locales/cs.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -33088,7 +33848,7 @@ function cs_default() {
   };
 }
 
-// node_modules/zod/v4/locales/da.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -33209,7 +33969,7 @@ function da_default() {
   };
 }
 
-// node_modules/zod/v4/locales/de.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -33323,7 +34083,7 @@ function de_default() {
   };
 }
 
-// node_modules/zod/v4/locales/el.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -33436,7 +34196,7 @@ function el_default() {
   };
 }
 
-// node_modules/zod/v4/locales/en.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -33561,7 +34321,7 @@ function en_default() {
   };
 }
 
-// node_modules/zod/v4/locales/eo.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -33676,7 +34436,7 @@ function eo_default() {
   };
 }
 
-// node_modules/zod/v4/locales/es.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -33813,7 +34573,7 @@ function es_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fa.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -33933,7 +34693,7 @@ function fa_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fi.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -34051,7 +34811,7 @@ function fi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -34181,7 +34941,7 @@ function fr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr-CA.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -34294,7 +35054,7 @@ function fr_CA_default() {
   };
 }
 
-// node_modules/zod/v4/locales/gu.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -34408,7 +35168,7 @@ function gu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/he.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -34610,7 +35370,7 @@ function he_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hi.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -34722,7 +35482,7 @@ function hi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hr.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -34849,7 +35609,7 @@ function hr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hu.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -34963,7 +35723,7 @@ function hu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hy.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count, one, many) {
   return Math.abs(count) === 1 ? one : many;
 }
@@ -35122,7 +35882,7 @@ function hy_default() {
   };
 }
 
-// node_modules/zod/v4/locales/id.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -35234,7 +35994,7 @@ function id_default() {
   };
 }
 
-// node_modules/zod/v4/locales/is.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -35349,7 +36109,7 @@ function is_default() {
   };
 }
 
-// node_modules/zod/v4/locales/it.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -35463,7 +36223,7 @@ function it_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ja.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -35576,7 +36336,7 @@ function ja_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ka.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -35694,7 +36454,7 @@ function ka_default() {
   };
 }
 
-// node_modules/zod/v4/locales/km.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -35810,12 +36570,12 @@ function km_default() {
   };
 }
 
-// node_modules/zod/v4/locales/kh.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// node_modules/zod/v4/locales/kn.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -35931,7 +36691,7 @@ function kn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ko.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -36048,7 +36808,7 @@ function ko_default() {
   };
 }
 
-// node_modules/zod/v4/locales/lt.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -36256,7 +37016,7 @@ function lt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/mk.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -36371,7 +37131,7 @@ function mk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ms.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -36484,7 +37244,7 @@ function ms_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ne.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -36596,7 +37356,7 @@ function ne_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nl.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -36712,7 +37472,7 @@ function nl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nn.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -36826,7 +37586,7 @@ function nn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/no.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -36940,7 +37700,7 @@ function no_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ota.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -37055,7 +37815,7 @@ function ota_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ps.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -37175,7 +37935,7 @@ function ps_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pl.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -37290,7 +38050,7 @@ function pl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -37434,7 +38194,7 @@ function pt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt-BR.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -37579,7 +38339,7 @@ function pt_BR_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ro.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -37702,7 +38462,7 @@ function ro_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ru.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -37871,7 +38631,7 @@ function ru_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sk.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -37988,7 +38748,7 @@ function sk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sl.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -38103,7 +38863,7 @@ function sl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sv.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -38219,7 +38979,7 @@ function sv_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ta.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -38335,7 +39095,7 @@ function ta_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tg.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -38452,7 +39212,7 @@ function tg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/th.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -38568,7 +39328,7 @@ function th_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tk.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -38676,7 +39436,7 @@ function tk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tr.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -38787,7 +39547,7 @@ function tr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uk.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -38901,12 +39661,12 @@ function uk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ua.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// node_modules/zod/v4/locales/ur.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -39022,7 +39782,7 @@ function ur_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uz.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -39136,7 +39896,7 @@ function uz_default() {
   };
 }
 
-// node_modules/zod/v4/locales/vi.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -39250,7 +40010,7 @@ function vi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-CN.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -39365,7 +40125,7 @@ function zh_CN_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-TW.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -39478,7 +40238,7 @@ function zh_TW_default() {
   };
 }
 
-// node_modules/zod/v4/locales/yo.js
+// ../LogiScan-HUB/node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -39591,7 +40351,7 @@ function yo_default() {
   };
 }
 
-// node_modules/zod/v4/core/registries.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -39641,7 +40401,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// node_modules/zod/v4/core/compile.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/compile.js
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -41243,7 +42003,7 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
   return accessor;
 }
 
-// node_modules/zod/v4/core/api.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -42302,7 +43062,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// node_modules/zod/v4/core/to-json-schema.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -42832,7 +43592,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// node_modules/zod/v4/core/json-schema-processors.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -43580,7 +44340,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// node_modules/zod/v4/core/json-schema-generator.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -43658,10 +44418,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// node_modules/zod/v4/core/json-schema.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// node_modules/zod/v4/classic/schemas.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny,
@@ -43842,7 +44602,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/classic/checks.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -43877,7 +44637,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// node_modules/zod/v4/classic/errors.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -43923,7 +44683,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// node_modules/zod/v4/classic/parse.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/parse.js
 var parse3 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -43937,7 +44697,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// node_modules/zod/v4/classic/schemas.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -45402,7 +46162,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// node_modules/zod/v4/classic/compat.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -45428,7 +46188,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// node_modules/zod/v4/classic/iso.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -45453,7 +46213,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// node_modules/zod/v4/classic/from-json-schema.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -45693,7 +46453,7 @@ function containsRef(value) {
     return Object.values(sub).some(containsRef);
   });
 }
-function plural(n) {
+function plural2(n) {
   return n === 1 ? "element" : "elements";
 }
 function checkArrayGuards(arraySchema, guards) {
@@ -45732,7 +46492,7 @@ function checkArrayGuards(arraySchema, guards) {
       if (matches < minContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches}`,
+          message: `Array must contain at least ${minContains} matching ${plural2(minContains)}; found ${matches}`,
           input: items,
           continue: true
         });
@@ -45740,7 +46500,7 @@ function checkArrayGuards(arraySchema, guards) {
       if (guards.maxContains !== void 0 && matches > guards.maxContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at most ${guards.maxContains} matching ${plural(guards.maxContains)}`,
+          message: `Array must contain at most ${guards.maxContains} matching ${plural2(guards.maxContains)}`,
           input: items,
           continue: true
         });
@@ -46186,7 +46946,7 @@ function fromJSONSchema(schema, params) {
   return convertSchema(normalized, ctx);
 }
 
-// node_modules/zod/v4/core/visit.js
+// ../LogiScan-HUB/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -46341,7 +47101,7 @@ function visit(schema, fnOrHandlers) {
   return run(schema);
 }
 
-// node_modules/zod/v4/classic/deep-partial.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema) {
   return visit(schema, {
     object: (s) => s.partial(),
@@ -46353,7 +47113,7 @@ function deepPartial(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/in-out.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -46383,7 +47143,7 @@ function output(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/coerce.js
+// ../LogiScan-HUB/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -46635,7 +47395,7 @@ function exportarCarga(ctx, cargaId, ator2) {
   });
 }
 function documentoDaCarga(ctx, carga, agora) {
-  const pacotes = carga.pacoteIds.map((id) => ctx.armazem.pacotes.porId(id)).filter((p) => !!p && p.cargaId === carga.id && (p.estado === "EM_ROTA" || p.estado === "ATRIBUIDO"));
+  const pacotes = ctx.armazem.pacotes.porIds(carga.pacoteIds).filter((p) => p.cargaId === carga.id && (p.estado === "EM_ROTA" || p.estado === "ATRIBUIDO"));
   const identidade = identidadeDaRua(ctx);
   const caixaDoc = caixaParaCarga(ctx);
   const eventosCarga = ctx.armazem.cargas.eventos(carga.id);
@@ -47215,7 +47975,7 @@ function detalharPacote(ctx, pacoteId) {
 }
 
 // src/application/importacao.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 
 // src/contracts/importV0.ts
 var SCHEMA_IMPORT_V0 = "logiscan.import/v0";
@@ -47381,7 +48141,7 @@ function prepararImportacao(ctx, entrada) {
   const validacao = lerDocumentoImport(entrada.conteudo);
   if (!validacao.ok) return { ok: false, erros: validacao.erros };
   const doc = validacao.documento;
-  const sha256 = createHash2("sha256").update(entrada.conteudo, "utf8").digest("hex");
+  const sha256 = createHash3("sha256").update(entrada.conteudo, "utf8").digest("hex");
   const { armazem } = ctx;
   return armazem.transacao(() => {
     const mesmoArquivo = armazem.lotes.porSha256(sha256);
@@ -47496,14 +48256,14 @@ function confirmarImportacao(ctx, loteId, ator2) {
       );
     }
     const agora = ctx.relogio.agora();
-    const base = { ator: ator2, origem: "importacao", ocorridoEm: agora, registradoEm: agora };
+    const base2 = { ator: ator2, origem: "importacao", ocorridoEm: agora, registradoEm: agora };
     let criados = 0;
     let conflitosResolvidos = 0;
     let reabertos = 0;
     for (const item of itens) {
       if (item.classe === "REABRIR" && item.pacoteExistenteId) {
         registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: item.pacoteExistenteId,
           tipo: "REABERTO_DO_GALPAO",
@@ -47518,7 +48278,7 @@ function confirmarImportacao(ctx, loteId, ator2) {
         const destino = resolverDestino(ctx, item.dados, agora);
         const codigo = normalizarCodigo(item.codigo);
         const r = registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: ctx.ids.novo(),
           tipo: "IMPORTADO",
@@ -47540,7 +48300,7 @@ function confirmarImportacao(ctx, loteId, ator2) {
         if (!atual) throw new Error("pacote do conflito sumiu");
         const destino = item.decisao === "aceitar_novo" ? resolverDestino(ctx, item.dados, agora) : null;
         registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: atual.id,
           tipo: "CONFLITO_RESOLVIDO",
@@ -47588,7 +48348,7 @@ function entregarAoAjudante(ctx, entrada) {
       if (!pacote) throw new ErroAplicacao("PACOTE_INEXISTENTE", `pacote ${pacoteId} n\xE3o encontrado`, 404);
       if (armazem.eventos.porChave(chaveIdempotencia)) return { pacoteId, codigo: pacote.codigo, resultado: "REPETIDO" };
       if (pacote.responsavelId === ajudante.id) return { pacoteId, codigo: pacote.codigo, resultado: "JA_ESTAVA_COM_ELE" };
-      const base = {
+      const base2 = {
         id: ctx.ids.novo(),
         pacoteId,
         ator: entrada.ator,
@@ -47599,12 +48359,12 @@ function entregarAoAjudante(ctx, entrada) {
       };
       try {
         if (pacote.responsavelId === null) {
-          registrarEvento(armazem, { ...base, tipo: "ATRIBUIDO", dados: { ajudante: para } });
+          registrarEvento(armazem, { ...base2, tipo: "ATRIBUIDO", dados: { ajudante: para } });
           return { pacoteId, codigo: pacote.codigo, resultado: "ATRIBUIDO" };
         }
         const antigo = armazem.ajudantes.porId(pacote.responsavelId);
         const de = { id: pacote.responsavelId, nome: antigo?.nome ?? "(desconhecido)" };
-        registrarEvento(armazem, { ...base, tipo: "REATRIBUIDO", dados: { de, para } });
+        registrarEvento(armazem, { ...base2, tipo: "REATRIBUIDO", dados: { de, para } });
         return { pacoteId, codigo: pacote.codigo, resultado: "REATRIBUIDO" };
       } catch (e) {
         if (e instanceof ErroDominio) throw new ErroAplicacao(e.codigo, `pacote ${pacote.codigo}: ${e.message}`, 409);
@@ -47641,37 +48401,11 @@ function confirmarDestino(ctx, entrada) {
   });
 }
 
-// src/domain/listaAssociacao.ts
-var SEM_NOME = "Morador";
-var LIGACOES3 = /* @__PURE__ */ new Set(["de", "da", "do", "das", "dos", "e"]);
-function nomeParaLista(nome) {
-  return nome.split(" ").map((palavra, i) => {
-    if (!palavra) return palavra;
-    const toda = palavra === palavra.toUpperCase() && palavra !== palavra.toLowerCase();
-    const base = toda ? palavra.toLowerCase() : palavra;
-    if (i > 0 && LIGACOES3.has(base.toLowerCase())) return base.toLowerCase();
-    return base.charAt(0).toUpperCase() + base.slice(1);
-  }).join(" ");
-}
-function agruparPessoas(pacotes) {
-  const porNome = /* @__PURE__ */ new Map();
-  for (const p of pacotes) {
-    const nome = nomeParaLista(p.destinatario.replace(/\s+/g, " ").trim() || SEM_NOME);
-    const chave = chaveTexto(nome) || chaveTexto(SEM_NOME);
-    if (!porNome.has(chave)) porNome.set(chave, { nome, pacotes: 0, pacoteIds: [], ruas: [] });
-    const g = porNome.get(chave);
-    g.pacotes++;
-    g.pacoteIds.push(p.id);
-    if (p.rua && !g.ruas.includes(p.rua)) g.ruas.push(p.rua);
-  }
-  return [...porNome.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
-}
-
 // src/application/triagem.ts
 var podeMover = (p) => p.cargaId === null && (p.estado === "NAO_ATRIBUIDO" || p.estado === "ATRIBUIDO" || p.estado === "RETORNADO");
 function pacotesDaOperacao(ctx) {
   const ativas = ctx.armazem.cargas.idsAtivas();
-  return ctx.armazem.pacotes.listar().filter((p) => naOperacao(p, ativas));
+  return ctx.armazem.pacotes.listar({ naOperacao: true }).filter((p) => naOperacao(p, ativas));
 }
 function linha(p, c) {
   return {
@@ -47861,43 +48595,6 @@ function definirResponsavelDaAssociacao(ctx, caixaId, responsavel) {
   return novo;
 }
 
-// src/domain/fechamento.ts
-function situacaoDoFechamento(total, entregues, insucessos) {
-  if (total > 0 && entregues === total) return "PERFEITA";
-  if (total > 0 && entregues + insucessos === total) return "CONCLUIDA";
-  return "PARCIAL";
-}
-var plural2 = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-var enderecoCurto = (e) => `${e.rua}, ${e.numero || "S/N"}${e.complemento ? ` \xB7 ${e.complemento}` : ""}`;
-var DEPOIS = { amanha: "ficou para amanh\xE3", galpao: "voltou ao galp\xE3o" };
-function textoDoRelatorioDoDia(e) {
-  const dia = `${e.dataRef.slice(8, 10)}/${e.dataRef.slice(5, 7)}/${e.dataRef.slice(0, 4)}`;
-  const total = e.rotas.reduce((n, r) => n + r.total, 0);
-  const entregues = e.rotas.reduce((n, r) => n + r.entregues, 0);
-  const falhas = e.rotas.flatMap((r) => r.falhas.map((x) => ({ ...x, quem: r.ajudante.nome })));
-  const linhas = [
-    `\u{1F4CB} *Relat\xF3rio do dia \u2014 ${dia}*${e.teste ? " (dia de teste)" : ""}`,
-    `\u2705 *Entregues:* ${entregues} de ${total} em ${plural2(e.rotas.length, "rota", "rotas")}`
-  ];
-  if (falhas.length > 0) linhas.push(`\u26A0\uFE0F *N\xE3o entregues:* ${falhas.length}`);
-  if (e.semResponsavel && e.semResponsavel.pacotes > 0) {
-    linhas.push(`\u{1F4E6} *Nas caixas sem ajudante:* ${e.semResponsavel.pacotes} (${DEPOIS[e.semResponsavel.destino]})`);
-  }
-  linhas.push("", "*Por ajudante:*");
-  for (const r of e.rotas) {
-    const selo = r.situacao === "PERFEITA" ? " \u{1F3C6} rota perfeita" : "";
-    linhas.push(`- *${r.ajudante.nome}*: ${r.entregues} de ${r.total}${r.insucessos ? ` \xB7 ${plural2(r.insucessos, "insucesso", "insucessos")}` : ""}${r.semDesfecho ? ` \xB7 ${r.semDesfecho} sem registro` : ""}${selo}`);
-  }
-  if (falhas.length > 0) {
-    linhas.push("", "*O que ficou de fora:*");
-    for (const x of falhas) {
-      const motivo = x.situacao === "INSUCESSO" ? `insucesso${x.motivo ? `: ${x.motivo}` : ""}` : "sem registro na rota";
-      linhas.push(`- *${x.destinatario || "Morador"}* \u2014 ${enderecoCurto(x)} (${x.quem} \xB7 ${motivo}${x.depois ? ` \xB7 ${DEPOIS[x.depois]}` : ""})`);
-    }
-  }
-  return linhas.join("\n");
-}
-
 // src/application/novoDia.ts
 var FEITOS = ["ENTREGUE", "PRONTO_PARA_BAIXA", "BAIXADO"];
 function cargasAbertas(ctx) {
@@ -47981,7 +48678,7 @@ function encerrarDia(ctx, entrada) {
     const agora = ctx.relogio.agora();
     const diaId = ctx.ids.novo();
     const dataRef = dataSP(agora);
-    const base = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
+    const base2 = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
     const cargasResumo = [];
     const totais = { cargas: 0, entregues: 0, amanha: 0, galpao: 0, desfeitas: 0 };
     for (const { carga, pacotes, resumo: resumo2 } of abertas) {
@@ -47990,7 +48687,7 @@ function encerrarDia(ctx, entrada) {
         const motivo = "novo dia: carga montada desfeita";
         for (const p of pacotes) {
           erroDominio(() => registrarEvento(armazem, {
-            ...base,
+            ...base2,
             id: ctx.ids.novo(),
             pacoteId: p.id,
             tipo: "RETIRADO_DA_CARGA",
@@ -47998,7 +48695,7 @@ function encerrarDia(ctx, entrada) {
             chaveIdempotencia: `dia:${diaId}:retirado:${p.id}`
           }), p.codigo);
           erroDominio(() => registrarEvento(armazem, {
-            ...base,
+            ...base2,
             id: ctx.ids.novo(),
             pacoteId: p.id,
             tipo: "DESATRIBUIDO",
@@ -48026,7 +48723,7 @@ function encerrarDia(ctx, entrada) {
       for (const p of pacotes) {
         if (p.estado !== "EM_ROTA" && p.estado !== "INSUCESSO") continue;
         erroDominio(() => registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: p.id,
           tipo: "DIA_ENCERRADO",
@@ -48054,7 +48751,7 @@ function encerrarDia(ctx, entrada) {
       for (const id of semDonoIds) {
         const p = armazem.pacotes.porId(id);
         erroDominio(() => registrarEvento(armazem, {
-          ...base,
+          ...base2,
           id: ctx.ids.novo(),
           pacoteId: id,
           tipo: "DEVOLVIDO_NO_NOVO_DIA",
@@ -48126,11 +48823,11 @@ function fechamentoDaCarga(ctx, cargaId) {
     if (!porCaixa.has(u.chave)) porCaixa.set(u.chave, { chave: u.chave, numero: u.caixa?.numero ?? null, nome: u.nome, total: 0, entregues: 0, ordem: u.caixa?.ordem ?? Number.MAX_SAFE_INTEGER });
     const cx = porCaixa.get(u.chave);
     cx.total++;
-    const base = { pacoteId: p.id, codigo: p.codigo, destinatario: p.dados.destinatario, rua: p.dados.rua, numero: p.dados.numero, complemento: p.dados.complemento };
+    const base2 = { pacoteId: p.id, codigo: p.codigo, destinatario: p.dados.destinatario, rua: p.dados.rua, numero: p.dados.numero, complemento: p.dados.complemento };
     if (entregue && d.entrega) {
       cx.entregues++;
       entregas.push({
-        ...base,
+        ...base2,
         caixaChave: u.chave,
         quando: d.entrega.ocorridoEm,
         recebedor: d.entrega.dados.recebedor,
@@ -48139,7 +48836,7 @@ function fechamentoDaCarga(ctx, cargaId) {
       });
     } else {
       falhas.push({
-        ...base,
+        ...base2,
         situacao: d.insucesso ? "INSUCESSO" : "SEM_DESFECHO",
         motivo: d.insucesso?.dados.motivo ?? p.motivoInsucesso ?? null,
         depois: d.destino
@@ -48179,6 +48876,118 @@ function relatorioDoDia(ctx, diaId) {
     totais: { rotas: rotas.length, perfeitas: rotas.filter((r) => r.situacao === "PERFEITA").length, total, entregues, naoEntregues: total - entregues },
     texto: textoDoRelatorioDoDia({ dataRef: dia.dataRef, teste: !dia.historico, rotas, semResponsavel: dia.resumo.semResponsavel ?? null })
   };
+}
+
+// src/domain/baixa.ts
+var JANELA_DO_LOTE_MS = 20 * 6e4;
+function nomeParaBaixa(r, destinatario) {
+  const nome = r?.detalhes.trim() ?? "";
+  if (!nome || chaveTexto(nome) === chaveTexto("Pr\xF3prio Morador") || chaveTexto(nome) === chaveTexto("proprio_morador")) return destinatario;
+  return nome;
+}
+
+// src/domain/dias.ts
+function inicioDoDiaSP(iso) {
+  const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+  return (/* @__PURE__ */ new Date(`${dia}T00:00:00-03:00`)).toISOString();
+}
+
+// src/application/esteira.ts
+var QUE_IMPORTAM = ["ENTREGA_REGISTRADA", "PROVA_RECEBIDA", "PROBLEMA_NA_BAIXA", "BAIXA_DESFEITA"];
+var PEDACO_MAXIMO = 400;
+function esteira(ctx, desde) {
+  const { armazem } = ctx;
+  const marca = armazem.eventos.ultimaSeq();
+  const mexidos = desde === void 0 || desde > marca ? null : desde === marca ? [] : armazem.eventos.pacotesMexidosDesde(desde);
+  const pedaco = mexidos && mexidos.length <= PEDACO_MAXIMO ? mexidos : null;
+  const pacotes = pedaco ? armazem.pacotes.porIds(pedaco).filter((p) => p.estado === "ENTREGUE") : armazem.pacotes.listar({ estado: "ENTREGUE" });
+  const eventos = /* @__PURE__ */ new Map();
+  for (const e of pedaco ? armazem.eventos.dosPacotes(pacotes.map((p) => p.id), QUE_IMPORTAM) : armazem.eventos.dosPacotesNoEstado("ENTREGUE", QUE_IMPORTAM)) {
+    const lista2 = eventos.get(e.pacoteId);
+    if (lista2) lista2.push(e);
+    else eventos.set(e.pacoteId, [e]);
+  }
+  return {
+    marca,
+    mexidos: pedaco,
+    itens: pacotes.map((p) => montar(p, eventos.get(p.id) ?? [])),
+    baixadosHoje: armazem.pacotes.contarNoEstadoDesde("BAIXADO", inicioDoDiaSP(ctx.relogio.agora()))
+  };
+}
+var ORDEM = ["FOTO_PACOTE", "FOTO_LOCAL", "FOTO_ENTRADA"];
+var vez = (f) => Math.min(...f.tipos.map((t) => ORDEM.indexOf(t)));
+var enderecoDe = (p) => `${p.dados.rua}, ${p.dados.numero || "S/N"}${p.dados.complemento ? ` \xB7 ${p.dados.complemento}` : ""}`;
+function montar(p, eventos) {
+  const entrega = eventos.findLast((e) => e.tipo === "ENTREGA_REGISTRADA");
+  const ultimo = eventos.findLast((e) => e.tipo !== "ENTREGA_REGISTRADA");
+  const problema = ultimo?.tipo === "PROBLEMA_NA_BAIXA" ? ultimo.dados.motivo : null;
+  const fotos = /* @__PURE__ */ new Map();
+  for (const e of eventos) {
+    if (e.tipo !== "PROVA_RECEBIDA") continue;
+    const f = fotos.get(e.dados.sha256) ?? { sha256: e.dados.sha256, tipos: [] };
+    if (!f.tipos.includes(e.dados.tipo)) f.tipos.push(e.dados.tipo);
+    fotos.set(e.dados.sha256, f);
+  }
+  const emOrdem = [...fotos.values()].sort((a, b) => vez(a) - vez(b));
+  const tem = (t) => emOrdem.some((f) => f.tipos.includes(t));
+  const destinatario = p.dados.destinatario || "Morador";
+  const recebedor = entrega?.dados.recebedor ?? null;
+  return {
+    pacoteId: p.id,
+    codigo: p.codigo,
+    destinatario,
+    endereco: enderecoDe(p),
+    rua: p.dados.rua,
+    numero: p.dados.numero,
+    ajudanteId: p.responsavelId ?? "",
+    ajudante: entrega?.dados.ajudante.nome ?? "",
+    quando: entrega?.ocorridoEm ?? p.atualizadoEm,
+    recebeu: nomeParaBaixa(recebedor, destinatario),
+    recebedor: fraseDoRecebedor(recebedor),
+    situacao: problema ? "SEPARADO" : tem("FOTO_PACOTE") && tem("FOTO_LOCAL") ? "PRONTO" : "SEM_FOTO",
+    problema,
+    fotos: emOrdem,
+    fotoDoLocal: emOrdem.find((f) => f.tipos.includes("FOTO_LOCAL"))?.sha256 ?? null
+  };
+}
+function pacoteOu404(ctx, id) {
+  const p = ctx.armazem.pacotes.porId(id);
+  if (!p) throw new ErroAplicacao("PACOTE_INEXISTENTE", "pacote n\xE3o encontrado", 404);
+  return p;
+}
+var base = (ctx, p, tipo, ator2) => {
+  const agora = ctx.relogio.agora();
+  return { id: ctx.ids.novo(), pacoteId: p.id, ator: ator2, origem: "hub", ocorridoEm: agora, registradoEm: agora, chaveIdempotencia: `${tipo}:${p.id}:v${p.versao}` };
+};
+function baixarPacote(ctx, e) {
+  const { armazem } = ctx;
+  return armazem.transacao(() => {
+    const p = pacoteOu404(ctx, e.pacoteId);
+    if (p.estado === "BAIXADO") return { pacoteId: p.id, estado: p.estado };
+    const faltando = p.confirmacaoEntrega?.faltando ?? [];
+    const semFoto = faltando.includes("foto_pacote") || faltando.includes("foto_local");
+    if (p.estado === "ENTREGUE" && semFoto && !e.semProva) {
+      throw new ErroAplicacao("FALTA_PROVA", "a prova desta entrega est\xE1 incompleta", 409, { faltando });
+    }
+    const r = registrarEvento(armazem, { ...base(ctx, p, "baixa", e.ator), tipo: "BAIXADO", dados: { faltando } });
+    return { pacoteId: p.id, estado: r.pacote.estado };
+  });
+}
+function desfazerBaixa(ctx, e) {
+  const { armazem } = ctx;
+  return armazem.transacao(() => {
+    const p = pacoteOu404(ctx, e.pacoteId);
+    if (p.estado === "ENTREGUE") return { pacoteId: p.id, estado: p.estado };
+    const r = registrarEvento(armazem, { ...base(ctx, p, "desfeita", e.ator), tipo: "BAIXA_DESFEITA", dados: { motivo: e.motivo?.trim() || "marcada por engano" } });
+    return { pacoteId: p.id, estado: r.pacote.estado };
+  });
+}
+function separarDaEsteira(ctx, e) {
+  const { armazem } = ctx;
+  armazem.transacao(() => {
+    const p = pacoteOu404(ctx, e.pacoteId);
+    registrarEvento(armazem, { ...base(ctx, p, "problema", e.ator), tipo: "PROBLEMA_NA_BAIXA", dados: { motivo: e.motivo } });
+  });
 }
 
 // src/application/repasseRota.ts
@@ -48269,10 +49078,10 @@ function repassarRota(ctx, entrada) {
       ocorridoEm: agora,
       registradoEm: agora
     });
-    const base = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
+    const base2 = { ator: entrada.ator, origem: "hub", ocorridoEm: agora, registradoEm: agora };
     for (const p of vao) {
       erroDominio(() => registrarEvento(armazem, {
-        ...base,
+        ...base2,
         id: ctx.ids.novo(),
         pacoteId: p.id,
         tipo: "REPASSADO_EM_ROTA",
@@ -48338,6 +49147,10 @@ function exigirMaster2(ctx) {
     carimbarAtor(req, conta.nome);
     next();
   };
+}
+function soMaster(ctx) {
+  const exigir = exigirMaster2(ctx);
+  return (req, res, next) => loginObrigatorio() ? exigir(req, res, next) : next();
 }
 function exigirLogin(ctx) {
   return (_req, res, next) => {
@@ -48428,6 +49241,8 @@ var CriarConta = external_exports.object({
 var Entrar = external_exports.object({ usuario: external_exports.string(), pin: external_exports.string() });
 var Renovar = external_exports.object({ renovar: external_exports.string() });
 var PrimeiroAcesso = external_exports.object({ usuario: external_exports.string(), codigo: external_exports.string(), pin: external_exports.string() });
+var TIPO_DA_FOTO = { pacote: "FOTO_PACOTE", local: "FOTO_LOCAL", entrada: "FOTO_ENTRADA" };
+var lista = (v) => typeof v === "string" ? v.split(",").map((x) => x.trim()).filter(Boolean) : [];
 function criarRotasStreet(ctx) {
   const r = import_express.default.Router();
   r.use((req, res, next) => {
@@ -48463,7 +49278,15 @@ function criarRotasStreet(ctx) {
     res.json(perfisParaStreet(ctx));
   });
   r.get("/perfis/:id/cargas", exigirAjudanteDoPerfil(ctx, (req) => req.params.id), (req, res) => {
-    res.json(cargasDoPerfil(ctx, req.params.id));
+    const id = req.params.id;
+    const marca = ctx.armazem.cargas.marcaDaAtiva(id);
+    if (req.query.tenho === marca) {
+      registrarVisto(ctx, id);
+      return res.sendStatus(204);
+    }
+    res.setHeader("Access-Control-Expose-Headers", "X-Marca");
+    res.setHeader("X-Marca", marca);
+    res.json(cargasDoPerfil(ctx, id));
   });
   const Recebida = external_exports.object({ ajudanteId: external_exports.string().min(1), quantidade: external_exports.number().int().nonnegative() });
   r.post(
@@ -48480,6 +49303,23 @@ function criarRotasStreet(ctx) {
     (req, res) => {
       const resultado = receberEventosStreet(ctx, req.body);
       res.status(resultado.ok ? 200 : 422).json(resultado);
+    }
+  );
+  r.post(
+    "/fotos",
+    exigirAjudanteDoPerfil(ctx, (req) => lista(req.query.ajudante)[0]),
+    import_express.default.raw({ type: [...TIPOS_DE_FOTO], limit: TAMANHO_MAXIMO_DA_FOTO }),
+    async (req, res) => {
+      const resultado = await receberProva(ctx, {
+        pacoteIds: lista(req.query.pacotes),
+        ajudanteId: lista(req.query.ajudante)[0] ?? "",
+        tipos: lista(req.query.tipos).map((t) => TIPO_DA_FOTO[t] ?? t),
+        conteudo: Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array(0),
+        mime: String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase(),
+        tiradaEm: lista(req.query.tirada_em)[0]
+      });
+      await passoDoArquivo(ctx).catch(() => void 0);
+      res.json({ ok: true, ...resultado });
     }
   );
   return r;
@@ -48533,6 +49373,10 @@ var Esquemas = {
     chave: external_exports.string().min(1),
     motivo: external_exports.string().optional()
   }),
+  baixar: external_exports.object({ ator, semProva: external_exports.boolean().optional() }),
+  separar: external_exports.object({ ator, motivo: external_exports.string().trim().min(1).max(200) }),
+  bot: external_exports.object({ ator, token: external_exports.string().min(1).max(200) }),
+  grupo: external_exports.object({ ator, id: external_exports.string().min(1), titulo: external_exports.string().min(1).max(200) }),
   responsavelAssociacao: external_exports.object({ responsavel: external_exports.string() }),
   triagemRua: external_exports.object({ rua: external_exports.string().min(1), caixaId: external_exports.string().min(1), ator, substituir: external_exports.boolean().optional() }),
   triagemPacote: external_exports.object({
@@ -48565,6 +49409,11 @@ function criarApi(ctx) {
     if (!loginObrigatorio()) return res.json({ semLogin: true });
     const conta = autenticar(ctx, lerToken(req));
     res.json({ semLogin: false, perfil: { id: conta.ajudanteId, nome: conta.nome, papel: conta.papel, master: conta.master } });
+  });
+  api.get("/visita-diaria", async (_req, res) => {
+    ctx.armazem.fotos.resumo();
+    await passoDoArquivo(ctx, { albuns: 2, faxina: true }).catch(() => void 0);
+    res.json({ ok: true });
   });
   api.use(exigirAdmin(ctx));
   api.get("/contas", exigirMaster2(ctx), (_req, res) => {
@@ -48650,6 +49499,48 @@ function criarApi(ctx) {
   });
   api.get("/pacotes/:id", (req, res) => {
     res.json(detalharPacote(ctx, req.params.id));
+  });
+  api.get("/pacotes/:id/provas", (req, res) => {
+    res.json(provasDoPacote(ctx, req.params.id));
+  });
+  api.get("/pacotes/:id/provas/:sha256", async (req, res) => {
+    const foto = await lerFoto(ctx, req.params.id, req.params.sha256);
+    if (!foto) return res.status(404).json({ erro: "PROVA_INEXISTENTE", codigo: "PROVA_INEXISTENTE", mensagem: "esta foto n\xE3o est\xE1 mais guardada" });
+    res.setHeader("Content-Type", foto.mime);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "private, max-age=86400, immutable");
+    res.send(Buffer.from(foto.bytes));
+  });
+  api.get("/esteira", (req, res) => {
+    const desde = Number(req.query.desde);
+    res.json({ ...esteira(ctx, req.query.desde !== void 0 && Number.isInteger(desde) ? desde : void 0), arquivo: situacaoDoArquivo(ctx) });
+  });
+  api.post("/pacotes/:id/baixar", (req, res) => {
+    const b = corpo(Esquemas.baixar, req.body);
+    res.json(baixarPacote(ctx, { pacoteId: req.params.id, ...b }));
+  });
+  api.post("/pacotes/:id/desfazer-baixa", (req, res) => {
+    res.json(desfazerBaixa(ctx, { pacoteId: req.params.id, ator: corpo(Esquemas.confirmar, req.body).ator }));
+  });
+  api.post("/pacotes/:id/separar", (req, res) => {
+    separarDaEsteira(ctx, { pacoteId: req.params.id, ...corpo(Esquemas.separar, req.body) });
+    res.json({ ok: true });
+  });
+  api.get("/arquivo", (_req, res) => {
+    res.json(situacaoDoArquivo(ctx));
+  });
+  api.post("/arquivo/passo", async (_req, res) => {
+    res.json({ ...await passoDoArquivo(ctx, { albuns: 2 }), arquivo: situacaoDoArquivo(ctx) });
+  });
+  api.post("/arquivo/bot", soMaster(ctx), async (req, res) => {
+    res.json(await ligarBot(ctx, corpo(Esquemas.bot, req.body)));
+  });
+  api.get("/arquivo/grupos", soMaster(ctx), async (_req, res) => {
+    res.json(await gruposDoBot(ctx));
+  });
+  api.post("/arquivo/grupo", soMaster(ctx), async (req, res) => {
+    await escolherGrupo(ctx, corpo(Esquemas.grupo, req.body));
+    res.json(situacaoDoArquivo(ctx));
   });
   api.post("/pacotes/entregar", (req, res) => {
     res.json(entregarAoAjudante(ctx, corpo(Esquemas.entregar, req.body)));
@@ -48744,6 +49635,7 @@ function criarApi(ctx) {
       return res.status(400).json({ erro: "CORPO_INVALIDO", codigo: "CORPO_INVALIDO", mensagem: "o pedido chegou corrompido (JSON do corpo inv\xE1lido)" });
     }
     if (err instanceof ErroAplicacao) return res.status(err.status).json({ erro: err.codigo, codigo: err.codigo, mensagem: err.message, ...err.extra });
+    if (err instanceof ErroDoArquivo) return res.status(409).json({ erro: "ARQUIVO", codigo: "ARQUIVO", mensagem: err.message });
     if (err instanceof ErroDominio) return res.status(409).json({ erro: err.codigo, codigo: err.codigo, mensagem: err.message });
     if (err instanceof external_exports.ZodError) {
       return res.status(400).json({ erro: "ENTRADA_INVALIDA", codigo: "ENTRADA_INVALIDA", mensagem: err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") });
@@ -48756,10 +49648,13 @@ function criarApi(ctx) {
 
 // src/server/vercel.ts
 var app;
-function montar() {
+function montar2() {
   const url2 = urlDoPostgres();
   if (!url2) throw new Error("POSTGRES_URL n\xE3o est\xE1 configurada nesta instala\xE7\xE3o");
   const ctx = criarContextoPg(url2);
+  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+  if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) ctx.provas = criarArmazemDeProvasSupabase(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  ctx.arquivo = criarArquivoTelegram();
   const a = (0, import_express3.default)();
   a.disable("x-powered-by");
   a.use("/api", criarApi(ctx));
@@ -48767,7 +49662,7 @@ function montar() {
 }
 function handler(req, res) {
   try {
-    app ??= montar();
+    app ??= montar2();
   } catch (e) {
     console.error("HUB: falha ao iniciar", e);
     res.statusCode = 500;
