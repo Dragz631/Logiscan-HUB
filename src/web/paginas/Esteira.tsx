@@ -176,6 +176,13 @@ export function EsteiraPagina() {
       .catch(ruim);
   };
 
+  // Depois de um clique (numa caixa, em Pular…) o Enter volta a ser "Baixei", e não o botão clicado.
+  const palco = useRef<HTMLElement>(null);
+  const soltarFoco = useCallback(() => {
+    if (document.activeElement instanceof HTMLButtonElement) palco.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => { if (!janela) soltarFoco(); }, [atual?.pacoteId, janela, soltarFoco]);
+
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       const alvo = e.target as HTMLElement;
@@ -235,7 +242,7 @@ export function EsteiraPagina() {
         </div>
       )}
 
-      <main className="est-palco">
+      <main className="est-palco" ref={palco} tabIndex={-1}>
         {!dados ? (
           <div className="est-esqueleto" aria-hidden="true"><i /><i /><i /></div>
         ) : atual ? (
@@ -264,7 +271,7 @@ export function EsteiraPagina() {
           baixados={baixados}
           semFoto={semFoto}
           separados={separados}
-          onAbrir={setAberto}
+          onAbrir={(id) => { setAberto(id); soltarFoco(); }}
           onSemFoto={() => setJanela('semFoto')}
           onSeparados={() => setJanela('separados')}
         />

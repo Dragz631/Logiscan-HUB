@@ -178,3 +178,6 @@
 @media (max-height: 720px) {
   .est-ficha { gap: 0.45rem; }
 }
+
+/* Recebe o foco depois de um clique, só para o Enter valer; não é um alvo visível. */
+.est-palco:focus { outline: none; }
