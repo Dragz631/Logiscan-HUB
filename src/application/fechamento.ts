@@ -5,6 +5,7 @@
  * Novo dia, para onde a sobra foi (amanhã ou galpão). Assim o relatório continua certo mesmo depois que o dia
  * foi encerrado e o pacote voltou para uma caixa.
  */
+import { foiEntregue } from '../domain/pacote';
 import {
   type CaixaDoFechamento,
   type EntregaDoFechamento,
@@ -20,7 +21,6 @@ import { detalharDia } from './novoDia';
 import { resolvedorDeUnidade } from './orquestracao';
 import type { Contexto } from './portas';
 
-const ENTREGUES = ['ENTREGUE', 'PRONTO_PARA_BAIXA', 'BAIXADO'];
 
 /** O que os eventos de UM pacote dizem sobre a passagem dele por uma carga. */
 function desfechoNaCarga(eventos: Evento[], cargaId: string) {
@@ -66,7 +66,7 @@ export function fechamentoDaCarga(ctx: Contexto, cargaId: string): FechamentoDeR
     if (p.cargaId !== carga.id && !d.passou) continue;
     total++;
 
-    const entregue = !!d.entrega && ENTREGUES.includes(p.estado);
+    const entregue = !!d.entrega && foiEntregue(p.estado);
     const u = unidadeDe(p);
     if (!porCaixa.has(u.chave)) porCaixa.set(u.chave, { chave: u.chave, numero: u.caixa?.numero ?? null, nome: u.nome, total: 0, entregues: 0, ordem: u.caixa?.ordem ?? Number.MAX_SAFE_INTEGER });
     const cx = porCaixa.get(u.chave)!;

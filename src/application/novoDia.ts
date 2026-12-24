@@ -18,7 +18,7 @@
  */
 import { type Carga, dataSP } from '../domain/carga';
 import type { DestinoDasSobras, Dia, ResumoCargaDoDia, ResumoDia } from '../domain/dias';
-import type { Pacote } from '../domain/pacote';
+import { type Pacote, foiEntregue } from '../domain/pacote';
 import { ErroAplicacao } from './erros';
 import { erroDominio } from './orquestracao';
 import type { Contexto } from './portas';
@@ -31,7 +31,6 @@ interface CargaAberta {
   resumo: ResumoCargaDoDia;
 }
 
-const FEITOS = ['ENTREGUE', 'PRONTO_PARA_BAIXA', 'BAIXADO'];
 
 /** Fotografia das cargas abertas agora (montadas e em rota), com o que sobrou em cada uma. */
 function cargasAbertas(ctx: Contexto): CargaAberta[] {
@@ -43,7 +42,7 @@ function cargasAbertas(ctx: Contexto): CargaAberta[] {
     .map((carga) => {
       const pacotes = carga.pacoteIds.map((id) => armazem.pacotes.porId(id)).filter((p): p is Pacote => !!p && p.cargaId === carga.id);
       const emRota = !!carga.rotaIniciadaEm;
-      const entregues = pacotes.filter((p) => FEITOS.includes(p.estado)).length;
+      const entregues = pacotes.filter((p) => foiEntregue(p.estado)).length;
       const insucessos = pacotes.filter((p) => p.estado === 'INSUCESSO').length;
       const pendentes = pacotes.filter((p) => p.estado === 'EM_ROTA').length;
       const caixas = [...new Set(pacotes.map((p) => caixaDe(p)).map((c) => c.caixa?.nome ?? c.rua.nome))];

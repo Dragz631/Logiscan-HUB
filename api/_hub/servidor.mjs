@@ -24241,6 +24241,8 @@ var ESTADOS = [
   "PRONTO_PARA_BAIXA",
   "BAIXADO"
 ];
+var ENTREGUES = ["ENTREGUE", "PRONTO_PARA_BAIXA", "BAIXADO"];
+var foiEntregue = (estado) => ENTREGUES.includes(estado);
 var TRANSICOES = {
   NAO_ATRIBUIDO: ["ATRIBUIDO", "DEVOLVIDO"],
   // NAO_ATRIBUIDO→DEVOLVIDO: Novo dia, pacote que ninguém pegou
@@ -25065,6 +25067,9 @@ function erroDeUsuario(usuario) {
 }
 var PIN_VALIDO = /^\d{6}$/;
 
+// src/application/orquestracao.ts
+import { createHash as createHash2 } from "node:crypto";
+
 // src/domain/carga.ts
 var DESFECHO = ["ENTREGUE", "INSUCESSO", "RETORNADO", "DEVOLVIDO", "PRONTO_PARA_BAIXA", "BAIXADO"];
 var ESTADOS_DESFECHO = DESFECHO;
@@ -25112,6 +25117,12 @@ function descreverEventoCarga(e) {
       return `Retorno do Street recebido (${d.arquivo}): ${partes.join(", ")}`;
     }
   }
+}
+
+// src/domain/dias.ts
+function inicioDoDiaSP(iso) {
+  const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+  return (/* @__PURE__ */ new Date(`${dia}T00:00:00-03:00`)).toISOString();
 }
 
 // src/domain/destino/logradouro.ts
@@ -25258,7 +25269,7 @@ function agruparPorRua(pacotes, ruaDe = ruaDoCard) {
       disponiveis: conta((p) => p.estado === "NAO_ATRIBUIDO" || p.estado === "RETORNADO"),
       atribuidos: conta((p) => p.responsavelId !== null),
       emRota: conta((p) => p.estado === "EM_ROTA"),
-      entregues: conta((p) => p.estado === "ENTREGUE"),
+      entregues: conta((p) => foiEntregue(p.estado)),
       insucessos: conta((p) => p.estado === "INSUCESSO"),
       revisao: conta((p) => p.pendencias.length > 0),
       retornados: conta((p) => p.estado === "RETORNADO"),
@@ -25764,7 +25775,7 @@ function listarUnidades(ctx) {
 function resumoPerfil(ctx, a, unidadeDe = resolvedorDeUnidade(ctx)) {
   const carga = ctx.armazem.cargas.ativaDoAjudante(a.id) ?? null;
   const pacotes = carga ? carga.pacoteIds.map((id) => ctx.armazem.pacotes.porId(id)).filter((p) => !!p) : [];
-  const entregues = pacotes.filter((p) => p.estado === "ENTREGUE").length;
+  const entregues = pacotes.filter((p) => foiEntregue(p.estado)).length;
   const insucessos = pacotes.filter((p) => p.estado === "INSUCESSO").length;
   const situacao = !carga ? null : !carga.rotaIniciadaEm ? "MONTADA" : entregues + insucessos === pacotes.length && pacotes.length > 0 ? "CONCLUIDA" : "EM_ROTA";
   const eventosCarga = carga ? ctx.armazem.cargas.eventos(carga.id) : [];
@@ -25830,7 +25841,6 @@ function montarParadas(pacotes, ruaDe) {
     (a, b) => a.rua.localeCompare(b.rua, "pt-BR") || numeroOrdem(a.numero) - numeroOrdem(b.numero) || a.titulo.localeCompare(b.titulo, "pt-BR")
   );
 }
-var ENTREGUES = ["ENTREGUE", "PRONTO_PARA_BAIXA", "BAIXADO"];
 function montarCaixas(pacotes, unidadeDe, ruaDe) {
   const porCaixa = /* @__PURE__ */ new Map();
   for (const p of pacotes) {
@@ -25839,7 +25849,7 @@ function montarCaixas(pacotes, unidadeDe, ruaDe) {
     porCaixa.get(u.chave).pacotes.push(p);
   }
   const contar = (ps) => {
-    const entregues = ps.filter((x) => ENTREGUES.includes(x.estado)).length;
+    const entregues = ps.filter((x) => foiEntregue(x.estado)).length;
     const insucessos = ps.filter((x) => x.estado === "INSUCESSO").length;
     return { total: ps.length, entregues, insucessos, pendentes: ps.length - entregues - insucessos };
   };
@@ -26121,7 +26131,7 @@ function finalizarRota(ctx, cargaId, ator2) {
     if (carga.finalizadaEm) return { jaFinalizada: true };
     if (!carga.rotaIniciadaEm) throw new ErroAplicacao("ROTA_NAO_INICIADA", "a rota ainda n\xE3o foi iniciada", 409);
     const pacotes = carga.pacoteIds.map((id) => armazem.pacotes.porId(id)).filter((p) => !!p);
-    const pendentes = pacotes.filter((p) => p.estado !== "ENTREGUE" && p.estado !== "INSUCESSO");
+    const pendentes = pacotes.filter((p) => !foiEntregue(p.estado) && p.estado !== "INSUCESSO");
     if (pendentes.length > 0) {
       throw new ErroAplicacao("PACOTES_SEM_DESFECHO", `${pendentes.length} pacote(s) ainda sem desfecho: ${pendentes.slice(0, 5).map((p) => p.codigo).join(", ")}`, 409);
     }
@@ -26131,7 +26141,7 @@ function finalizarRota(ctx, cargaId, ator2) {
       id: ctx.ids.novo(),
       cargaId: carga.id,
       tipo: "ROTA_FINALIZADA",
-      dados: { entregues: pacotes.filter((p) => p.estado === "ENTREGUE").length, insucessos: pacotes.filter((p) => p.estado === "INSUCESSO").length },
+      dados: { entregues: pacotes.filter((p) => foiEntregue(p.estado)).length, insucessos: pacotes.filter((p) => p.estado === "INSUCESSO").length },
       ator: ator2,
       ocorridoEm: agora,
       registradoEm: agora
@@ -26157,6 +26167,15 @@ function confirmarRepasses(ctx, entrada) {
     })
   }));
 }
+function marcaDaOperacao(ctx) {
+  const { armazem } = ctx;
+  const cargas = armazem.ajudantes.listar().map((a) => `${armazem.cargas.marcaDaAtiva(a.id)}/${a.ativo ? 1 : 0}/${a.nome}/${a.streetVistoEm ? Math.floor(Date.parse(a.streetVistoEm) / 3e5) : 0}`);
+  return createHash2("sha256").update([armazem.eventos.ultimaSeq(), inicioDoDiaSP(ctx.relogio.agora()), ...cargas].join("|")).digest("hex").slice(0, 24);
+}
+var baixasDaOperacao = (ctx) => ({
+  esperando: ctx.armazem.pacotes.contarNoEstadoDesde("ENTREGUE", "1970-01-01T00:00:00.000Z"),
+  hoje: ctx.armazem.pacotes.contarNoEstadoDesde("BAIXADO", inicioDoDiaSP(ctx.relogio.agora()))
+});
 
 // src/application/contas.ts
 var MINUTOS_DO_TOKEN = 60;
@@ -27454,7 +27473,7 @@ function criarContextoPg(url2) {
 }
 
 // src/infrastructure/provasSupabase.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 var BUCKET = "provas";
 function criarArmazemDeProvasSupabase(url2, chave, buscar = fetch) {
   const raiz = `${url2.replace(/\/+$/, "")}/storage/v1`;
@@ -27468,7 +27487,7 @@ function criarArmazemDeProvasSupabase(url2, chave, buscar = fetch) {
   });
   return {
     async guardar(conteudo, mime) {
-      const sha256 = createHash2("sha256").update(conteudo).digest("hex");
+      const sha256 = createHash3("sha256").update(conteudo).digest("hex");
       let r = await subir(sha256, conteudo, mime);
       if (!r.ok && /bucket not found/i.test(await r.clone().text().catch(() => ""))) {
         const novo = await buscar(`${raiz}/bucket`, {
@@ -47975,7 +47994,7 @@ function detalharPacote(ctx, pacoteId) {
 }
 
 // src/application/importacao.ts
-import { createHash as createHash3 } from "node:crypto";
+import { createHash as createHash4 } from "node:crypto";
 
 // src/contracts/importV0.ts
 var SCHEMA_IMPORT_V0 = "logiscan.import/v0";
@@ -48141,7 +48160,7 @@ function prepararImportacao(ctx, entrada) {
   const validacao = lerDocumentoImport(entrada.conteudo);
   if (!validacao.ok) return { ok: false, erros: validacao.erros };
   const doc = validacao.documento;
-  const sha256 = createHash3("sha256").update(entrada.conteudo, "utf8").digest("hex");
+  const sha256 = createHash4("sha256").update(entrada.conteudo, "utf8").digest("hex");
   const { armazem } = ctx;
   return armazem.transacao(() => {
     const mesmoArquivo = armazem.lotes.porSha256(sha256);
@@ -48596,14 +48615,13 @@ function definirResponsavelDaAssociacao(ctx, caixaId, responsavel) {
 }
 
 // src/application/novoDia.ts
-var FEITOS = ["ENTREGUE", "PRONTO_PARA_BAIXA", "BAIXADO"];
 function cargasAbertas(ctx) {
   const { armazem } = ctx;
   const caixaDe = resolvedorDeCaixa(ctx);
   return [...armazem.cargas.idsAtivas()].map((id) => armazem.cargas.porId(id)).sort((a, b) => a.criadaEm.localeCompare(b.criadaEm) || a.codigo.localeCompare(b.codigo)).map((carga) => {
     const pacotes = carga.pacoteIds.map((id) => armazem.pacotes.porId(id)).filter((p) => !!p && p.cargaId === carga.id);
     const emRota = !!carga.rotaIniciadaEm;
-    const entregues = pacotes.filter((p) => FEITOS.includes(p.estado)).length;
+    const entregues = pacotes.filter((p) => foiEntregue(p.estado)).length;
     const insucessos = pacotes.filter((p) => p.estado === "INSUCESSO").length;
     const pendentes = pacotes.filter((p) => p.estado === "EM_ROTA").length;
     const caixas = [...new Set(pacotes.map((p) => caixaDe(p)).map((c) => c.caixa?.nome ?? c.rua.nome))];
@@ -48780,7 +48798,6 @@ function detalharDia(ctx, id) {
 }
 
 // src/application/fechamento.ts
-var ENTREGUES2 = ["ENTREGUE", "PRONTO_PARA_BAIXA", "BAIXADO"];
 function desfechoNaCarga(eventos, cargaId) {
   let entrega;
   let insucesso;
@@ -48818,7 +48835,7 @@ function fechamentoDaCarga(ctx, cargaId) {
     const d = desfechoNaCarga(armazem.eventos.doPacote(p.id), carga.id);
     if (p.cargaId !== carga.id && !d.passou) continue;
     total++;
-    const entregue = !!d.entrega && ENTREGUES2.includes(p.estado);
+    const entregue = !!d.entrega && foiEntregue(p.estado);
     const u = unidadeDe(p);
     if (!porCaixa.has(u.chave)) porCaixa.set(u.chave, { chave: u.chave, numero: u.caixa?.numero ?? null, nome: u.nome, total: 0, entregues: 0, ordem: u.caixa?.ordem ?? Number.MAX_SAFE_INTEGER });
     const cx = porCaixa.get(u.chave);
@@ -48884,12 +48901,6 @@ function nomeParaBaixa(r, destinatario) {
   const nome = r?.detalhes.trim() ?? "";
   if (!nome || chaveTexto(nome) === chaveTexto("Pr\xF3prio Morador") || chaveTexto(nome) === chaveTexto("proprio_morador")) return destinatario;
   return nome;
-}
-
-// src/domain/dias.ts
-function inicioDoDiaSP(iso) {
-  const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
-  return (/* @__PURE__ */ new Date(`${dia}T00:00:00-03:00`)).toISOString();
 }
 
 // src/application/esteira.ts
@@ -49426,10 +49437,14 @@ function criarApi(ctx) {
   api.post("/contas/:id/recusar", exigirMaster2(ctx), (req, res) => {
     res.json(recusarConta(ctx, res.locals.conta, req.params.id));
   });
-  api.get("/orquestrador", (_req, res) => {
+  api.get("/orquestrador", (req, res) => {
+    const marca = marcaDaOperacao(ctx);
+    if (req.query.tenho === marca) return void res.status(204).end();
     const ruas = listarRuas(ctx);
     const semCaixa = ruas.filter((r) => r.chave.startsWith("sem:"));
     res.json({
+      marca,
+      baixas: baixasDaOperacao(ctx),
       ruas,
       unidades: listarUnidades(ctx),
       perfis: listarPerfis(ctx),

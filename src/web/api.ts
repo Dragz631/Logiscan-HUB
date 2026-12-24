@@ -74,14 +74,17 @@ export const api = {
   criarPerfil: (d: DadosPerfil) => chamar<Ajudante>('/ajudantes', { body: d }),
   editarPerfil: (id: string, d: DadosPerfil) => chamar<Ajudante>(`/ajudantes/${id}`, { method: 'PUT', body: d }),
   perfil: (id: string) => chamar<DetalhePerfil>(`/perfis/${id}`),
-  orquestrador: () =>
+  /** null = nada mudou desde a marca que a tela já tem. */
+  orquestrador: (tenho?: string) =>
     chamar<{
+      marca: string;
+      baixas: { esperando: number; hoje: number };
       ruas: RuaNoOrquestrador[];
       unidades: UnidadeRepasse[];
       perfis: ResumoPerfil[];
       regioes: Regiao[];
       aguardandoRevisao: { pacotes: number; ruas: number };
-    }>('/orquestrador'),
+    } | null>(`/orquestrador${tenho ? `?tenho=${encodeURIComponent(tenho)}` : ''}`),
   previaNovoDia: () => chamar<PreviaNovoDia>('/novo-dia/previa'),
   encerrarDia: (destinos: Record<string, 'amanha' | 'galpao'>, historico: boolean, ator: string, chave: string, destinoSemResponsavel?: 'amanha' | 'galpao') =>
     chamar<{ dia: Dia; jaEncerrado: boolean }>('/novo-dia', { body: { destinos, historico, ator, chave, destinoSemResponsavel } }),

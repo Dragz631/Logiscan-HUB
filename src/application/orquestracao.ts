@@ -9,10 +9,12 @@
  *  - carga em rota não recebe nem perde ruas (só antes de iniciar);
  *  - toda mudança gera evento (atribuição, inclusão, retirada, reatribuição, início/fim de rota).
  */
+import { createHash } from 'node:crypto';
 import { type Carga, type RuaRef, codigoCarga, prefixoCarga } from '../domain/carga';
 import { type CaixaRef, ErroDominio, type Evento } from '../domain/eventos';
+import { inicioDoDiaSP } from '../domain/dias';
 import type { Regiao } from '../domain/regioes';
-import type { Pacote } from '../domain/pacote';
+import { type Pacote, foiEntregue } from '../domain/pacote';
 import { type ResumoRua, agruparPorRua, chaveRua, naOperacao } from '../domain/ruas';
 import { ErroAplicacao } from './erros';
 import type { Ajudante, Contexto } from './portas';
@@ -221,7 +223,7 @@ export interface ResumoPerfil {
 function resumoPerfil(ctx: Contexto, a: Ajudante, unidadeDe = resolvedorDeUnidade(ctx)): ResumoPerfil {
   const carga = ctx.armazem.cargas.ativaDoAjudante(a.id) ?? null;
   const pacotes = carga ? carga.pacoteIds.map((id) => ctx.armazem.pacotes.porId(id)).filter((p): p is Pacote => !!p) : [];
-  const entregues = pacotes.filter((p) => p.estado === 'ENTREGUE').length;
+  const entregues = pacotes.filter((p) => foiEntregue(p.estado)).length;
   const insucessos = pacotes.filter((p) => p.estado === 'INSUCESSO').length;
   const situacao = !carga ? null : !carga.rotaIniciadaEm ? 'MONTADA' : entregues + insucessos === pacotes.length && pacotes.length > 0 ? 'CONCLUIDA' : 'EM_ROTA';
   const eventosCarga = carga ? ctx.armazem.cargas.eventos(carga.id) : [];
@@ -345,7 +347,6 @@ export function montarParadas(pacotes: Pacote[], ruaDe: (p: Pacote) => { chave: 
   );
 }
 
-const ENTREGUES = ['ENTREGUE', 'PRONTO_PARA_BAIXA', 'BAIXADO'];
 
 /** Caixas da carga → números em ordem crescente → destinos → pacotes (mesma arrumação do Street). */
 export function montarCaixas(
@@ -360,7 +361,7 @@ export function montarCaixas(
     porCaixa.get(u.chave)!.pacotes.push(p);
   }
   const contar = (ps: { estado: Pacote['estado'] }[]) => {
-    const entregues = ps.filter((x) => ENTREGUES.includes(x.estado)).length;
+    const entregues = ps.filter((x) => foiEntregue(x.estado)).length;
     const insucessos = ps.filter((x) => x.estado === 'INSUCESSO').length;
     return { total: ps.length, entregues, insucessos, pendentes: ps.length - entregues - insucessos };
   };
@@ -674,7 +675,7 @@ export function finalizarRota(ctx: Contexto, cargaId: string, ator: string): { j
     if (carga.finalizadaEm) return { jaFinalizada: true };
     if (!carga.rotaIniciadaEm) throw new ErroAplicacao('ROTA_NAO_INICIADA', 'a rota ainda não foi iniciada', 409);
     const pacotes = carga.pacoteIds.map((id) => armazem.pacotes.porId(id)).filter((p): p is Pacote => !!p);
-    const pendentes = pacotes.filter((p) => p.estado !== 'ENTREGUE' && p.estado !== 'INSUCESSO');
+    const pendentes = pacotes.filter((p) => !foiEntregue(p.estado) && p.estado !== 'INSUCESSO');
     if (pendentes.length > 0) {
       throw new ErroAplicacao('PACOTES_SEM_DESFECHO', `${pendentes.length} pacote(s) ainda sem desfecho: ${pendentes.slice(0, 5).map((p) => p.codigo).join(', ')}`, 409);
     }
@@ -682,7 +683,7 @@ export function finalizarRota(ctx: Contexto, cargaId: string, ator: string): { j
     armazem.cargas.marcarFinalizada(carga.id, agora, ator);
     armazem.cargas.anexarEvento({
       id: ctx.ids.novo(), cargaId: carga.id, tipo: 'ROTA_FINALIZADA',
-      dados: { entregues: pacotes.filter((p) => p.estado === 'ENTREGUE').length, insucessos: pacotes.filter((p) => p.estado === 'INSUCESSO').length },
+      dados: { entregues: pacotes.filter((p) => foiEntregue(p.estado)).length, insucessos: pacotes.filter((p) => p.estado === 'INSUCESSO').length },
       ator, ocorridoEm: agora, registradoEm: agora,
     });
     return { jaFinalizada: false };
@@ -725,3 +726,17 @@ export function confirmarRepasses(
     }),
   }));
 }
+
+/** Muda quando algo que a tela da operação mostra muda: pacote, carga ou contato do Street (de 5 em 5 min). */
+export function marcaDaOperacao(ctx: Contexto): string {
+  const { armazem } = ctx;
+  const cargas = armazem.ajudantes.listar().map((a) => `${armazem.cargas.marcaDaAtiva(a.id)}/${a.ativo ? 1 : 0}/${a.nome}/${a.streetVistoEm ? Math.floor(Date.parse(a.streetVistoEm) / 300_000) : 0}`);
+  // O dia entra na conta porque "baixados hoje" zera à meia-noite sem nada acontecer.
+  return createHash('sha256').update([armazem.eventos.ultimaSeq(), inicioDoDiaSP(ctx.relogio.agora()), ...cargas].join('|')).digest('hex').slice(0, 24);
+}
+
+/** O fim do caminho: entregues que esperam a baixa na transportadora, e o que já foi baixado hoje. */
+export const baixasDaOperacao = (ctx: Contexto) => ({
+  esperando: ctx.armazem.pacotes.contarNoEstadoDesde('ENTREGUE', '1970-01-01T00:00:00.000Z'),
+  hoje: ctx.armazem.pacotes.contarNoEstadoDesde('BAIXADO', inicioDoDiaSP(ctx.relogio.agora())),
+});

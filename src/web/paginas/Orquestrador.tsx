@@ -1,18 +1,19 @@
 /**
- * ORQUESTRADOR DE REPASSE — Origem: UNIDADES (região, grupo ou rua) → Destino: ajudantes.
+ * O PÁTIO — a tela da operação. As caixas esperam na prateleira; cada ajudante é uma pista; a pilha dele anda conforme entrega
+ * e diminui; no alto, a esteira do dia mostra todos os pacotes, do galpão até a baixa.
  *
- * Primeiro "quanto tem aqui?" (cards resumidos), depois "quais ruas estão dentro?" (Expandir).
- * Fluxo: selecionar card(s) → selecionar o ajudante → "Entregar N unidade(s) ao <ajudante>" → carga MONTADA
- * → INICIAR ROTA no próprio card do ajudante → o Street dele recebe sozinho.
+ * Fluxo: tocar nas caixas → "Entregar" na pista do ajudante → carga montada → INICIAR ROTA → o Street dele recebe sozinho.
  * A rua vai sempre INTEIRA. Sem capacidade/"lotado". Nenhuma regra de negócio aqui: a tela mostra e chama a API.
  */
-import { useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ResumoPerfil, UnidadeRepasse } from '../../application/orquestracao';
 import { api } from '../api';
 import { useOperador } from '../contexto';
 import { dataHora, diaCurto, streetVisto } from '../formato';
 import { RepassarRota } from './RepassarRota';
-import { Aviso, useCarregar } from './comum';
+import { Icone } from './Icone';
+import { Aviso } from './comum';
+import './patio.css';
 
 export const ROTULO_ESTADO_RUA = { DISPONIVEL: 'Disponível', ATRIBUIDA: 'Atribuída', EM_ROTA: 'Em rota', CONCLUIDA: 'Concluída' } as const;
 export const ROTULO_SITUACAO_PERFIL = { MONTADA: 'Carga montada', EM_ROTA: 'Em rota', CONCLUIDA: 'Rota concluída' } as const;
@@ -27,168 +28,204 @@ export function BarraProgresso({ feitos, total }: { feitos: number; total: numbe
   );
 }
 
-const iniciais = (nome: string) =>
-  nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
-
-// ---------------------------------------------------------------------------
-// Origem: CAIXA (card resumido; as ruas de dentro só ao expandir)
-// ---------------------------------------------------------------------------
-
 export const rotuloCaixa = (u: { numero: string | null; nome: string }) => (u.numero ? `${u.numero} · ${u.nome}` : u.nome);
+const plural = (n: number, um: string, varios = `${um}s`) => `${n} ${n === 1 ? um : varios}`;
+type Operacao = NonNullable<Awaited<ReturnType<typeof api.orquestrador>>>;
 
-function resumoUnidade(u: UnidadeRepasse): string {
-  const pac = `${u.total} pacote${u.total === 1 ? '' : 's'}`;
-  if (u.tipo === 'grupo') return `${pac} · ${u.subcaixas.length} caixa${u.subcaixas.length === 1 ? '' : 's'} dentro`;
-  return `${pac} · ${u.ruas.length} rua${u.ruas.length === 1 ? '' : 's'}`;
+// ---------------------------------------------------------------------------
+// A esteira do dia: uma caixinha por pacote
+// ---------------------------------------------------------------------------
+
+interface Trecho { chave: string; nome: string; n: number; href?: string; ir?: string }
+
+/** Muito pacote: cada caixinha passa a valer mais de um, e a tela diz quanto. */
+const CAIXINHAS = 260;
+
+function EsteiraDoDia({ trechos }: { trechos: Trecho[] }) {
+  const total = trechos.reduce((s, t) => s + t.n, 0);
+  const vale = Math.max(1, Math.ceil(total / CAIXINHAS));
+  return (
+    <div className="dia">
+      <ol className="dia-correia" aria-label="Onde estão os pacotes agora">
+        {trechos.map((t) => {
+          const dentro = (
+            <>
+              <span className="dia-nome"><b key={t.n}>{t.n}</b> {t.nome}</span>
+              <span className="dia-monte" aria-hidden="true">
+                {Array.from({ length: Math.ceil(t.n / vale) }, (_, i) => <i key={i} style={{ animationDelay: `${Math.min(i * 6, 500)}ms` }} />)}
+              </span>
+            </>
+          );
+          return (
+            <li key={t.chave} className={`dia-trecho t-${t.chave} ${t.n ? '' : 'vazio'}`} style={{ flexGrow: Math.max(t.n, total * 0.06, 1) }}>
+              {t.href ? <a href={t.href}>{dentro}</a> : <button type="button" onClick={() => document.getElementById(t.ir!)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{dentro}</button>}
+            </li>
+          );
+        })}
+      </ol>
+      {vale > 1 && <p className="dia-escala">Cada caixinha vale {vale} pacotes</p>}
+    </div>
+  );
 }
 
-function CardUnidade({ u, marcadas, nomes, onAlternar, dentroDeMarcado = false }: {
+// ---------------------------------------------------------------------------
+// Prateleira
+// ---------------------------------------------------------------------------
+
+function CaixaNaPrateleira({ u, maior, marcada, parcial = false, comGrupo = false, aberta, nomes, onAlternar, onAbrir }: {
   u: UnidadeRepasse;
-  marcadas: Set<string>;
-  nomes: Map<string, string>;
-  onAlternar: (chave: string) => void;
+  maior: number;
+  marcada: boolean;
+  parcial?: boolean;
   /** O grupo inteiro (Associações) está marcado: esta caixa já vai junto. */
-  dentroDeMarcado?: boolean;
+  comGrupo?: boolean;
+  aberta: boolean;
+  nomes: Map<string, string>;
+  onAlternar: () => void;
+  onAbrir: () => void;
 }) {
-  const [aberto, setAberto] = useState(false);
-  const inteira = marcadas.has(u.chave) || (dentroDeMarcado && u.disponiveis > 0);
-  const algumaSub = u.tipo === 'grupo' && u.subcaixas.some((c) => marcadas.has(c.chave));
-  const selecionavel = u.disponiveis > 0 && !dentroDeMarcado;
+  const livre = u.disponiveis > 0;
+  const n = livre ? u.disponiveis : u.total;
   const com = u.responsaveis.map((id) => nomes.get(id) ?? '?').join(', ');
+  const dentro = u.tipo === 'grupo' ? plural(u.subcaixas.length, 'caixa') : plural(u.ruas.length, 'rua');
   return (
-    <div className={`card-unidade ${inteira ? 'marcada' : algumaSub ? 'parcial' : ''} ${selecionavel || dentroDeMarcado ? '' : 'travada'}`}>
-      <label className="topo">
-        <input type="checkbox" checked={inteira} disabled={!selecionavel} onChange={() => onAlternar(u.chave)} aria-label={`Selecionar ${u.nome}`} />
-        <span className="info">
-          <b>{rotuloCaixa(u)}</b>
-          <span className="fraco">
-            {resumoUnidade(u)}
-            {u.atribuidos > 0 && <> · {u.disponiveis > 0 ? `${u.atribuidos} já com` : 'com'} <b>{com}</b></>}
-            {u.revisao > 0 && <span className="alerta-txt"> · {u.revisao} em revisão</span>}
-            {u.retornados > 0 && (
-              <span className="chip retornado" title="Voltaram para a caixa ao fim do dia: são de ontem, não de hoje">
-                Retornado · do dia {u.diasRetornados.map(diaCurto).join(', ')} ({u.retornados})
-              </span>
-            )}
-            {algumaSub && <span className="projecao-txt"> · {u.subcaixas.filter((c) => marcadas.has(c.chave)).length} caixa(s) escolhida(s)</span>}
-          </span>
+    <div className={`vaga ${aberta ? 'aberta' : ''}`}>
+      <button
+        type="button"
+        data-caixa={u.chave}
+        className={`caixa ${marcada ? 'marcada' : parcial ? 'parcial' : ''} ${u.tipo === 'grupo' ? 'grupo' : ''} ${livre ? '' : 'levada'}`}
+        style={{ '--alto': Math.sqrt(n / Math.max(1, maior)) } as React.CSSProperties}
+        aria-pressed={marcada}
+        aria-label={`${rotuloCaixa(u)}: ${plural(n, 'pacote')}${livre ? '' : `, com ${com}`}`}
+        disabled={!livre || comGrupo}
+        onClick={onAlternar}
+      >
+        <span className="caixa-n">{n}</span>
+        <span className="caixa-etiqueta">
+          {u.numero && <b>{u.numero}</b>}
+          <span>{u.nome}</span>
         </span>
-        <span className="qtd grande-qtd" title={`${u.disponiveis} disponíveis de ${u.total}`}>{u.disponiveis > 0 ? u.disponiveis : u.total}</span>
-      </label>
-      <div className="acoes-unidade">
-        <button type="button" className="link-mini" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
-          {aberto ? 'Recolher ▴' : u.tipo === 'grupo' ? 'Ver as caixas ▾' : 'Expandir ▾'}
-        </button>
-        {!selecionavel && !dentroDeMarcado && u.total > 0 && <span className="fraco">sem pacotes disponíveis</span>}
-      </div>
-      {aberto && u.tipo === 'caixa' && (
-        <ul className="logradouros">
+      </button>
+      <button type="button" className="vaga-dentro" aria-expanded={aberta} onClick={onAbrir}>
+        {dentro}
+        <Icone d="desce" />
+      </button>
+      {(u.retornados > 0 || u.revisao > 0 || (u.atribuidos > 0 && u.disponiveis > 0) || !livre) && (
+        <span className="vaga-nota">
+          {!livre ? `com ${com}` : u.atribuidos > 0 ? `mais ${u.atribuidos} com ${com}` : ''}
+          {u.revisao > 0 && <span>{u.revisao} em revisão</span>}
+          {u.retornados > 0 && <span title="Voltaram para a caixa ao fim do dia: são de outro dia, não de hoje">{plural(u.retornados, 'voltou', 'voltaram')} de {u.diasRetornados.map(diaCurto).join(', ')}</span>}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function DentroDaCaixa({ u, nomes, children }: { u: UnidadeRepasse; nomes: Map<string, string>; children?: ReactNode }) {
+  return (
+    <div className="dentro">
+      {children || (
+        <ul>
           {u.ruas.map((r) => (
             <li key={r.chave}>
-              {r.nome} — <b className="qtd">{r.total}</b>
+              <b>{r.total}</b> {r.nome}
               {r.atribuidos > 0 && <span className="fraco"> · {r.atribuidos} com {r.responsaveis.map((id) => nomes.get(id) ?? '?').join(', ')}</span>}
             </li>
           ))}
         </ul>
       )}
-      {aberto && u.tipo === 'grupo' && (
-        <div className="subcaixas">
-          {u.subcaixas.map((c) => (
-            <CardUnidade key={c.chave} u={c} marcadas={marcadas} nomes={nomes} onAlternar={onAlternar} dentroDeMarcado={marcadas.has(u.chave)} />
-          ))}
-        </div>
-      )}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Destino: ajudante
+// Pista do ajudante
 // ---------------------------------------------------------------------------
 
 /** Por que o ajudante não pode receber repasse agora (null = pode). Motivo sempre explícito na tela. */
 function motivoBloqueio(p: ResumoPerfil): string | null {
-  if (!p.ajudante.ativo) return 'Inativo — não recebe repasse. Ative o perfil em Ajudantes.';
-  if (p.carga?.situacao === 'EM_ROTA') return `Em rota com ${p.carga.codigo} desde ${dataHora(p.rotaIniciadaEm)} — carga fechada, não recebe novas caixas.`;
-  if (p.carga?.situacao === 'CONCLUIDA') return `Rota concluída (${p.carga.codigo}) — finalize a carga no perfil (ou use o Novo dia) para receber novas caixas.`;
+  if (!p.ajudante.ativo) return 'Inativo: não recebe caixa. Ative em Ajudantes.';
+  if (p.carga?.situacao === 'EM_ROTA') return 'Na rua: a carga está fechada.';
+  if (p.carga?.situacao === 'CONCLUIDA') return 'Finalize esta carga para ele receber outra.';
   return null;
 }
 
-function CardAjudante({ p, escolhido, aReceber, iniciando, onEscolher, onIniciarRota, onRepassar }: {
+/** A pilha mostra o que ainda falta entregar: encolhe pela rua. */
+const naPilha = (n: number) => Math.min(12, Math.ceil(n / Math.max(1, Math.ceil(n / 12))));
+
+function Pista({ p, escolha, enviando, iniciando, onEntregar, onIniciarRota, onRepassar }: {
   p: ResumoPerfil;
-  escolhido: boolean;
-  aReceber: { unidades: number; pacotes: number };
+  escolha: { caixas: number; pacotes: number };
+  enviando: boolean;
   iniciando: boolean;
-  onEscolher: () => void;
+  onEntregar: () => void;
   onIniciarRota: () => void;
   onRepassar: () => void;
 }) {
   const a = p.ajudante;
+  const situacao = p.carga?.situacao ?? null;
   const bloqueio = motivoBloqueio(p);
-  const montada = p.carga?.situacao === 'MONTADA';
+  const feitos = p.entregues + p.insucessos;
+  const parte = p.pacotes ? feitos / p.pacotes : 0;
+  const escolhendo = escolha.caixas > 0;
+  const conta =
+    situacao === 'MONTADA' ? `${plural(p.pacotes, 'pacote')} em ${plural(p.caixas, 'caixa')}, pronto para sair`
+    : situacao === 'EM_ROTA' ? (p.pendentes === 1 ? 'falta 1' : `faltam ${p.pendentes}`) + ` de ${p.pacotes}`
+    : situacao === 'CONCLUIDA' ? (p.insucessos ? `${p.entregues} entregues, ${p.insucessos} não` : `${plural(p.pacotes, 'pacote')}, tudo entregue`)
+    : 'livre para receber caixas';
   return (
-    <div className={`card-ajudante ${escolhido ? 'com-plano' : ''} ${bloqueio ? (a.ativo ? 'fechado' : 'travado') : ''}`}>
-      <button type="button" className="area" disabled={!!bloqueio} onClick={onEscolher} aria-pressed={escolhido} aria-label={`Escolher ${a.nome}: ${p.pacotes} pacotes, ${p.caixas} caixa(s)`}>
-        <span className="avatar" aria-hidden="true">{iniciais(a.nome)}</span>
-        <span className="quem">
-          <b>{a.nome}</b>
-          <span className="fraco">
-            {a.ativo ? <span className="chip chip-ativo">ATIVO</span> : <span className="chip chip-inativo">INATIVO</span>}
-            {p.carga ? ` ${ROTULO_SITUACAO_PERFIL[p.carga.situacao]} · ${p.carga.codigo}` : ' sem carga'}
-          </span>
+    <li className={`pista ${situacao ?? 'LIVRE'} ${escolhendo && !bloqueio ? 'chama' : ''} ${escolhendo && bloqueio ? 'fora' : ''}`} data-pista={a.id}>
+      <a className="pista-quem" href={`#/ajudantes/${a.id}`}>
+        <b>{a.nome}</b>
+        <span>{conta}</span>
+      </a>
+      <div className="pista-rua" role="img" aria-label={p.pacotes ? `${feitos} de ${p.pacotes} resolvidos` : 'sem carga'}>
+        <span className="pista-feito" style={{ transform: `scaleX(${parte})` }} />
+        <span className="pista-pilha" style={{ left: `${parte * 100}%`, translate: `${-parte * 100}% 0` }}>
+          {situacao === 'CONCLUIDA' ? <span className="pista-chegou"><Icone d="certo" /></span> : Array.from({ length: naPilha(p.pendentes) }, (_, i) => <i key={i} />)}
         </span>
-        <span className="contagem">
-          <b className="qtd">{p.pacotes}</b> pacotes
-          <br />
-          <b className="qtd">{p.caixas}</b> caixa{p.caixas === 1 ? '' : 's'}
-        </span>
-      </button>
-      {p.pacotes > 0 && <BarraProgresso feitos={p.entregues + p.insucessos} total={p.pacotes} />}
-      {p.carga?.situacao === 'CONCLUIDA' && (
-        <a className={`selo-fechamento ${p.insucessos === 0 ? 'perfeito' : ''}`} href={`#/ajudantes/${a.id}`}>
-          {p.insucessos === 0 ? 'Dia perfeito' : 'Rota concluída'} · ver resumo
-        </a>
-      )}
-      {bloqueio && (
-        <p className="motivo" role="note">
-          {bloqueio} {!a.ativo && <a href="#/ajudantes">Ir para Ajudantes →</a>}
-        </p>
-      )}
-      {p.repasse && (
-        <p className="repasse-aviso" role="status">
-          ↔ {p.repasse.sentido === 'enviado'
-            ? `Repasse do ${a.nome} para ${p.repasse.com}`
-            : `Repasse do ${p.repasse.com} para ${a.nome}`} · {dataHora(p.repasse.em)} · {p.repasse.pacotes} pacote(s)
-        </p>
-      )}
-      {p.carga?.situacao === 'EM_ROTA' && (
-        <div className="acao-rota">
-          <span className="chip perfil-EM_ROTA">EM ROTA</span>
-          <button type="button" onClick={onRepassar} title="Se aconteceu algo com o ajudante: passa a rota para outro ajudante ativo">
-            Repassar rota
-          </button>
-        </div>
-      )}
-      {montada && (
-        <div className="acao-rota">
-          <span className="chip perfil-MONTADA">MONTADA</span>
-          <button type="button" className="primario" disabled={iniciando} onClick={onIniciarRota}>
-            {iniciando ? 'Iniciando…' : 'INICIAR ROTA'}
-          </button>
-        </div>
-      )}
-      <div className="rodape-card">
-        {escolhido && aReceber.unidades > 0 && (
-          <span className="projecao-txt">+{aReceber.unidades} unidade(s), +{aReceber.pacotes} pacote(s) ao entregar</span>
-        )}
-        {p.carga && !escolhido && (
-          <span className="fraco">{p.recebidaNoStreetEm ? `no Street ✓ ${dataHora(p.recebidaNoStreetEm)}` : 'Street ainda não carregou (recebe sozinho)'}</span>
-        )}
-        <span className={`street-visto ${p.streetVistoEm ? '' : 'nunca'}`}>{streetVisto(p.streetVistoEm)}</span>
-        <a className="abrir" href={`#/ajudantes/${a.id}`}>perfil →</a>
+        {p.insucessos > 0 && <span className="pista-voltam">{plural(p.insucessos, 'volta', 'voltam')}</span>}
       </div>
-    </div>
+      <div className="pista-acao">
+        {escolhendo && !bloqueio ? (
+          <button type="button" className="primario" disabled={enviando} onClick={onEntregar}>{enviando ? 'Entregando…' : `Entregar ${plural(escolha.caixas, 'caixa')}`}</button>
+        ) : situacao === 'MONTADA' ? (
+          <button type="button" className="primario" disabled={iniciando} onClick={onIniciarRota}>{iniciando ? 'Saindo…' : 'Iniciar rota'}</button>
+        ) : situacao === 'EM_ROTA' ? (
+          <button type="button" onClick={onRepassar} title="Aconteceu algo com o ajudante? Passa a rota para outro">Repassar</button>
+        ) : situacao === 'CONCLUIDA' ? (
+          <a className="botao-sec" href={`#/ajudantes/${a.id}`}>Ver e finalizar</a>
+        ) : null}
+      </div>
+      <p className="pista-nota">
+        {escolhendo && bloqueio ? <span>{bloqueio}</span> : p.carga && (p.recebidaNoStreetEm || !feitos) && <span className={p.recebidaNoStreetEm ? 'recebeu' : ''}>{p.recebidaNoStreetEm ? `recebida no Street ${dataHora(p.recebidaNoStreetEm)}` : situacao === 'MONTADA' ? 'aparece no Street quando a rota começar' : 'o Street ainda não abriu esta carga'}</span>}
+        {p.repasse && <span>{p.repasse.sentido === 'enviado' ? `passou ${plural(p.repasse.pacotes, 'pacote')} para ${p.repasse.com}` : `recebeu ${plural(p.repasse.pacotes, 'pacote')} de ${p.repasse.com}`} {dataHora(p.repasse.em)}</span>}
+        <span className={p.streetVistoEm ? '' : 'nunca'}>{streetVisto(p.streetVistoEm)}</span>
+      </p>
+    </li>
   );
+}
+
+/** As caixas escolhidas voam da prateleira para a pista: dá para ver para onde foram. */
+function voar(chaves: string[], ajudanteId: string) {
+  const alvo = document.querySelector(`[data-pista="${ajudanteId}"] .pista-rua`)?.getBoundingClientRect();
+  if (!alvo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  chaves.slice(0, 10).forEach((chave, i) => {
+    const caixa = document.querySelector<HTMLElement>(`[data-caixa="${CSS.escape(chave)}"]`);
+    if (!caixa) return;
+    const r = caixa.getBoundingClientRect();
+    const c = caixa.cloneNode(true) as HTMLElement;
+    c.removeAttribute('data-caixa');
+    c.setAttribute('aria-hidden', 'true');
+    Object.assign(c.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: '60', pointerEvents: 'none' });
+    document.querySelector('.patio')?.append(c);
+    const dx = alvo.left + 24 - r.left;
+    const dy = alvo.top + alvo.height / 2 - r.top - r.height / 2;
+    c.animate(
+      [{ transform: 'none' }, { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 90}px) rotate(-6deg) scale(0.8)`, offset: 0.45 }, { transform: `translate(${dx}px, ${dy}px) scale(0.16)` }],
+      { duration: 620, delay: i * 55, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'both' },
+    ).finished.finally(() => c.remove());
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -201,47 +238,89 @@ const casa = (termo: string, u: UnidadeRepasse): boolean =>
   u.ruas.some((r) => r.nome.toLowerCase().includes(termo) || r.logradouros.some((l) => l.toLowerCase().includes(termo))) ||
   u.subcaixas.some((c) => casa(termo, c));
 
+/** Com a tela à vista, confere se algo mudou. "Nada mudou" é uma resposta vazia. */
+const CONFERIR_MS = 60_000;
+
+function useOperacao() {
+  const [dados, setDados] = useState<Operacao | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const marca = useRef<string | undefined>(undefined);
+  const recarregar = useCallback(async () => {
+    try {
+      const d = await api.orquestrador(marca.current);
+      if (d) {
+        marca.current = d.marca;
+        setDados(d);
+      }
+      setErro(null);
+    } catch (e) {
+      setErro((e as Error).message);
+    }
+  }, []);
+  useEffect(() => {
+    const ver = () => document.visibilityState === 'visible' && void recarregar();
+    ver();
+    const t = window.setInterval(ver, CONFERIR_MS);
+    document.addEventListener('visibilitychange', ver);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener('visibilitychange', ver);
+    };
+  }, [recarregar]);
+  return { dados, erro, recarregar };
+}
+
 export function Orquestrador() {
   const { exigir } = useOperador();
-  const dados = useCarregar(() => api.orquestrador(), []);
-  const lotes = useCarregar(() => api.lotesResumo(), []);
+  const { dados, erro, recarregar } = useOperacao();
   const [marcadas, setMarcadas] = useState<Set<string>>(new Set());
-  const [destino, setDestino] = useState<string | null>(null);
+  const [aberta, setAberta] = useState<string | null>(null);
+  const [subAberta, setSubAberta] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
   const [soDisponiveis, setSoDisponiveis] = useState(true);
   const [msg, setMsg] = useState<{ tipo: 'ok' | 'erro' | 'info'; texto: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [enviando, setEnviando] = useState<string | null>(null);
   const [iniciando, setIniciando] = useState<string | null>(null);
   const [repassando, setRepassando] = useState<ResumoPerfil | null>(null);
 
-  const unidades = dados.dados?.unidades ?? [];
-  const perfis = dados.dados?.perfis ?? [];
+  const unidades = dados?.unidades ?? [];
+  const perfis = dados?.perfis ?? [];
+  const ativos = perfis.filter((p) => p.ajudante.ativo || p.carga);
   const nomes = useMemo(() => new Map(perfis.map((p) => [p.ajudante.id, p.ajudante.nome])), [perfis]);
   const termo = busca.trim().toLowerCase();
   const visiveis = unidades.filter((u) => (!soDisponiveis || u.disponiveis > 0) && casa(termo, u));
+  const maior = Math.max(1, ...unidades.map((u) => u.disponiveis || u.total));
 
   // O que está selecionado: caixas inteiras, ou o grupo (Associações) / sub-caixas dele — sem contar pacote duas vezes.
   const selecao = useMemo(() => {
     let pacotes = 0;
-    const nomesSel: string[] = [];
+    let caixas = 0;
     for (const u of unidades) {
       if (marcadas.has(u.chave)) {
         pacotes += u.disponiveis;
-        nomesSel.push(u.nome);
+        caixas++;
         continue;
       }
-      for (const c of u.subcaixas) if (marcadas.has(c.chave)) { pacotes += c.disponiveis; nomesSel.push(c.nome); }
+      for (const c of u.subcaixas) if (marcadas.has(c.chave)) { pacotes += c.disponiveis; caixas++; }
     }
-    return { pacotes, nomes: nomesSel };
+    return { pacotes, caixas };
   }, [unidades, marcadas]);
-  const qtdSel = selecao.nomes.length;
-  const perfilDestino = perfis.find((p) => p.ajudante.id === destino);
-  const aguardando = unidades.filter((u) => u.disponiveis > 0).length;
-  const statusLote = lotes.dados?.some((l) => l.status === 'PREVIA')
-    ? { txt: 'Lote em prévia', cls: 'chip-alerta' }
-    : lotes.dados?.some((l) => l.status === 'CONFIRMADO')
-      ? { txt: 'Lote confirmado', cls: '' }
-      : { txt: 'Sem lote', cls: '' };
+
+  const soma = (f: (p: ResumoPerfil) => number) => perfis.reduce((s, p) => s + f(p), 0);
+  const revisao = dados?.aguardandoRevisao.pacotes ?? 0;
+  const naPrateleira = unidades.reduce((s, u) => s + u.disponiveis, 0);
+  const montadas = perfis.filter((p) => p.carga?.situacao === 'MONTADA');
+  const voltam = soma((p) => p.insucessos);
+  const paraBaixar = dados?.baixas.esperando ?? 0;
+  const baixados = dados?.baixas.hoje ?? 0;
+  const trechos: Trecho[] = [
+    ...(revisao ? [{ chave: 'revisao', nome: 'sem caixa', n: revisao, href: '#/triagem' }] : []),
+    { chave: 'galpao', nome: 'na prateleira', n: naPrateleira, ir: 'prateleira' },
+    { chave: 'rua', nome: 'com ajudante', n: soma((p) => p.pendentes), ir: 'pistas' },
+    ...(voltam ? [{ chave: 'voltam', nome: voltam === 1 ? 'volta' : 'voltam', n: voltam, href: '#/inventario' }] : []),
+    { chave: 'baixar', nome: 'para baixar', n: paraBaixar, href: '#/esteira' },
+    { chave: 'baixados', nome: baixados === 1 ? 'baixado hoje' : 'baixados hoje', n: baixados, href: '#/esteira' },
+  ];
 
   /** Marcar o grupo inteiro tira as sub-caixas avulsas dele (e vice-versa): nada entra duas vezes. */
   const alternar = (chave: string) => {
@@ -257,159 +336,148 @@ export function Orquestrador() {
     setMarcadas(s);
   };
 
-  async function entregar() {
+  async function entregar(p: ResumoPerfil) {
     const ator = exigir();
-    if (!ator || !perfilDestino || marcadas.size === 0) return;
-    setEnviando(true);
+    if (!ator || marcadas.size === 0) return;
+    setEnviando(p.ajudante.id);
     try {
-      const r = await api.atribuirRuas(perfilDestino.ajudante.id, [...marcadas], ator);
+      const r = await api.atribuirRuas(p.ajudante.id, [...marcadas], ator);
       const fora = r.deFora.length
-        ? ` Ficou de fora (uma caixa não fica com dois ajudantes): ${r.deFora.map((d) => `${d.rua} — ${d.pacotes} pacote(s) continua(m) no galpão, a caixa já está com ${d.com}`).join('; ')}.`
+        ? ` Ficou de fora (uma caixa não fica com dois ajudantes): ${r.deFora.map((d) => `${d.rua}, ${plural(d.pacotes, 'pacote')} na prateleira porque a caixa já está com ${d.com}`).join('; ')}.`
         : '';
-      setMsg({
-        tipo: r.deFora.length ? 'info' : 'ok',
-        texto: `${r.ruas.length} caixa(s), ${r.pacotes} pacote(s) → ${perfilDestino.ajudante.nome} na carga ${r.carga.codigo} (MONTADA). Quando estiver pronto, clique em INICIAR ROTA no card dele.${fora}`,
-      });
+      voar([...marcadas], p.ajudante.id);
+      setMsg({ tipo: r.deFora.length ? 'info' : 'ok', texto: `${plural(r.ruas.length, 'caixa')} com ${p.ajudante.nome}, ${plural(r.pacotes, 'pacote')}. Agora é só iniciar a rota na pista.${fora}` });
       setMarcadas(new Set());
-      dados.recarregar();
+      setAberta(null);
+      await recarregar();
     } catch (e) {
       setMsg({ tipo: 'erro', texto: `Nada foi gravado: ${(e as Error).message}` });
     } finally {
-      setEnviando(false);
+      setEnviando(null);
     }
   }
 
   async function iniciarRota(p: ResumoPerfil) {
     const ator = exigir();
     if (!ator || !p.carga) return;
-    if (!confirm(`Confirmar início da rota de ${p.ajudante.nome}?\n\nCarga ${p.carga.codigo}: ${p.pacotes} pacote(s), ${p.caixas} caixa(s).\nDepois de iniciar, a carga fica FECHADA (não recebe nem perde caixas).`)) return;
+    if (!confirm(`Iniciar a rota de ${p.ajudante.nome}?\n\n${plural(p.pacotes, 'pacote')} em ${plural(p.caixas, 'caixa')}. Depois disso a carga fica fechada: não entra nem sai caixa.`)) return;
     setIniciando(p.ajudante.id);
     try {
       const r = await api.iniciarRota(p.carga.id, ator);
-      setMsg({
-        tipo: 'ok',
-        texto: r.jaIniciada
-          ? `A rota de ${p.ajudante.nome} já estava iniciada (${dataHora(r.rotaIniciadaEm)}).`
-          : `Rota de ${p.ajudante.nome} iniciada às ${dataHora(r.rotaIniciadaEm)}. Carga ${p.carga.codigo} EM ROTA — o Street dele recebe sozinho.`,
-      });
-      if (destino === p.ajudante.id) setDestino(null); // carga fechada: não é mais destino de repasse
-      dados.recarregar();
+      setMsg({ tipo: 'ok', texto: r.jaIniciada ? `A rota de ${p.ajudante.nome} já tinha começado (${dataHora(r.rotaIniciadaEm)}).` : `${p.ajudante.nome} está na rua. O Street dele recebe a carga sozinho.` });
+      await recarregar();
     } catch (e) {
-      setMsg({ tipo: 'erro', texto: `A rota não foi iniciada: ${(e as Error).message}` });
+      setMsg({ tipo: 'erro', texto: `A rota não começou: ${(e as Error).message}` });
     } finally {
       setIniciando(null);
     }
   }
 
-  const rotuloBotao = perfilDestino
-    ? `Entregar ${qtdSel || ''} unidade(s) ao ${perfilDestino.ajudante.nome}`
-    : qtdSel
-      ? 'Escolha o ajudante'
-      : 'Selecione cards e o ajudante';
-  const podeEntregar = !!perfilDestino && qtdSel > 0 && !enviando && !motivoBloqueio(perfilDestino);
+  // Uma frase com o próximo passo, sempre a coisa que destrava a operação.
+  const agora = !dados
+    ? null
+    : revisao > 0
+      ? { frase: `${plural(revisao, 'pacote')} sem caixa`, acao: <a className="botao-cheio" href="#/triagem">Pôr na caixa</a> }
+      : naPrateleira > 0
+        ? { frase: `${plural(naPrateleira, 'pacote')} para repassar`, acao: null }
+        : montadas.length > 0
+          ? { frase: montadas.length === 1 ? `${montadas[0].ajudante.nome} pronto para sair` : `${montadas.length} ajudantes prontos para sair`, acao: null }
+          : paraBaixar > 0
+            ? { frase: `${plural(paraBaixar, 'entrega')} esperando baixa`, acao: <a className="botao-cheio" href="#/esteira">Abrir a esteira</a> }
+            : trechos.some((t) => t.n)
+              ? { frase: 'Tudo encaminhado', acao: null }
+              : { frase: 'Pátio vazio', acao: <a className="botao-cheio" href="#/importar">Importar pacotes</a> };
 
   return (
-    <section className="repasse">
-      <div className="repasse-cabecalho">
-        <div>
-          <h1>Orquestrador de repasse</h1>
-          <p className="fraco sem-margem">Selecione os cards, escolha o ajudante e entregue. Depois, inicie a rota no card dele.</p>
-        </div>
-        <div className="acoes">
-          <a href="#/importar" className={`chip chip-status ${statusLote.cls}`}>{statusLote.txt}</a>
-          <a href="#/novo-dia" className="botao-sec" title="Fecha as cargas abertas e decide o que fazer com o que sobrou">Novo dia</a>
-          <button type="button" className="primario" disabled={!podeEntregar} onClick={entregar}>
-            {rotuloBotao}
-          </button>
-        </div>
-      </div>
+    <section className="patio">
+      <header className="patio-topo">
+        <h1>{agora?.frase ?? 'Abrindo o pátio…'}</h1>
+        {agora?.acao}
+        <a href="#/novo-dia" className="botao-sec" title="Fecha as cargas abertas e decide o que fazer com o que sobrou">Novo dia</a>
+      </header>
+      {dados && <EsteiraDoDia trechos={trechos} />}
+      {msg && <div role="status"><Aviso tipo={msg.tipo}>{msg.texto}</Aviso></div>}
+      {erro && <Aviso>{erro}</Aviso>}
 
-      <div className="repasse-busca">
-        <input type="search" placeholder="Buscar região ou rua…" value={busca} onChange={(e) => setBusca(e.target.value)} />
-      </div>
+      <div className="patio-chao">
+        <section className="prateleira" id="prateleira" aria-label="Caixas na prateleira">
+          <div className="zona-topo">
+            <h2>Prateleira</h2>
+            <input type="search" placeholder="Achar caixa ou rua" aria-label="Achar caixa ou rua" value={busca} onChange={(e) => setBusca(e.target.value)} />
+            <label className="check"><input type="checkbox" checked={!soDisponiveis} onChange={(e) => setSoDisponiveis(!e.target.checked)} /> mostrar as que já saíram</label>
+          </div>
+          <div className="vagas">
+            {visiveis.map((u) => {
+              const estaAberta = aberta === u.chave;
+              return [
+                <CaixaNaPrateleira
+                  key={u.chave}
+                  u={u}
+                  maior={maior}
+                  nomes={nomes}
+                  marcada={marcadas.has(u.chave)}
+                  parcial={u.subcaixas.some((c) => marcadas.has(c.chave))}
+                  aberta={estaAberta}
+                  onAlternar={() => alternar(u.chave)}
+                  onAbrir={() => setAberta(estaAberta ? null : u.chave)}
+                />,
+                estaAberta && (
+                  <DentroDaCaixa key={`${u.chave}-dentro`} u={u} nomes={nomes}>
+                    {u.tipo === 'grupo' && (
+                      <div className="vagas">
+                        {u.subcaixas.flatMap((c) => [
+                          <CaixaNaPrateleira
+                            key={c.chave}
+                            u={c}
+                            maior={maior}
+                            nomes={nomes}
+                            marcada={marcadas.has(c.chave) || (marcadas.has(u.chave) && c.disponiveis > 0)}
+                            comGrupo={marcadas.has(u.chave)}
+                            aberta={subAberta === c.chave}
+                            onAlternar={() => alternar(c.chave)}
+                            onAbrir={() => setSubAberta(subAberta === c.chave ? null : c.chave)}
+                          />,
+                          subAberta === c.chave && <DentroDaCaixa key={`${c.chave}-dentro`} u={c} nomes={nomes} />,
+                        ])}
+                      </div>
+                    )}
+                  </DentroDaCaixa>
+                ),
+              ];
+            })}
+          </div>
+          {dados && visiveis.length === 0 && (
+            <p className="patio-vazio">{unidades.length === 0 ? <>Nenhum pacote no galpão. <a href="#/importar">Importar um lote</a></> : termo ? 'Nenhuma caixa ou rua com esse nome.' : 'Prateleira vazia: todas as caixas já têm ajudante.'}</p>
+          )}
+        </section>
 
-      {msg && <Aviso tipo={msg.tipo}>{msg.texto}</Aviso>}
-      {dados.erro && <Aviso>{dados.erro}</Aviso>}
-      {(dados.dados?.aguardandoRevisao.pacotes ?? 0) > 0 && (
-        <Aviso tipo="info">
-          <span className="aviso-revisao">
-            <span>
-              <b>{dados.dados!.aguardandoRevisao.pacotes} pacote(s)</b> de {dados.dados!.aguardandoRevisao.ruas} rua(s) esperando sua revisão: o HUB
-              ainda não sabe a caixa deles, então eles não vão para ajudante.
-            </span>
-            <a href="#/triagem">Revisar na Triagem →</a>
-          </span>
-        </Aviso>
-      )}
-
-      <div className="orquestrador">
-        <div className="coluna painel">
-          <div className="painel-topo">
-            <h2>Origem</h2>
-            <span className="selo-contagem">{aguardando} aguardando</span>
+        <section className="pistas" id="pistas" aria-label="Ajudantes">
+          <div className="zona-topo">
+            <h2>Ajudantes</h2>
+            <a href="#/ajudantes">Cadastrar ou ativar</a>
           </div>
-          <div className="filtros">
-            <label className="check">
-              <input type="checkbox" checked={soDisponiveis} onChange={(e) => setSoDisponiveis(e.target.checked)} /> só com pacotes disponíveis
-            </label>
-            {qtdSel > 0 && (
-              <span className="dica sem-margem">
-                {qtdSel} selecionada(s) · {selecao.pacotes} pacote(s)
-              </span>
-            )}
-          </div>
-          <div className="lista-cards">
-            {visiveis.map((u) => (
-              <CardUnidade
-                key={u.chave}
-                u={u}
-                marcadas={marcadas}
-                nomes={nomes}
-                onAlternar={alternar}
-              />
-            ))}
-            {dados.dados && visiveis.length === 0 && (
-              <p className="fraco centro">
-                {unidades.length === 0 ? <>Nenhum pacote na operação. <a href="#/importar">Importe um lote</a>.</> : 'Nada com esse filtro.'}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="coluna painel">
-          <div className="painel-topo">
-            <h2>Destino (ajudantes)</h2>
-            <span className="selo-contagem">{perfis.filter((p) => p.ajudante.ativo).length} ativos</span>
-          </div>
-          <div className="lista-cards">
-            {perfis.map((p) => (
-              <CardAjudante
+          <ul>
+            {ativos.map((p) => (
+              <Pista
                 key={p.ajudante.id}
                 p={p}
-                escolhido={destino === p.ajudante.id}
-                aReceber={{ unidades: qtdSel, pacotes: selecao.pacotes }}
+                escolha={selecao}
+                enviando={enviando === p.ajudante.id}
                 iniciando={iniciando === p.ajudante.id}
-                onEscolher={() => setDestino(destino === p.ajudante.id ? null : p.ajudante.id)}
+                onEntregar={() => entregar(p)}
                 onIniciarRota={() => iniciarRota(p)}
                 onRepassar={() => setRepassando(p)}
               />
             ))}
-            {dados.dados && perfis.length === 0 && (
-              <p className="fraco centro">Nenhum ajudante. <a href="#/ajudantes">Cadastre um perfil</a>.</p>
-            )}
-          </div>
-        </div>
+          </ul>
+          {dados && ativos.length === 0 && <p className="patio-vazio">Nenhum ajudante ativo. <a href="#/ajudantes">Cadastrar um perfil</a></p>}
+        </section>
       </div>
 
-      {(qtdSel > 0 || perfilDestino) && (
-        <div className="barra-acao fixa">
-          <span>
-            <b>{qtdSel}</b> unidade(s) · <b>{selecao.pacotes}</b> pacote(s)
-            {perfilDestino ? <> → <b>{perfilDestino.ajudante.nome}</b></> : <span className="fraco"> — escolha o ajudante</span>}
-          </span>
-          <button type="button" className="primario" disabled={!podeEntregar} onClick={entregar}>
-            {rotuloBotao}
-          </button>
+      {selecao.caixas > 0 && (
+        <div className="patio-escolha" role="status">
+          <span><b>{plural(selecao.caixas, 'caixa')}</b>, {plural(selecao.pacotes, 'pacote')}. Escolha quem leva.</span>
+          <button type="button" onClick={() => setMarcadas(new Set())}>Soltar</button>
         </div>
       )}
       {repassando?.carga && (
@@ -419,9 +487,8 @@ export function Orquestrador() {
           onFechar={() => setRepassando(null)}
           onFeito={(texto) => {
             setRepassando(null);
-            setDestino(null);
             setMsg({ tipo: 'ok', texto });
-            dados.recarregar();
+            void recarregar();
           }}
         />
       )}

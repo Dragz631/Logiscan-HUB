@@ -28,6 +28,10 @@ export const ESTADOS = [
 ] as const;
 export type EstadoPacote = (typeof ESTADOS)[number];
 
+/** O ajudante entregou, tenha a baixa na transportadora saído ou não: dar a baixa nunca desfaz a entrega dele. */
+const ENTREGUES: readonly EstadoPacote[] = ['ENTREGUE', 'PRONTO_PARA_BAIXA', 'BAIXADO'];
+export const foiEntregue = (estado: EstadoPacote): boolean => ENTREGUES.includes(estado);
+
 /** Transições permitidas. Tudo o que não está aqui é recusado pelo domínio. */
 export const TRANSICOES: Record<EstadoPacote, readonly EstadoPacote[]> = {
   NAO_ATRIBUIDO: ['ATRIBUIDO', 'DEVOLVIDO'], // NAO_ATRIBUIDO→DEVOLVIDO: Novo dia, pacote que ninguém pegou

@@ -1,0 +1,110 @@
+/*
+ * O PÁTIO. Uma superfície só: em cima a esteira do dia, à esquerda a prateleira com as caixas, à direita as pistas.
+ * Papelão = o que está parado no galpão. Limão = ação e o que está na rua. Verde = concluído. Palha = precisa de atenção.
+ */
+:root { --papelao: #c6a878; --papelao-luz: #dcc296; --papelao-sombra: #8a7148; --tinta-papelao: #2b2110; --sinal: #dcf24a; --tinta-sinal: #161c05; --chao: #e6e5d6; --faixa: #b9bca6; --creme: #cfc9b2; --sai: cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-color-scheme: dark) { :root { --chao: #111613; --faixa: #3a453d; --creme: #f4efdf; } }
+.icone { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.patio { font-variant-numeric: tabular-nums; }
+.patio h2 { margin: 0; font-size: 1.05rem; }
+.patio-topo { display: flex; align-items: center; gap: 0.75rem 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+.patio-topo h1 { flex: 1 1 16rem; margin: 0; font-size: 2rem; line-height: 1.1; font-weight: 800; font-stretch: 108%; letter-spacing: -0.015em; text-wrap: balance; }
+.botao-cheio { display: inline-flex; align-items: center; padding: 0.6rem 1.1rem; border-radius: 8px; background: var(--destaque); color: var(--destaque-texto); font-weight: 700; text-decoration: none; }
+.botao-cheio:hover { filter: brightness(1.08); }
+
+/* --- a esteira do dia --- */
+.dia { margin-bottom: 1.5rem; }
+.dia-correia { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; position: relative; padding-bottom: 14px; }
+.dia-correia::after { /* a correia: anda só enquanto a tela está sendo usada, devagar */
+  content: ''; position: absolute; inset: auto 0 0; height: 9px; border-radius: 5px; background: repeating-linear-gradient(115deg, var(--faixa) 0 10px, var(--trilho) 10px 20px); background-size: 22px 100%; animation: correia 1.6s linear infinite;
+}
+@keyframes correia { to { background-position: 22px 0; } }
+.dia-trecho { flex: 1 1 0; min-width: 7.6rem; }
+.dia-trecho > a, .dia-trecho > button { width: 100%; height: 100%; min-height: 7rem; padding: 0.4rem 0.5rem 0.3rem; border: 0; border-radius: 8px 8px 0 0; background: transparent; color: inherit; text-decoration: none; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; transition: background 0.15s; }
+.dia-trecho > a:hover, .dia-trecho > button:hover { background: var(--marcada); }
+.dia-nome { color: var(--fraco); font-size: 0.9rem; white-space: nowrap; }
+.dia-nome b { display: block; font-size: 2rem; line-height: 1; font-weight: 800; font-stretch: 112%; color: var(--texto); animation: numero-novo 0.35s var(--sai); }
+@keyframes numero-novo { from { transform: translateY(-40%); clip-path: inset(40% 0 0 0); } }
+.dia-monte { display: flex; flex-wrap: wrap-reverse; gap: 2px; align-content: flex-start; }
+.dia-monte i { width: 11px; height: 10px; border-radius: 2px; background: var(--cor, var(--papelao)); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.28); animation: caixinha 0.3s var(--sai) both; }
+@keyframes caixinha { from { transform: translateY(-16px); opacity: 0; } }
+.t-rua { --cor: var(--sinal); } .t-baixar { --cor: var(--creme); } .t-baixados { --cor: var(--ok); } .t-revisao, .t-voltam { --cor: var(--alerta); }
+.dia-trecho.vazio b { color: var(--fraco); font-weight: 600; }
+.dia-escala { margin: 0.4rem 0 0; color: var(--fraco); font-size: 0.85rem; }
+
+/* --- o chão: prateleira e pistas --- */
+.patio-chao { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.25rem, 2.4vw, 2.5rem); align-items: start; }
+.zona-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; min-height: 2.6rem; margin-bottom: 0.9rem; }
+.zona-topo > :nth-child(2) { margin-left: auto; }
+.zona-topo input[type='search'] { width: 12rem; }
+.zona-topo .check { display: flex; align-items: center; gap: 0.4rem; color: var(--fraco); font-size: 0.88rem; }
+.patio input[type='checkbox'] { accent-color: var(--destaque); }
+.vagas { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); grid-auto-flow: dense; row-gap: 1.4rem; }
+.vaga { display: grid; grid-template-rows: 1fr auto auto; min-width: 0; }
+.caixa {
+  --lado: 7px; align-self: end; margin: 0 8px; min-width: 0; height: calc(5.4rem + 3.4rem * var(--alto, 0)); padding: 0.55rem 0.6rem; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left;
+  border: 0; border-radius: 4px 4px 1px 1px; color: var(--tinta-papelao); position: relative;
+  background: linear-gradient(90deg, transparent 44%, rgb(255 250 235 / 0.34) 44% 56%, transparent 56%), linear-gradient(var(--papelao-luz) 0 var(--lado), var(--papelao) var(--lado));
+  transition: transform 0.2s var(--sai), filter 0.15s;
+}
+.caixa:hover:not(:disabled) { transform: translateY(-4px); filter: brightness(1.06); }
+.caixa:active:not(:disabled) { transform: translateY(-1px); }
+.caixa:disabled { opacity: 1; }
+.caixa-n { font-size: 1.9rem; line-height: 1; font-weight: 800; font-stretch: 112%; margin-top: 4px; }
+.caixa-etiqueta { display: flex; align-items: baseline; gap: 0.35rem; background: #fbf8ec; border-radius: 2px; padding: 0.2rem 0.35rem; font-size: 0.8rem; line-height: 1.15; min-width: 0; }
+.caixa-etiqueta b { font-weight: 800; } .caixa-etiqueta span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.caixa.grupo::before { content: ''; position: absolute; inset: -7px 10px auto; height: 7px; border-radius: 3px 3px 0 0; background: var(--papelao-sombra); }
+.caixa.marcada { transform: translateY(-10px); outline: 3px solid var(--sinal); outline-offset: 0; }
+.caixa.marcada::after { /* a cinta */ content: ''; position: absolute; inset: 0 auto 0 calc(50% - 6px); width: 12px; background: var(--sinal); animation: cinta 0.22s var(--sai); transform-origin: top; }
+@keyframes cinta { from { transform: scaleY(0); } }
+.caixa.marcada .caixa-etiqueta { position: relative; z-index: 1; }
+.caixa.parcial { outline: 3px dashed var(--sinal); }
+.caixa.levada { filter: saturate(0.35) brightness(0.72); }
+.vaga-dentro { border: 0; border-top: 7px solid var(--papelao-sombra); border-radius: 0; background: transparent; color: var(--fraco); font-size: 0.85rem; padding: 0.3rem 0.6rem; display: flex; align-items: center; gap: 0.25rem; }
+.vaga-dentro:hover, .vaga.aberta .vaga-dentro { color: var(--texto); }
+.vaga-dentro .icone { transition: rotate 0.2s var(--sai); } .vaga.aberta .vaga-dentro .icone { rotate: 180deg; }
+.vaga-nota { display: grid; padding: 0 0.6rem; font-size: 0.8rem; line-height: 1.3; color: var(--alerta); }
+.dentro { grid-column: 1 / -1; background: var(--superficie); border-radius: 10px; padding: 0.9rem 1rem; animation: abre 0.25s var(--sai); }
+@keyframes abre { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.dentro ul { list-style: none; margin: 0; padding: 0; columns: 14rem; column-gap: 1.5rem; } .dentro li { break-inside: avoid; padding: 0.15rem 0; }
+.dentro .vagas .dentro { background: var(--fundo); }
+
+.pistas { background: var(--chao); border-radius: 14px; padding: 0.9rem 1.1rem 0.4rem; position: sticky; top: 1rem; }
+.pistas > ul { list-style: none; margin: 0; padding: 0; }
+.pista { display: grid; grid-template-columns: minmax(7.5rem, 9rem) minmax(0, 1fr) 9.5rem; grid-template-areas: 'quem rua acao' '. nota nota'; align-items: center; column-gap: 1rem; padding: 0.7rem 0 0.6rem; transition: opacity 0.2s; }
+.pista + .pista { border-top: 1px solid var(--borda); }
+.pista-quem { grid-area: quem; color: inherit; text-decoration: none; min-width: 0; line-height: 1.25; }
+.pista-quem b { display: block; font-size: 1.12rem; overflow-wrap: anywhere; } .pista-quem span { color: var(--fraco); font-size: 0.86rem; }
+.pista-quem:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.pista-rua { grid-area: rua; position: relative; height: 3.6rem; border-bottom: 5px solid var(--faixa); margin-right: 0.25rem; }
+.pista-feito { position: absolute; inset: auto 0 -5px; height: 5px; background: var(--ok); transform-origin: left; transition: transform 0.8s var(--sai); }
+.pista-pilha { position: absolute; bottom: 0; display: flex; flex-wrap: wrap-reverse; gap: 2px; width: 4.1rem; transition: left 0.8s var(--sai), translate 0.8s var(--sai); }
+.pista-pilha i { width: 14px; height: 13px; border-radius: 2px; background: var(--papelao); box-shadow: inset 0 3px 0 var(--papelao-luz); }
+.EM_ROTA .pista-pilha { animation: balanca 1.1s ease-in-out infinite alternate; }
+@keyframes balanca { from { transform: none; } to { transform: translateY(-2px); } }
+.pista-chegou { margin-left: auto; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; margin-bottom: 0.35rem; border-radius: 50%; background: var(--ok); color: #10240f; font-size: 1.15rem; animation: carimba 0.4s var(--sai); }
+@keyframes carimba { from { scale: 1.8; opacity: 0; } }
+.pista-voltam { position: absolute; right: 0; top: 0; font-size: 0.82rem; font-weight: 600; color: var(--alerta); }
+.CONCLUIDA .pista-voltam { right: auto; left: 0; }
+.pista-acao { grid-area: acao; display: grid; } .pista-acao > * { justify-content: center; text-align: center; padding: 0.55rem 0.5rem; font-size: 0.92rem; }
+.pista-nota { grid-area: nota; margin: 0.35rem 0 0; display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; color: var(--fraco); font-size: 0.82rem; }
+.pista-nota .nunca { color: var(--alerta); }
+.pista.fora { opacity: 0.5; }
+.pista.chama .pista-rua { border-bottom-color: var(--destaque); }
+.pista.chama .pista-acao .primario { animation: chama 0.3s var(--sai); }
+@keyframes chama { from { transform: translateX(-14px); opacity: 0; } }
+.patio-vazio { color: var(--fraco); margin: 0.5rem 0 1rem; }
+.patio-escolha { position: sticky; bottom: 1rem; z-index: 2; width: fit-content; margin: 1.25rem auto 0; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0.7rem 0.6rem 1.1rem; border-radius: 12px; background: var(--sinal); color: var(--tinta-sinal); box-shadow: 0 8px 24px rgb(0 0 0 / 0.28); animation: abre 0.25s var(--sai); }
+.patio-escolha button { background: transparent; border-color: rgb(22 28 5 / 0.45); color: inherit; }
+
+@media (max-width: 1180px) { .patio-chao { grid-template-columns: minmax(0, 1fr); } .pistas { position: static; } }
+@media (max-width: 720px) {
+  .patio-topo h1 { font-size: 1.6rem; }
+  .dia-correia { flex-wrap: wrap; row-gap: 0.4rem; } .dia-trecho { flex: 1 1 40%; } .dia-trecho > a, .dia-trecho > button { min-height: 5.4rem; }
+  .vagas { grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); }
+  .zona-topo > :nth-child(2) { margin-left: 0; } .zona-topo input[type='search'] { flex: 1; }
+  .pistas { margin-inline: -8px; padding-inline: 0.9rem; }
+  .pista { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'quem acao' 'rua rua' 'nota nota'; }
+}
+@media (prefers-reduced-motion: reduce) { .patio *, .patio *::after, .patio *::before { animation: none !important; transition: none !important; } }

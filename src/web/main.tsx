@@ -11,6 +11,7 @@ import { Cargas } from './paginas/Cargas';
 import { Dias } from './paginas/Dias';
 import { Entrar } from './paginas/Entrar';
 import { EsteiraPagina } from './paginas/Esteira';
+import { Icone } from './paginas/Icone';
 import { Importar } from './paginas/Importar';
 import { Inventario } from './paginas/Inventario';
 import { LotePagina } from './paginas/Lote';
@@ -22,6 +23,21 @@ import { Regioes } from './paginas/Regioes';
 import { Triagem } from './paginas/Triagem';
 import { ErroApi } from './requisicao';
 import { type PerfilDaSessao, type SessaoWeb, limparSessao } from './sessao';
+
+/** Ícone, nome e telas que o acendem. Na ordem do dia: chega, arruma, sai, baixa; o resto é consulta. */
+const MENU: [Parameters<typeof Icone>[0]['d'], string, ...string[]][] = [
+  ['patio', 'Pátio', ''],
+  ['importar', 'Importar', 'importar', 'importacoes'],
+  ['triagem', 'Triagem', 'triagem'],
+  ['esteira', 'Esteira de baixas', 'esteira'],
+  ['ajudantes', 'Ajudantes', 'ajudantes'],
+  ['associacoes', 'Associações', 'associacoes'],
+  ['cargas', 'Cargas', 'cargas'],
+  ['dias', 'Dias', 'dias', 'novo-dia'],
+  ['inventario', 'Inventário', 'inventario', 'pacotes'],
+  ['regioes', 'Regiões', 'regioes'],
+  ['arquivo', 'Arquivo das fotos', 'arquivo'],
+];
 
 const CHAVE_OPERADOR = 'hub.operador';
 const lerOperador = () => {
@@ -80,31 +96,19 @@ function Painel({ perfil, onSair }: { perfil: PerfilDaSessao | null; onSair: () 
     );
   }
 
-  const ativo = (p: string) => ((pagina ?? '') === p ? 'ativo' : '');
   return (
     <SessaoCtx.Provider value={{ perfil }}>
       <OperadorCtx.Provider value={{ operador, exigir }}>
         <div className="app">
           <aside className="lateral">
-            <div className="marca">
-              LOGISCAN <b>HUB</b>
-              <small>orquestração</small>
-            </div>
-            <a href="#/importar" className="botao-novo">+ Importar lote</a>
-            <nav>
-              <span className="secao">Operação</span>
-              <a href="#/" className={ativo('')}>Orquestrador de repasse</a>
-              <a href="#/esteira" className="est-porta">Esteira de baixas</a>
-              <a href="#/cargas" className={ativo('cargas')}>Cargas</a>
-              <a href="#/dias" className={ativo('dias') || ativo('novo-dia')}>Dias</a>
-              <a href="#/ajudantes" className={ativo('ajudantes')}>Ajudantes</a>
-              <a href="#/associacoes" className={ativo('associacoes')}>Associações</a>
-              <a href="#/regioes" className={ativo('regioes')}>Regiões</a>
-              <span className="secao">Pacotes</span>
-              <a href="#/importar" className={ativo('importar') || ativo('importacoes')}>Importar</a>
-              <a href="#/triagem" className={ativo('triagem')}>Triagem (caixas)</a>
-              <a href="#/inventario" className={ativo('inventario') || ativo('pacotes')}>Inventário</a>
-              <a href="#/arquivo" className={ativo('arquivo')}>Arquivo das fotos</a>
+            <a className="marca" href="#/">LOGISCAN <b>HUB</b></a>
+            <nav aria-label="Telas do HUB">
+              {MENU.map(([d, rotulo, ...telas]) => (
+                <a key={d} href={`#/${telas[0]}`} className={telas.includes(pagina ?? '') ? 'ativo' : ''} aria-current={telas[0] === (pagina ?? '') ? 'page' : undefined}>
+                  <Icone d={d} />
+                  {rotulo}
+                </a>
+              ))}
             </nav>
             {perfil ? (
               <div className="operador">

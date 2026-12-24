@@ -13,7 +13,7 @@ import { iniciarRota } from '../src/application/cargas';
 import { baixarPacote, desfazerBaixa, esteira as pedaco, separarDaEsteira } from '../src/application/esteira';
 import { fechamentoDaCarga } from '../src/application/fechamento';
 import { confirmarImportacao, prepararImportacao } from '../src/application/importacao';
-import { atribuirRuas, criarPerfil } from '../src/application/orquestracao';
+import { atribuirRuas, baixasDaOperacao, criarPerfil, detalharPerfil, finalizarRota } from '../src/application/orquestracao';
 import { provasDoPacote, receberProva } from '../src/application/provas';
 import { repassarRota } from '../src/application/repasseRota';
 import { aplicarConhecimentoInicial } from '../src/application/regioes';
@@ -467,5 +467,41 @@ describe('pela API', () => {
     expect((await (await fetch(`${base}/esteira`)).json()).baixadosHoje).toBe(1);
     expect((await post(`/pacotes/${p(1).id}/baixar`, { ator: 'Mãe' })).status).toBe(409);
     expect(await (await fetch(`${base}/visita-diaria`)).json()).toEqual({ ok: true });
+  });
+});
+
+describe('o pátio com a baixa andando', () => {
+  it('22. dar a baixa não tira a entrega do ajudante: o progresso não volta e a rota pode ser finalizada', async () => {
+    const { ctx, raul, carga, completa, p } = await cenario(3);
+    for (const i of [0, 1, 2]) await completa(i);
+    baixarPacote(ctx, { pacoteId: p(0).id, ator: 'Mãe' });
+    baixarPacote(ctx, { pacoteId: p(1).id, ator: 'Mãe' });
+    const perfil = detalharPerfil(ctx, raul.id);
+    expect([perfil.entregues, perfil.pendentes, perfil.progresso, perfil.carga?.situacao]).toEqual([3, 0, 100, 'CONCLUIDA']);
+    expect(perfil.caixasRecebidas[0]).toMatchObject({ entregues: 3, pendentes: 0 });
+    expect(perfil.ruasDaCarga[0]).toMatchObject({ entregues: 3, pendentes: 0 });
+    expect(baixasDaOperacao(ctx)).toEqual({ esperando: 1, hoje: 2 });
+    finalizarRota(ctx, carga.id, 'Hugo');
+    expect(ctx.armazem.cargas.eventos(carga.id).at(-1)).toMatchObject({ tipo: 'ROTA_FINALIZADA', dados: { entregues: 3, insucessos: 0 } });
+  });
+
+  it('23. a tela aberta o dia todo só recebe a operação de novo quando algo muda', async () => {
+    const { ctx, completa, p } = await cenario(2);
+    const app = express();
+    app.use('/api', criarApi(ctx));
+    const srv = app.listen(0, '127.0.0.1');
+    await new Promise((r) => srv.once('listening', r));
+    fechar.push(() => srv.close());
+    const ver = (tenho = '') => fetch(`http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/orquestrador?tenho=${tenho}`);
+    const a = await (await ver()).json();
+    expect(a.baixas).toEqual({ esperando: 0, hoje: 0 });
+    expect((await ver(a.marca)).status).toBe(204);
+    await completa(0);
+    const b = await (await ver(a.marca)).json();
+    expect([b.baixas.esperando, b.perfis[0].entregues]).toEqual([1, 1]);
+    baixarPacote(ctx, { pacoteId: p(0).id, ator: 'Mãe' });
+    const c = await (await ver(b.marca)).json();
+    expect([c.baixas.hoje, c.perfis[0].entregues]).toEqual([1, 1]);
+    expect((await ver(c.marca)).status).toBe(204);
   });
 });

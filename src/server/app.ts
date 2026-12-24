@@ -26,6 +26,7 @@ import {
 import { confirmarDestino, entregarAoAjudante, listarAjudantes } from '../application/operacao';
 import {
   atribuirRuas,
+  baixasDaOperacao,
   confirmarRepasses,
   criarPerfil,
   detalharPerfil,
@@ -34,6 +35,7 @@ import {
   listarPerfis,
   listarRuas,
   listarUnidades,
+  marcaDaOperacao,
   removerRuaDaCarga,
 } from '../application/orquestracao';
 import { criarRegiao, definirRegiao, listarRegioes, mapaDeRegioes } from '../application/regioes';
@@ -166,11 +168,16 @@ export function criarApi(ctx: Contexto): express.Router {
   });
 
   // ---- Orquestrador ----
-  api.get('/orquestrador', (_req, res) => {
+  /** A tela da operação fica aberta o dia todo: com a marca que ela já tem, "nada mudou" custa quase nada (204). */
+  api.get('/orquestrador', (req, res) => {
+    const marca = marcaDaOperacao(ctx);
+    if (req.query.tenho === marca) return void res.status(204).end();
     const ruas = listarRuas(ctx);
     // pacotes ainda SEM CAIXA: esperam a revisão do Hugo na triagem (não vão para ajudante)
     const semCaixa = ruas.filter((r) => r.chave.startsWith('sem:'));
     res.json({
+      marca,
+      baixas: baixasDaOperacao(ctx),
       ruas,
       unidades: listarUnidades(ctx),
       perfis: listarPerfis(ctx),

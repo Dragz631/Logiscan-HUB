@@ -13,7 +13,7 @@
 import { ESTADOS_DESFECHO } from './carga';
 import { idLogradouro } from './destino/logradouro';
 import { limparEspacos } from './destino/texto';
-import type { EstadoPacote, Pacote } from './pacote';
+import { type EstadoPacote, type Pacote, foiEntregue } from './pacote';
 
 export type EstadoRua = 'DISPONIVEL' | 'ATRIBUIDA' | 'EM_ROTA' | 'CONCLUIDA';
 
@@ -92,7 +92,7 @@ export function agruparPorRua(pacotes: Pacote[], ruaDe: RuaDoPacote = ruaDoCard)
       disponiveis: conta((p) => p.estado === 'NAO_ATRIBUIDO' || p.estado === 'RETORNADO'),
       atribuidos: conta((p) => p.responsavelId !== null),
       emRota: conta((p) => p.estado === 'EM_ROTA'),
-      entregues: conta((p) => p.estado === 'ENTREGUE'),
+      entregues: conta((p) => foiEntregue(p.estado)),
       insucessos: conta((p) => p.estado === 'INSUCESSO'),
       revisao: conta((p) => p.pendencias.length > 0),
       retornados: conta((p) => p.estado === 'RETORNADO'),
