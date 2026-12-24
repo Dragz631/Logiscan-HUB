@@ -6,6 +6,7 @@ import { ROTULO_REQUISITO } from '../../domain/confirmacao';
 import { dataHora, diaCurto } from '../formato';
 import { useFoto } from '../fotos';
 import { Aviso, Estado, useCarregar } from './comum';
+import { nomeDaTransportadora } from '../../domain/transportadora';
 import type { ProvaDoPacote } from '../../application/provas';
 
 export function PacotePagina({ id }: { id: string }) {
@@ -47,7 +48,7 @@ export function PacotePagina({ id }: { id: string }) {
       <p><a href="#/inventario">← Inventário</a></p>
       <h1 className="codigo">{p.codigo}</h1>
       <p className="fraco">
-        {p.transportadora} · entrou em {dataHora(p.criadoEm)}
+        {nomeDaTransportadora(p.transportadora)} · entrou em {dataHora(p.criadoEm)}
         {d.lote && (
           <>
             {' '}· <a href={`#/importacoes/${d.lote.id}`}>{d.lote.arquivo}</a>

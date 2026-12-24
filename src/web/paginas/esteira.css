@@ -51,7 +51,8 @@
 .est-barras { background: #fff; color: #000; border-radius: 10px; padding: 1rem 0.25rem 0.6rem; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.4rem; flex: none; }
 .est-desenho { width: 100%; min-height: 0; display: grid; justify-items: center; }
 .est-barras svg { height: clamp(5rem, 15.5vh, 12rem); display: block; }
-.est-codigo { font-weight: 700; font-size: 1.6rem; letter-spacing: 0.06em; }
+.est-codigo { font-weight: 700; font-size: 1.6rem; letter-spacing: 0.06em; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2rem 0.8rem; }
+.est-codigo b { background: #000; color: #fff; font-size: 0.8em; letter-spacing: 0; padding: 0.1rem 0.6rem; border-radius: 6px; }
 .est-quem > span { color: var(--areia); }
 .est-quem strong { display: block; font-size: clamp(2.25rem, 3.6vw, 4rem); line-height: 1.05; font-weight: 800; font-stretch: 105%; letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
 .est-quem p { color: var(--areia); font-size: 1.1rem; margin-top: 0.35rem; }

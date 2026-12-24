@@ -125,7 +125,7 @@ export function descartarLote(ctx: Contexto, loteId: string): void {
   });
 }
 
-function resolverDestino(ctx: Contexto, dados: DadosPacote, agora: string): ResolucaoDestinoPacote {
+export function resolverDestino(ctx: Contexto, dados: DadosPacote, agora: string): ResolucaoDestinoPacote {
   const alvo = destinoDoEndereco(dados);
   const r = resolverDestinoDoPacote(dados, ctx.armazem.destinos.noNumero(alvo.ruaChave, alvo.numeroChave));
   if (r.criar && !ctx.armazem.destinos.porId(r.criar.id)) ctx.armazem.destinos.criar(r.criar, agora);

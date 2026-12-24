@@ -26501,10 +26501,10 @@ var PonteSincrona = class {
     const r = Atomics.wait(this.flag, 0, 0, tempoMaximoMs);
     if (r === "timed-out") throw new ErroPostgres(`o Postgres n\xE3o respondeu em ${tempoMaximoMs} ms`);
     const recebido = receiveMessageOnPort(this.porta);
-    const resposta = recebido?.message;
-    if (!resposta) throw new ErroPostgres("resposta vazia da thread do Postgres");
-    if (!resposta.ok) throw new ErroPostgres(resposta.erro.message, resposta.erro.code, resposta.erro.detail, resposta.erro.constraint);
-    return { rows: resposta.rows ?? [], rowCount: resposta.rowCount ?? 0 };
+    const resposta2 = recebido?.message;
+    if (!resposta2) throw new ErroPostgres("resposta vazia da thread do Postgres");
+    if (!resposta2.ok) throw new ErroPostgres(resposta2.erro.message, resposta2.erro.code, resposta2.erro.detail, resposta2.erro.constraint);
+    return { rows: resposta2.rows ?? [], rowCount: resposta2.rowCount ?? 0 };
   }
 };
 
@@ -48946,6 +48946,7 @@ function montar(p, eventos) {
   return {
     pacoteId: p.id,
     codigo: p.codigo,
+    transportadora: p.transportadora,
     destinatario,
     endereco: enderecoDe(p),
     rua: p.dados.rua,
@@ -49235,6 +49236,125 @@ function receberEventosStreet(ctx, documento) {
   return receberRetornoStreet(ctx, { arquivo: "street (transporte direto)", conteudo: JSON.stringify(documento) });
 }
 
+// src/application/etiqueta.ts
+var VAZIO = { destinatario: "", rua: "", ruaDetalhe: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "", cep: "" };
+function codigoValido(bruto) {
+  const codigo = normalizarCodigo(bruto);
+  if (!/^[A-Z0-9-]{6,40}$/.test(codigo)) throw new ErroAplicacao("CODIGO_INVALIDO", "o c\xF3digo da etiqueta n\xE3o parece um c\xF3digo de rastreio", 400);
+  return codigo;
+}
+function ajudanteAtivo(ctx, id) {
+  const a = ctx.armazem.ajudantes.porId(id);
+  if (!a) throw new ErroAplicacao("AJUDANTE_INEXISTENTE", "ajudante n\xE3o encontrado", 404);
+  if (!a.ativo) throw new ErroAplicacao("AJUDANTE_INATIVO", `${a.nome} est\xE1 inativo no HUB`, 409);
+  return a;
+}
+function impedimento(ctx, p, ajudanteId) {
+  if (foiEntregue(p.estado)) return "este pacote j\xE1 foi entregue";
+  if (p.responsavelId && p.responsavelId !== ajudanteId) return `este pacote est\xE1 com ${ctx.armazem.ajudantes.porId(p.responsavelId)?.nome ?? "outro ajudante"}: pe\xE7a o repasse`;
+  return null;
+}
+function consultarEtiqueta(ctx, e) {
+  ajudanteAtivo(ctx, e.ajudanteId);
+  const p = ctx.armazem.pacotes.porChave(e.transportadora, codigoValido(e.codigo));
+  if (!p) return { conhecido: false, dados: null, impedimento: null };
+  const motivo = impedimento(ctx, p, e.ajudanteId);
+  return { conhecido: true, dados: motivo ? null : p.dados, impedimento: motivo };
+}
+function registrarEtiqueta(ctx, e) {
+  const codigo = codigoValido(e.codigo);
+  const { armazem } = ctx;
+  registrarVisto(ctx, e.ajudanteId);
+  return armazem.transacao(() => {
+    const ajudante = ajudanteAtivo(ctx, e.ajudanteId);
+    const ref = { id: ajudante.id, nome: ajudante.nome };
+    const agora = ctx.relogio.agora();
+    const base2 = { ator: ajudante.nome, origem: "street", ocorridoEm: agora, registradoEm: agora };
+    const chave = chaveNatural(e.transportadora, codigo);
+    let p = armazem.pacotes.porChave(e.transportadora, codigo);
+    if (p) {
+      const motivo = impedimento(ctx, p, ajudante.id);
+      if (motivo) throw new ErroAplicacao(foiEntregue(p.estado) ? "JA_ENTREGUE" : "COM_OUTRO_AJUDANTE", motivo, 409);
+      const dele = p.responsavelId === ajudante.id && p.cargaId ? armazem.cargas.porId(p.cargaId) : void 0;
+      if (dele && !dele.finalizadaEm) return resposta(p, dele, true);
+    } else {
+      const dados = limparDados({ ...VAZIO, ...e.dados });
+      if (!dados.rua || !dados.numero) throw new ErroAplicacao("FALTA_ENDERECO", "diga a rua e o n\xFAmero deste pacote", 400);
+      const destino = resolverDestino(ctx, dados, agora);
+      p = registrarEvento(armazem, {
+        ...base2,
+        id: ctx.ids.novo(),
+        pacoteId: ctx.ids.novo(),
+        tipo: "IMPORTADO",
+        chaveIdempotencia: `importado:${chave}`,
+        dados: {
+          transportadora: e.transportadora,
+          codigo,
+          dados,
+          origem: { loteId: "", arquivo: "foto da etiqueta no Street", card: null },
+          extractor: { nome: "Street", versao: "etiqueta-1" },
+          destinoId: destino.destinoId,
+          destinoCandidatos: destino.candidatos
+        }
+      }).pacote;
+    }
+    const pacoteId = p.id;
+    const passo = `etiqueta:${pacoteId}:${p.versao}`;
+    if (p.estado === "DEVOLVIDO") {
+      p = erroDominio(() => registrarEvento(armazem, {
+        ...base2,
+        id: ctx.ids.novo(),
+        pacoteId,
+        tipo: "REABERTO_DO_GALPAO",
+        dados: { loteId: "", arquivo: "foto da etiqueta no Street" },
+        chaveIdempotencia: `${passo}:reaberto`
+      }), codigo).pacote;
+    }
+    if (p.estado === "NAO_ATRIBUIDO" || p.estado === "RETORNADO") {
+      p = erroDominio(() => registrarEvento(armazem, { ...base2, id: ctx.ids.novo(), pacoteId, tipo: "ATRIBUIDO", dados: { ajudante: ref }, chaveIdempotencia: `${passo}:atribuido` }), codigo).pacote;
+    }
+    let carga = armazem.cargas.ativaDoAjudante(ajudante.id);
+    const nova = !carga;
+    if (!carga) {
+      const prefixo = prefixoCarga(agora, ajudante.nome);
+      carga = {
+        id: ctx.ids.novo(),
+        codigo: codigoCarga(agora, ajudante.nome, armazem.cargas.contarPorPrefixo(prefixo) + 1),
+        ajudante: ref,
+        pacoteIds: [],
+        criadaEm: agora,
+        criadaPor: ajudante.nome,
+        rotaIniciadaEm: null,
+        rotaIniciadaPor: null,
+        finalizadaEm: null,
+        finalizadaPor: null
+      };
+      armazem.cargas.criar(carga);
+      armazem.cargas.anexarEvento({ id: ctx.ids.novo(), cargaId: carga.id, tipo: "CARGA_CRIADA", dados: { ajudante: ref, quantidade: 1 }, ator: ajudante.nome, ocorridoEm: agora, registradoEm: agora });
+    }
+    const cargaRef = { id: carga.id, codigo: carga.codigo };
+    const caixa = resolvedorDeUnidade(ctx)(p).caixa;
+    p = erroDominio(() => registrarEvento(armazem, {
+      ...base2,
+      id: ctx.ids.novo(),
+      pacoteId,
+      tipo: "INCLUIDO_EM_CARGA",
+      dados: { carga: cargaRef, ajudante: ref, ...caixa ? { caixa: refCaixa(caixa) } : {} },
+      chaveIdempotencia: `${passo}:carga:${carga.id}`
+    }), codigo).pacote;
+    armazem.cargas.adicionarPacotes(carga.id, [pacoteId]);
+    if (nova) iniciarRota(ctx, carga.id, ajudante.nome);
+    else if (carga.rotaIniciadaEm) {
+      erroDominio(() => registrarEvento(armazem, { ...base2, id: ctx.ids.novo(), pacoteId, tipo: "SAIU_PARA_ROTA", dados: { carga: cargaRef, ajudante: ref }, chaveIdempotencia: `rota:${carga.id}:${pacoteId}` }), codigo);
+    }
+    return resposta(p, carga, false);
+  });
+}
+var resposta = (p, c, ja) => ({ pacote_id: p.id, transportadora: p.transportadora, codigo: p.codigo, carga_id: c.id, carga_codigo: c.codigo, ja_estava: ja });
+
+// src/domain/transportadora.ts
+var TRANSPORTADORAS = ["jtexpress", "anjun", "jadlog", "correios", "outra"];
+
 // src/server/street.ts
 var ORIGEM_LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/;
 var ORIGENS_FIXAS = ["https://safa-sanha.vercel.app"];
@@ -49316,6 +49436,16 @@ function criarRotasStreet(ctx) {
       res.status(resultado.ok ? 200 : 422).json(resultado);
     }
   );
+  const Codigo = external_exports.object({ ajudanteId: external_exports.string().min(1), transportadora: external_exports.enum(TRANSPORTADORAS), codigo: external_exports.string().min(1).max(60) });
+  const texto3 = external_exports.string().max(200).optional();
+  const Etiqueta = Codigo.extend({ dados: external_exports.object({ destinatario: texto3, rua: texto3, numero: texto3, complemento: texto3, bairro: texto3, cep: texto3 }).default({}) });
+  const doPerfil = exigirAjudanteDoPerfil(ctx, (req) => typeof req.body?.ajudanteId === "string" ? req.body.ajudanteId : void 0);
+  r.post("/etiquetas/consulta", doPerfil, (req, res) => {
+    res.json(consultarEtiqueta(ctx, Codigo.parse(req.body)));
+  });
+  r.post("/etiquetas", doPerfil, (req, res) => {
+    res.json(registrarEtiqueta(ctx, Etiqueta.parse(req.body)));
+  });
   r.post(
     "/fotos",
     exigirAjudanteDoPerfil(ctx, (req) => lista(req.query.ajudante)[0]),

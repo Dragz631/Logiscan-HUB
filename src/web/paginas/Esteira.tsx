@@ -8,6 +8,7 @@ import type { SituacaoDoArquivo } from '../../application/arquivo';
 import type { FotoNaEsteira, ItemDaEsteira as Item } from '../../application/esteira';
 import { type Lote, arrumarEsteira } from '../../domain/baixa';
 import type { TipoDeProva } from '../../domain/eventos';
+import { nomeDaTransportadora } from '../../domain/transportadora';
 import { api } from '../api';
 import { barras } from '../codigoDeBarras';
 import { useOperador } from '../contexto';
@@ -383,7 +384,7 @@ function Bancada({ item, carimbando, podePular, podeVoltar, onBaixar, onPular, o
       <section className="est-ficha">
         <div className="est-barras">
           <CodigoDeBarras codigo={item.codigo} />
-          <span className="est-codigo">{emGrupos(item.codigo)}</span>
+          <span className="est-codigo"><b>{nomeDaTransportadora(item.transportadora)}</b>{emGrupos(item.codigo)}</span>
         </div>
         <div className="est-quem">
           <span>Quem recebeu</span>

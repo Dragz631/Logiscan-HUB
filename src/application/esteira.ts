@@ -20,6 +20,8 @@ export interface ItemDaEsteira extends NaFila {
   destinatario: string;
   endereco: string;
   ajudante: string;
+  /** Em qual app a baixa é dada. */
+  transportadora: string;
   /** Nome para escrever no app da transportadora. */
   recebeu: string;
   /** A frase inteira ("Recebido pela portaria: Seu Jorge"). */
@@ -90,6 +92,7 @@ function montar(p: Pacote, eventos: Evento[]): ItemDaEsteira {
   return {
     pacoteId: p.id,
     codigo: p.codigo,
+    transportadora: p.transportadora,
     destinatario,
     endereco: enderecoDe(p),
     rua: p.dados.rua,

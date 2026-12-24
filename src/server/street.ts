@@ -10,6 +10,8 @@ import { z } from 'zod';
 import { criarConta, definirPrimeiroPin, entrar, renovar, sair } from '../application/contas';
 import type { Contexto } from '../application/portas';
 import { passoDoArquivo } from '../application/arquivo';
+import { consultarEtiqueta, registrarEtiqueta } from '../application/etiqueta';
+import { TRANSPORTADORAS } from '../domain/transportadora';
 import { TIPOS_DE_FOTO, TAMANHO_MAXIMO_DA_FOTO, receberProva } from '../application/provas';
 import type { TipoDeProva } from '../domain/eventos';
 import { cargasDoPerfil, confirmarRecebimento, perfisParaStreet, receberEventosStreet, registrarVisto } from '../application/transporteStreet';
@@ -112,6 +114,18 @@ export function criarRotasStreet(ctx: Contexto): express.Router {
       res.status(resultado.ok ? 200 : 422).json(resultado);
     },
   );
+
+  /** ETIQUETA fotografada: primeiro pergunta se o HUB já conhece o código; depois põe o pacote na rota de quem fotografou. */
+  const Codigo = z.object({ ajudanteId: z.string().min(1), transportadora: z.enum(TRANSPORTADORAS), codigo: z.string().min(1).max(60) });
+  const texto = z.string().max(200).optional();
+  const Etiqueta = Codigo.extend({ dados: z.object({ destinatario: texto, rua: texto, numero: texto, complemento: texto, bairro: texto, cep: texto }).default({}) });
+  const doPerfil = exigirAjudanteDoPerfil(ctx, (req) => (typeof req.body?.ajudanteId === 'string' ? req.body.ajudanteId : undefined));
+  r.post('/etiquetas/consulta', doPerfil, (req, res) => {
+    res.json(consultarEtiqueta(ctx, Codigo.parse(req.body)));
+  });
+  r.post('/etiquetas', doPerfil, (req, res) => {
+    res.json(registrarEtiqueta(ctx, Etiqueta.parse(req.body)));
+  });
 
   /**
    * FOTO da entrega: o corpo do pedido é a imagem em si (sem JSON nem base64, que é ~33% maior). O resto vai na URL:
