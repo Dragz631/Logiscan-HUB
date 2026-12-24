@@ -172,3 +172,8 @@
   .est *, .est *::before, .est *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .est-bancada.carimbando { transform: none; opacity: 1; }
 }
+
+/* Notebook baixo: aperta os respiros para os três botões caberem inteiros. */
+@media (max-height: 720px) {
+  .est-ficha { gap: 0.45rem; }
+}
