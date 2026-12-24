@@ -9,7 +9,9 @@ import express from 'express';
 import { z } from 'zod';
 import { criarConta, definirPrimeiroPin, entrar, renovar, sair } from '../application/contas';
 import type { Contexto } from '../application/portas';
+import { passoDoArquivo } from '../application/arquivo';
 import { TIPOS_DE_FOTO, TAMANHO_MAXIMO_DA_FOTO, receberProva } from '../application/provas';
+import type { TipoDeProva } from '../domain/eventos';
 import { cargasDoPerfil, confirmarRecebimento, perfisParaStreet, receberEventosStreet } from '../application/transporteStreet';
 import { exigirAjudanteDoPerfil, exigirLogin, lerToken } from './autenticacao';
 
@@ -35,6 +37,9 @@ const CriarConta = z.object({
 const Entrar = z.object({ usuario: z.string(), pin: z.string() });
 const Renovar = z.object({ renovar: z.string() });
 const PrimeiroAcesso = z.object({ usuario: z.string(), codigo: z.string(), pin: z.string() });
+
+const TIPO_DA_FOTO: Record<string, TipoDeProva> = { pacote: 'FOTO_PACOTE', local: 'FOTO_LOCAL', entrada: 'FOTO_ENTRADA' };
+const lista = (v: unknown): string[] => (typeof v === 'string' ? v.split(',').map((x) => x.trim()).filter(Boolean) : []);
 
 export function criarRotasStreet(ctx: Contexto): express.Router {
   const r = express.Router();
@@ -100,27 +105,26 @@ export function criarRotasStreet(ctx: Contexto): express.Router {
   );
 
   /**
-   * FOTO da entrega: o corpo do pedido é a imagem em si (image/jpeg, image/png ou image/webp), sem JSON nem base64,
-   * que é ~33% maior. Quem é o ajudante e qual é a foto vão na URL: `?ajudante=<id>&tipo=pacote|local|entrada[&tirada_em=<ISO>]`.
+   * FOTO da entrega: o corpo do pedido é a imagem em si (sem JSON nem base64, que é ~33% maior). O resto vai na URL:
+   * `?ajudante=<id>&pacotes=<id,id…>&tipos=<pacote|local|entrada, …>[&tirada_em=<ISO>]`. Uma foto pode valer para o lote
+   * inteiro e para dois papéis. A resposta diz, pacote por pacote, o que foi aceito, o que ainda espera e o que não serve.
    */
   r.post(
-    '/provas/:pacoteId',
-    exigirAjudanteDoPerfil(ctx, (req) => (typeof req.query.ajudante === 'string' ? req.query.ajudante : undefined)),
+    '/fotos',
+    exigirAjudanteDoPerfil(ctx, (req) => lista(req.query.ajudante)[0]),
     express.raw({ type: [...TIPOS_DE_FOTO], limit: TAMANHO_MAXIMO_DA_FOTO }),
     async (req, res) => {
-      const mime = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
-      const tipo = req.query.tipo === 'pacote' ? 'FOTO_PACOTE' : req.query.tipo === 'local' ? 'FOTO_LOCAL' : req.query.tipo === 'entrada' ? 'FOTO_ENTRADA' : null;
-      if (!tipo) return res.status(400).json({ erro: 'TIPO_DE_FOTO_INVALIDO', codigo: 'TIPO_DE_FOTO_INVALIDO', mensagem: 'informe ?tipo=pacote, ?tipo=local ou ?tipo=entrada' });
-      const conteudo = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array(0);
-      const r2 = await receberProva(ctx, {
-        pacoteId: req.params.pacoteId as string,
-        ajudanteId: req.query.ajudante as string,
-        tipo,
-        conteudo,
-        mime,
-        tiradaEm: typeof req.query.tirada_em === 'string' ? req.query.tirada_em : undefined,
+      const resultado = await receberProva(ctx, {
+        pacoteIds: lista(req.query.pacotes),
+        ajudanteId: lista(req.query.ajudante)[0] ?? '',
+        tipos: lista(req.query.tipos).map((t) => TIPO_DA_FOTO[t] ?? (t as TipoDeProva)),
+        conteudo: Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array(0),
+        mime: String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase(),
+        tiradaEm: lista(req.query.tirada_em)[0],
       });
-      res.status(r2.repetida ? 200 : 201).json({ ok: true, ...r2 });
+      // Aproveita a visita para mandar algo ao arquivo. Falhar aqui não é problema do ajudante: a foto já está no HUB.
+      await passoDoArquivo(ctx).catch(() => undefined);
+      res.json({ ok: true, ...resultado });
     },
   );
 

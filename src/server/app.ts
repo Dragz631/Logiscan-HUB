@@ -39,12 +39,14 @@ import {
 import { criarRegiao, definirRegiao, listarRegioes, mapaDeRegioes } from '../application/regioes';
 import { definirResponsavelDaAssociacao, listasDasAssociacoes } from '../application/associacoes';
 import { fechamentoDaCarga, relatorioDoDia } from '../application/fechamento';
-import { lerProva, provasDoPacote } from '../application/provas';
+import { ErroDoArquivo, escolherGrupo, gruposDoBot, lerFoto, ligarBot, passoDoArquivo, situacaoDoArquivo } from '../application/arquivo';
+import { baixarPacote, desfazerBaixa, esteira, separarDaEsteira } from '../application/esteira';
+import { provasDoPacote } from '../application/provas';
 import { classificarPacote, classificarRua, pacotesDaCaixa, visaoTriagem } from '../application/triagem';
 import { detalharDia, encerrarDia, listarDias, previaNovoDia } from '../application/novoDia';
 import { pendenciasDaRota, repassarRota } from '../application/repasseRota';
 import { aprovarConta, autenticar, listarContas, recusarConta } from '../application/contas';
-import { loginObrigatorio, exigirAdmin, exigirMaster, lerToken } from './autenticacao';
+import { loginObrigatorio, exigirAdmin, exigirMaster, lerToken, soMaster } from './autenticacao';
 import { criarRotasStreet } from './street';
 import type { Contexto } from '../application/portas';
 import { ErroDominio } from '../domain/eventos';
@@ -98,6 +100,10 @@ const Esquemas = {
     chave: z.string().min(1),
     motivo: z.string().optional(),
   }),
+  baixar: z.object({ ator, semProva: z.boolean().optional() }),
+  separar: z.object({ ator, motivo: z.string().trim().min(1).max(200) }),
+  bot: z.object({ ator, token: z.string().min(1).max(200) }),
+  grupo: z.object({ ator, id: z.string().min(1), titulo: z.string().min(1).max(200) }),
   responsavelAssociacao: z.object({ responsavel: z.string() }),
   triagemRua: z.object({ rua: z.string().min(1), caixaId: z.string().min(1), ator, substituir: z.boolean().optional() }),
   triagemPacote: z.object({
@@ -132,6 +138,16 @@ export function criarApi(ctx: Contexto): express.Router {
     if (!loginObrigatorio()) return res.json({ semLogin: true });
     const conta = autenticar(ctx, lerToken(req));
     res.json({ semLogin: false, perfil: { id: conta.ajudanteId, nome: conta.nome, papel: conta.papel, master: conta.master } });
+  });
+
+  /**
+   * Visita diária (cron da Vercel): mantém o banco grátis acordado, termina de mandar as fotos e apaga as que passaram
+   * do prazo. Aberta de propósito: não devolve dado nenhum e repetir não faz mal.
+   */
+  api.get('/visita-diaria', async (_req, res) => {
+    ctx.armazem.fotos.resumo();
+    await passoDoArquivo(ctx, { albuns: 2, faxina: true }).catch(() => undefined);
+    res.json({ ok: true });
   });
 
   // Daqui para baixo, com login obrigatório: só conta APROVADA com papel ADMIN. Sem isso, nada responde.
@@ -251,11 +267,47 @@ export function criarApi(ctx: Contexto): express.Router {
     res.json(provasDoPacote(ctx, req.params.id));
   });
   api.get('/pacotes/:id/provas/:sha256', async (req, res) => {
-    const prova = await lerProva(ctx, req.params.id, req.params.sha256);
-    if (!prova) return res.status(404).json({ erro: 'PROVA_INEXISTENTE', codigo: 'PROVA_INEXISTENTE', mensagem: 'foto não encontrada' });
-    res.setHeader('Content-Type', prova.mime);
-    res.setHeader('Cache-Control', 'private, max-age=31536000, immutable'); // o nome é o hash do conteúdo: nunca muda
-    res.send(Buffer.from(prova.bytes));
+    const foto = await lerFoto(ctx, req.params.id, req.params.sha256);
+    if (!foto) return res.status(404).json({ erro: 'PROVA_INEXISTENTE', codigo: 'PROVA_INEXISTENTE', mensagem: 'esta foto não está mais guardada' });
+    res.setHeader('Content-Type', foto.mime);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=86400, immutable'); // o nome é o hash do conteúdo: nunca muda
+    res.send(Buffer.from(foto.bytes));
+  });
+
+  // ---- Esteira de baixas ----
+  /** A fila. Cada visita também empurra o arquivo das fotos um pouco (não há programa ligado o tempo todo). */
+  api.get('/esteira', (_req, res) => {
+    res.json({ ...esteira(ctx), arquivo: situacaoDoArquivo(ctx) });
+  });
+  api.post('/pacotes/:id/baixar', (req, res) => {
+    const b = corpo(Esquemas.baixar, req.body);
+    res.json(baixarPacote(ctx, { pacoteId: req.params.id as string, ...b }));
+  });
+  api.post('/pacotes/:id/desfazer-baixa', (req, res) => {
+    res.json(desfazerBaixa(ctx, { pacoteId: req.params.id as string, ator: corpo(Esquemas.confirmar, req.body).ator }));
+  });
+  api.post('/pacotes/:id/separar', (req, res) => {
+    separarDaEsteira(ctx, { pacoteId: req.params.id as string, ...corpo(Esquemas.separar, req.body) });
+    res.json({ ok: true });
+  });
+
+  // ---- Arquivo das fotos (Telegram) ----
+  api.get('/arquivo', (_req, res) => {
+    res.json(situacaoDoArquivo(ctx));
+  });
+  api.post('/arquivo/passo', async (_req, res) => {
+    res.json({ ...(await passoDoArquivo(ctx, { albuns: 2 })), arquivo: situacaoDoArquivo(ctx) });
+  });
+  api.post('/arquivo/bot', soMaster(ctx), async (req, res) => {
+    res.json(await ligarBot(ctx, corpo(Esquemas.bot, req.body)));
+  });
+  api.get('/arquivo/grupos', soMaster(ctx), async (_req, res) => {
+    res.json(await gruposDoBot(ctx));
+  });
+  api.post('/arquivo/grupo', soMaster(ctx), async (req, res) => {
+    await escolherGrupo(ctx, corpo(Esquemas.grupo, req.body));
+    res.json(situacaoDoArquivo(ctx));
   });
 
   api.post('/pacotes/entregar', (req, res) => {
@@ -378,6 +430,7 @@ export function criarApi(ctx: Contexto): express.Router {
       return res.status(400).json({ erro: 'CORPO_INVALIDO', codigo: 'CORPO_INVALIDO', mensagem: 'o pedido chegou corrompido (JSON do corpo inválido)' });
     }
     if (err instanceof ErroAplicacao) return res.status(err.status).json({ erro: err.codigo, codigo: err.codigo, mensagem: err.message, ...err.extra });
+    if (err instanceof ErroDoArquivo) return res.status(409).json({ erro: 'ARQUIVO', codigo: 'ARQUIVO', mensagem: err.message });
     if (err instanceof ErroDominio) return res.status(409).json({ erro: err.codigo, codigo: err.codigo, mensagem: err.message });
     if (err instanceof z.ZodError) {
       return res.status(400).json({ erro: 'ENTRADA_INVALIDA', codigo: 'ENTRADA_INVALIDA', mensagem: err.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });

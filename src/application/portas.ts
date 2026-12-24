@@ -8,7 +8,7 @@ import type { Associacao, EventoRegiao, Regiao } from '../domain/regioes';
 import type { EventoPessoa, MemoriaPessoa } from '../domain/caixas';
 import type { Conta, EventoConta, Sessao } from '../domain/contas';
 import type { Dia } from '../domain/dias';
-import type { Evento } from '../domain/eventos';
+import type { Evento, TipoEvento } from '../domain/eventos';
 import type { DecisaoConflito, ItemPrevia } from '../domain/importacao';
 import type { EstadoPacote, Pacote } from '../domain/pacote';
 
@@ -64,6 +64,8 @@ export interface RepositorioPacotes {
   listar(filtro?: FiltroPacotes): Pacote[];
   /** Grava a projeção. `versaoEsperada` evita sobrescrever uma mudança concorrente. */
   salvar(p: Pacote, versaoEsperada: number | null): void;
+  /** Quantos estão num estado desde um instante (a conta do dia, sem trazer os pacotes). */
+  contarNoEstadoDesde(estado: EstadoPacote, desde: string): number;
 }
 
 export interface RepositorioEventos {
@@ -71,6 +73,8 @@ export interface RepositorioEventos {
   anexar(e: Evento): { gravado: boolean; evento: Evento };
   porChave(chaveIdempotencia: string): Evento | undefined;
   doPacote(pacoteId: string): Evento[];
+  /** Eventos destes tipos dos pacotes que ESTÃO num estado, numa consulta só (a Esteira tem centenas). */
+  dosPacotesNoEstado(estado: EstadoPacote, tipos: TipoEvento[]): Evento[];
 }
 
 export interface RepositorioDestinos {
@@ -103,6 +107,55 @@ export interface RepositorioDias {
   listar(): Dia[];
   porId(id: string): Dia | undefined;
   porChave(chave: string): Dia | undefined;
+}
+
+/** Onde o ARQUIVO de cada foto está agora (o fato "a foto chegou" vive nos eventos). */
+export interface Foto {
+  sha256: string;
+  mime: string;
+  tamanho: number;
+  recebidaEm: string;
+  noHub: boolean;
+  tentativas: number;
+  ultimoErro: string | null;
+  arquivadaEm: string | null;
+  arquivoChat: string | null;
+  arquivoMsg: string | null;
+  arquivoRef: string | null;
+  expiradaEm: string | null;
+}
+export interface VinculoFoto {
+  sha256: string;
+  pacoteId: string;
+  tipo: string;
+}
+
+export interface RepositorioFotos {
+  /** Registra o arquivo (ou diz que ele voltou para o HUB) e a que pacote/papel ele serve. */
+  registrar(f: { sha256: string; mime: string; tamanho: number; recebidaEm: string }): void;
+  vincular(v: VinculoFoto): void;
+  porSha(sha256: string): Foto | undefined;
+  vinculosDasFotos(shas: string[]): VinculoFoto[];
+  fotosDosPacotes(pacoteIds: string[]): (VinculoFoto & { foto: Foto })[];
+  /** Esperando ir para o arquivo e que ninguém está mandando agora, da mais antiga para a mais nova. */
+  aArquivar(tentandoAntesDe: string, limite: number): Foto[];
+  /** Marca que ESTA instância vai mandar. Devolve só as que conseguiu reservar. */
+  reservar(shas: string[], em: string, tentandoAntesDe: string): string[];
+  arquivada(sha256: string, em: string, onde: { chat: string; msg: string; ref: string }): void;
+  falhou(shas: string[], erro: string): void;
+  contarArquivadasDesde(em: string): number;
+  /** No HUB, já arquivadas, e com TODOS os pacotes baixados antes de `baixadosAntesDe`: podem sair do HUB. */
+  podemSairDoHub(baixadosAntesDe: string, limite: number): Foto[];
+  saiuDoHub(sha256: string): void;
+  arquivadasAntesDe(em: string, limite: number): Foto[];
+  expirou(shas: string[], em: string): void;
+  resumo(): { noHub: number; bytesNoHub: number; esperandoArquivo: number; comErro: number };
+}
+
+export interface RepositorioConfiguracoes {
+  ler(chave: string): string | undefined;
+  gravar(chave: string, valor: string, em: string, por: string): void;
+  apagar(chave: string): void;
 }
 
 /** Contas (login), sessões e o histórico das decisões sobre contas (append-only). */
@@ -178,16 +231,36 @@ export interface Armazem {
   pessoas: RepositorioPessoas;
   dias: RepositorioDias;
   contas: RepositorioContas;
+  fotos: RepositorioFotos;
+  configuracoes: RepositorioConfiguracoes;
   transacao<T>(fn: () => T): T;
 }
 
 /**
- * Provas (fotos) — separadas dos dados operacionais e do estado da UI.
- * Sem uso na V0.1; a Esteira de Baixas vai usar.
+ * Onde os arquivos das fotos passam enquanto esperam a baixa: depósito privado do Supabase na nuvem, pasta no PC.
+ * Separado do banco. Depois da baixa (e de o arquivo do Telegram confirmar) o HUB apaga daqui.
  */
 export interface ArmazemDeProvas {
   guardar(conteudo: Uint8Array, mime: string): Promise<{ sha256: string; tamanho: number }>;
   ler(sha256: string): Promise<Uint8Array | undefined>;
+  apagar(sha256: string): Promise<void>;
+}
+
+/** O ARQUIVO definitivo das fotos (um grupo do Telegram, por um bot oficial). */
+export interface ArquivoDeFotos {
+  /** Quem é o bot deste código de acesso (confere o código). */
+  identidade(token: string): Promise<{ usuario: string; nome: string }>;
+  /** Grupos em que o bot foi visto há pouco (para a pessoa escolher sem digitar número nenhum). */
+  gruposRecentes(token: string): Promise<{ id: string; titulo: string }[]>;
+  avisar(acesso: AcessoAoArquivo, texto: string): Promise<{ msg: string }>;
+  /** Manda de 1 a 10 fotos juntas. Devolve a referência de cada uma, na mesma ordem. */
+  mandar(acesso: AcessoAoArquivo, fotos: { bytes: Uint8Array; mime: string; legenda?: string }[]): Promise<{ msg: string; ref: string }[]>;
+  buscar(acesso: AcessoAoArquivo, ref: string): Promise<Uint8Array | undefined>;
+  apagar(acesso: AcessoAoArquivo, msgs: string[]): Promise<void>;
+}
+export interface AcessoAoArquivo {
+  token: string;
+  chat: string;
 }
 
 export interface Relogio {
@@ -204,4 +277,6 @@ export interface Contexto {
   ids: GeradorId;
   /** Onde ficam as fotos (pasta do PC). Ausente = este HUB não guarda fotos (ex.: a Vercel, que não tem disco). */
   provas?: ArmazemDeProvas;
+  /** Ausente = sem arquivo definitivo (nenhuma foto é apagada). */
+  arquivo?: ArquivoDeFotos;
 }

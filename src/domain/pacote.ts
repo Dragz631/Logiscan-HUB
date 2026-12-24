@@ -38,9 +38,9 @@ export const TRANSICOES: Record<EstadoPacote, readonly EstadoPacote[]> = {
   RETORNADO: ['NAO_ATRIBUIDO', 'ATRIBUIDO', 'DEVOLVIDO'],
   // Devolvido ao galpão só volta se o mesmo código chegar de novo num lote (reabertura).
   DEVOLVIDO: ['NAO_ATRIBUIDO'],
-  ENTREGUE: ['PRONTO_PARA_BAIXA'],
+  ENTREGUE: ['PRONTO_PARA_BAIXA', 'BAIXADO'],
   PRONTO_PARA_BAIXA: ['BAIXADO'],
-  BAIXADO: [],
+  BAIXADO: ['ENTREGUE'], // só pela baixa desfeita (engano de quem deu a baixa)
 };
 
 export function podeTransitar(de: EstadoPacote, para: EstadoPacote): boolean {

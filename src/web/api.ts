@@ -3,7 +3,10 @@ import type { DetalheCarga, ResultadoRetorno, ResumoCarga } from '../application
 import type { DadosPerfil, DetalhePerfil, ResumoPerfil, RuaNoOrquestrador, UnidadeRepasse } from '../application/orquestracao';
 import type { RegiaoComRuas, ResultadoDefinicao } from '../application/regioes';
 import type { ListasDasAssociacoes } from '../application/associacoes';
+import type { PassoDoArquivo, SituacaoDoArquivo } from '../application/arquivo';
+import type { Esteira } from '../application/esteira';
 import type { RelatorioDoDia } from '../application/fechamento';
+import type { ProvaDoPacote } from '../application/provas';
 import type { FechamentoDeRota } from '../domain/fechamento';
 import type { PacoteTriagem, ResultadoClassificacao, VisaoTriagem } from '../application/triagem';
 import type { PreviaNovoDia } from '../application/novoDia';
@@ -43,6 +46,18 @@ export const api = {
   aprovarConta: (id: string, como: Papel, ligacao: { ajudanteId?: string; criarPerfilNovo?: boolean }) =>
     chamar<ContaPublica>(`/contas/${id}/aprovar`, { body: { como, ...ligacao } }),
   recusarConta: (id: string) => chamar<ContaPublica>(`/contas/${id}/recusar`, { body: {} }),
+
+  // ---- Esteira de baixas e arquivo das fotos ----
+  esteira: () => chamar<Esteira & { arquivo: SituacaoDoArquivo }>('/esteira'),
+  baixar: (id: string, ator: string, semProva = false) => chamar<{ estado: string }>(`/pacotes/${id}/baixar`, { body: { ator, semProva } }),
+  desfazerBaixa: (id: string, ator: string) => chamar<{ estado: string }>(`/pacotes/${id}/desfazer-baixa`, { body: { ator } }),
+  separar: (id: string, ator: string, motivo: string) => chamar<{ ok: true }>(`/pacotes/${id}/separar`, { body: { ator, motivo } }),
+  provas: (id: string) => chamar<ProvaDoPacote[]>(`/pacotes/${id}/provas`),
+  arquivo: () => chamar<SituacaoDoArquivo>('/arquivo'),
+  passoDoArquivo: () => chamar<PassoDoArquivo & { arquivo: SituacaoDoArquivo }>('/arquivo/passo', { body: {} }),
+  ligarBot: (token: string, ator: string) => chamar<{ bot: string }>('/arquivo/bot', { body: { token, ator } }),
+  gruposDoBot: () => chamar<{ id: string; titulo: string }[]>('/arquivo/grupos'),
+  escolherGrupo: (g: { id: string; titulo: string }, ator: string) => chamar<SituacaoDoArquivo>('/arquivo/grupo', { body: { ...g, ator } }),
 
   resumo: () => chamar<ResumoInventario>('/resumo'),
   pacotes: (filtro: Record<string, string>) => {

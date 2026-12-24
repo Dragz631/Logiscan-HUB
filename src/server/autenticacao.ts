@@ -50,6 +50,12 @@ export function exigirMaster(ctx: Contexto): RequestHandler {
   };
 }
 
+/** Ajuste do sistema: com login, só a master; no HUB do PC (sem login), quem está no computador. */
+export function soMaster(ctx: Contexto): RequestHandler {
+  const exigir = exigirMaster(ctx);
+  return (req, res, next) => (loginObrigatorio() ? exigir(req, res, next) : next());
+}
+
 /** Qualquer conta aprovada (ex.: listar perfis no Street). */
 export function exigirLogin(ctx: Contexto): RequestHandler {
   return (_req, res, next) => {

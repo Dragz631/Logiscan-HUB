@@ -42,3 +42,9 @@ export interface Dia {
   resumo: ResumoDia;
   chave: string;
 }
+
+/** O instante (ISO, UTC) em que começou o dia de São Paulo a que `iso` pertence. (Sem horário de verão desde 2019: sempre -03:00.) */
+export function inicioDoDiaSP(iso: string): string {
+  const dia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(iso));
+  return new Date(`${dia}T00:00:00-03:00`).toISOString();
+}

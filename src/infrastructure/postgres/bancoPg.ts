@@ -60,8 +60,9 @@ export interface OpcoesBancoPg {
   reiniciar?: boolean;
 }
 
-/** Aplica as migrações que faltam (mesma tabela `migracoes` do SQLite). */
-export function migrarPg(db: BancoPg, reiniciar = false): void {
+/** Aplica as migrações que faltam (mesma tabela `migracoes` do SQLite). Devolve quantas aplicou agora. */
+export function migrarPg(db: BancoPg, reiniciar = false): number {
+  let aplicadas = 0;
   if (reiniciar) db.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
   db.exec('CREATE TABLE IF NOT EXISTS migracoes (nome TEXT PRIMARY KEY, aplicada_em TEXT NOT NULL)');
   db.exec('ALTER TABLE migracoes ENABLE ROW LEVEL SECURITY'); // sem política: a API pública do Supabase não enxerga
@@ -78,16 +79,17 @@ export function migrarPg(db: BancoPg, reiniciar = false): void {
       db.exec(readFileSync(PASTA_MIGRACOES + nome, 'utf8'));
       db.prepare('INSERT INTO migracoes (nome, aplicada_em) VALUES (?, ?)').run(nome, new Date().toISOString());
       db.exec('COMMIT');
+      aplicadas++;
     } catch (e) {
       db.exec('ROLLBACK');
       throw e;
     }
   }
+  return aplicadas;
 }
 
 /** Abre o Postgres e aplica as migrações que faltam. */
-export function abrirBancoPg(opcoes: OpcoesBancoPg): BancoPg {
+export function abrirBancoPg(opcoes: OpcoesBancoPg): { db: BancoPg; migracoesAplicadas: number } {
   const db = new BancoPg(new PonteSincrona({ url: opcoes.url, ssl: opcoes.ssl }));
-  migrarPg(db, opcoes.reiniciar);
-  return db;
+  return { db, migracoesAplicadas: migrarPg(db, opcoes.reiniciar) };
 }

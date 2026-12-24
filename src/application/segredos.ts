@@ -2,7 +2,7 @@
  * Segredos: PIN com `scrypt` + sal (nunca em claro), tokens aleatórios (só o hash vai para o banco).
  * Só `node:crypto`, sem dependência nova.
  */
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const N = 16384;
 const R = 8;
@@ -39,4 +39,25 @@ export function iguaisEmTempoConstante(a: string, b: string): boolean {
   const x = Buffer.from(a);
   const y = Buffer.from(b);
   return x.length === y.length && timingSafeEqual(x, y);
+}
+
+/** Cifra um segredo para guardar no banco (AES-256-GCM). A chave vem de um segredo do ambiente, que nunca vai para o banco. */
+export function cifrar(texto: string, segredo: string): string {
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', createHash('sha256').update(`logiscan-config:${segredo}`).digest(), iv);
+  const corpo = Buffer.concat([c.update(texto, 'utf8'), c.final()]);
+  return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), corpo.toString('base64')].join('$');
+}
+
+/** undefined = foi cifrado com outra chave (o segredo do ambiente mudou) ou está corrompido: peça de novo à pessoa. */
+export function decifrar(guardado: string, segredo: string): string | undefined {
+  const [v, iv, marca, corpo] = guardado.split('$');
+  if (v !== 'v1' || !iv || !marca || !corpo) return undefined;
+  try {
+    const d = createDecipheriv('aes-256-gcm', createHash('sha256').update(`logiscan-config:${segredo}`).digest(), Buffer.from(iv, 'base64'));
+    d.setAuthTag(Buffer.from(marca, 'base64'));
+    return Buffer.concat([d.update(Buffer.from(corpo, 'base64')), d.final()]).toString('utf8');
+  } catch {
+    return undefined;
+  }
 }

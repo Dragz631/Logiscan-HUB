@@ -10,19 +10,23 @@ import type {
   Ajudante,
   Armazem,
   FiltroPacotes,
+  Foto,
   ItemLote,
   Lote,
   RepositorioAjudantes,
   RepositorioCargas,
+  RepositorioConfiguracoes,
   RepositorioContas,
   RepositorioDias,
   RepositorioPessoas,
   RepositorioRegioes,
   RepositorioDestinos,
   RepositorioEventos,
+  RepositorioFotos,
   RepositorioLotes,
   RepositorioPacotes,
   StatusLote,
+  VinculoFoto,
 } from '../application/portas';
 import type { Carga, EventoCarga } from '../domain/carga';
 import type { Destino } from '../domain/destinoPacote';
@@ -177,6 +181,10 @@ class Pacotes implements RepositorioPacotes {
       .run(...valores, p.id, versaoEsperada);
     if (Number(r.changes) !== 1) throw new Error(`pacote ${p.codigo} foi alterado por outra operação; tente de novo`);
   }
+
+  contarNoEstadoDesde(estado: string, desde: string) {
+    return Number(this.db.prepare('SELECT COUNT(*) AS n FROM pacotes WHERE estado = ? AND atualizado_em >= ?').get(estado, desde)?.n ?? 0);
+  }
 }
 
 function eventoDaLinha(r: Linha): Evento {
@@ -215,6 +223,16 @@ class Eventos implements RepositorioEventos {
 
   doPacote(pacoteId: string) {
     return this.db.prepare('SELECT * FROM eventos WHERE pacote_id = ? ORDER BY seq').all(pacoteId).map(eventoDaLinha);
+  }
+
+  dosPacotesNoEstado(estado: string, tipos: string[]) {
+    return this.db
+      .prepare(
+        `SELECT e.* FROM eventos e JOIN pacotes p ON p.id = e.pacote_id
+          WHERE p.estado = ? AND e.tipo IN (${marcas(tipos)}) ORDER BY e.seq`,
+      )
+      .all(estado, ...tipos)
+      .map(eventoDaLinha);
   }
 }
 
@@ -732,6 +750,151 @@ class Pessoas implements RepositorioPessoas {
   }
 }
 
+/** `?, ?, ?` para um IN com esta lista. */
+const marcas = (lista: unknown[]) => lista.map(() => '?').join(',');
+
+function fotoDaLinha(r: Linha): Foto {
+  return {
+    sha256: String(r.sha256),
+    mime: String(r.mime),
+    tamanho: Number(r.tamanho),
+    recebidaEm: String(r.recebida_em),
+    noHub: Number(r.no_hub) === 1,
+    tentativas: Number(r.tentativas),
+    ultimoErro: str(r.ultimo_erro),
+    arquivadaEm: str(r.arquivada_em),
+    arquivoChat: str(r.arquivo_chat),
+    arquivoMsg: str(r.arquivo_msg),
+    arquivoRef: str(r.arquivo_ref),
+    expiradaEm: str(r.expirada_em),
+  };
+}
+
+class Fotos implements RepositorioFotos {
+  constructor(private db: Db) {}
+
+  registrar(f: { sha256: string; mime: string; tamanho: number; recebidaEm: string }) {
+    this.db
+      .prepare(
+        `INSERT INTO fotos (sha256, mime, tamanho, recebida_em) VALUES (?,?,?,?)
+         ON CONFLICT (sha256) DO UPDATE SET no_hub = 1`,
+      )
+      .run(f.sha256, f.mime, f.tamanho, f.recebidaEm);
+  }
+  vincular(v: VinculoFoto) {
+    this.db.prepare('INSERT INTO fotos_pacotes (sha256, pacote_id, tipo) VALUES (?,?,?) ON CONFLICT DO NOTHING').run(v.sha256, v.pacoteId, v.tipo);
+  }
+  porSha(sha256: string) {
+    const r = this.db.prepare('SELECT * FROM fotos WHERE sha256 = ?').get(sha256);
+    return r ? fotoDaLinha(r) : undefined;
+  }
+  vinculosDasFotos(shas: string[]) {
+    if (shas.length === 0) return [];
+    return this.db
+      .prepare(`SELECT * FROM fotos_pacotes WHERE sha256 IN (${marcas(shas)})`)
+      .all(...shas)
+      .map((r) => ({ sha256: String(r.sha256), pacoteId: String(r.pacote_id), tipo: String(r.tipo) }));
+  }
+  fotosDosPacotes(pacoteIds: string[]) {
+    if (pacoteIds.length === 0) return [];
+    return this.db
+      .prepare(
+        `SELECT f.*, fp.pacote_id, fp.tipo FROM fotos_pacotes fp JOIN fotos f ON f.sha256 = fp.sha256
+          WHERE fp.pacote_id IN (${marcas(pacoteIds)}) ORDER BY f.recebida_em, f.sha256`,
+      )
+      .all(...pacoteIds)
+      .map((r) => ({ sha256: String(r.sha256), pacoteId: String(r.pacote_id), tipo: String(r.tipo), foto: fotoDaLinha(r) }));
+  }
+  aArquivar(tentandoAntesDe: string, limite: number) {
+    return this.db
+      .prepare(
+        `SELECT * FROM fotos WHERE arquivada_em IS NULL AND no_hub = 1 AND (tentando_desde IS NULL OR tentando_desde < ?)
+          ORDER BY recebida_em, sha256 LIMIT ?`,
+      )
+      .all(tentandoAntesDe, limite)
+      .map(fotoDaLinha);
+  }
+  reservar(shas: string[], em: string, tentandoAntesDe: string) {
+    return shas.filter(
+      (s) =>
+        Number(
+          this.db
+            .prepare(
+              `UPDATE fotos SET tentando_desde = ?, tentativas = tentativas + 1
+                WHERE sha256 = ? AND arquivada_em IS NULL AND (tentando_desde IS NULL OR tentando_desde < ?)`,
+            )
+            .run(em, s, tentandoAntesDe).changes,
+        ) === 1,
+    );
+  }
+  arquivada(sha256: string, em: string, onde: { chat: string; msg: string; ref: string }) {
+    this.db
+      .prepare('UPDATE fotos SET arquivada_em=?, arquivo_chat=?, arquivo_msg=?, arquivo_ref=?, tentando_desde=NULL, ultimo_erro=NULL WHERE sha256=?')
+      .run(em, onde.chat, onde.msg, onde.ref, sha256);
+  }
+  falhou(shas: string[], erro: string) {
+    for (const s of shas) this.db.prepare('UPDATE fotos SET tentando_desde=NULL, ultimo_erro=? WHERE sha256=?').run(erro.slice(0, 300), s);
+  }
+  contarArquivadasDesde(em: string) {
+    return Number(
+      this.db.prepare('SELECT COUNT(*) AS n FROM fotos WHERE arquivada_em >= ? OR (arquivada_em IS NULL AND tentando_desde >= ?)').get(em, em)?.n ?? 0,
+    );
+  }
+  podemSairDoHub(baixadosAntesDe: string, limite: number) {
+    return this.db
+      .prepare(
+        `SELECT f.* FROM fotos f WHERE f.no_hub = 1 AND f.arquivada_em IS NOT NULL
+          AND EXISTS (SELECT 1 FROM fotos_pacotes x WHERE x.sha256 = f.sha256)
+          AND NOT EXISTS (SELECT 1 FROM fotos_pacotes fp JOIN pacotes p ON p.id = fp.pacote_id
+                           WHERE fp.sha256 = f.sha256 AND (p.estado <> 'BAIXADO' OR p.atualizado_em > ?))
+          ORDER BY f.recebida_em LIMIT ?`,
+      )
+      .all(baixadosAntesDe, limite)
+      .map(fotoDaLinha);
+  }
+  saiuDoHub(sha256: string) {
+    this.db.prepare('UPDATE fotos SET no_hub = 0 WHERE sha256 = ?').run(sha256);
+  }
+  arquivadasAntesDe(em: string, limite: number) {
+    return this.db
+      .prepare('SELECT * FROM fotos WHERE arquivada_em < ? AND expirada_em IS NULL AND no_hub = 0 ORDER BY arquivada_em LIMIT ?')
+      .all(em, limite)
+      .map(fotoDaLinha);
+  }
+  expirou(shas: string[], em: string) {
+    for (const s of shas) this.db.prepare('UPDATE fotos SET expirada_em = ? WHERE sha256 = ?').run(em, s);
+  }
+  resumo() {
+    const r = this.db
+      .prepare(
+        `SELECT COALESCE(SUM(no_hub),0) AS no_hub, COALESCE(SUM(CASE WHEN no_hub = 1 THEN tamanho ELSE 0 END),0) AS bytes,
+                COALESCE(SUM(CASE WHEN arquivada_em IS NULL THEN 1 ELSE 0 END),0) AS esperando,
+                COALESCE(SUM(CASE WHEN arquivada_em IS NULL AND ultimo_erro IS NOT NULL THEN 1 ELSE 0 END),0) AS com_erro FROM fotos`,
+      )
+      .get()!;
+    return { noHub: Number(r.no_hub), bytesNoHub: Number(r.bytes), esperandoArquivo: Number(r.esperando), comErro: Number(r.com_erro) };
+  }
+}
+
+class Configuracoes implements RepositorioConfiguracoes {
+  constructor(private db: Db) {}
+  ler(chave: string) {
+    const r = this.db.prepare('SELECT valor FROM configuracoes WHERE chave = ?').get(chave);
+    return r ? String(r.valor) : undefined;
+  }
+  gravar(chave: string, valor: string, em: string, por: string) {
+    this.db
+      .prepare(
+        `INSERT INTO configuracoes (chave, valor, atualizada_em, atualizada_por) VALUES (?,?,?,?)
+         ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor, atualizada_em = excluded.atualizada_em, atualizada_por = excluded.atualizada_por`,
+      )
+      .run(chave, valor, em, por);
+  }
+  apagar(chave: string) {
+    this.db.prepare('DELETE FROM configuracoes WHERE chave = ?').run(chave);
+  }
+}
+
 export function criarArmazemSqlite(db: Db, dialeto: Dialeto = 'sqlite'): Armazem {
   let profundidade = 0;
   return {
@@ -745,6 +908,8 @@ export function criarArmazemSqlite(db: Db, dialeto: Dialeto = 'sqlite'): Armazem
     pessoas: new Pessoas(db),
     dias: new Dias(db),
     contas: new Contas(db),
+    fotos: new Fotos(db),
+    configuracoes: new Configuracoes(db),
     transacao<T>(fn: () => T): T {
       if (profundidade > 0) return fn(); // já dentro de uma transação
       if (dialeto === 'postgres') {

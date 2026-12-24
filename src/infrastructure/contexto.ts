@@ -23,9 +23,13 @@ export function prepararConexaoPg(url: string): { url: string; ssl: boolean } {
   return { url: u.toString(), ssl: !local };
 }
 
-function montarContexto(db: Db, dialeto: Dialeto): Contexto {
+/**
+ * `reprojetar`: na nuvem só depois de uma migração nova. Refazer a projeção lê o histórico inteiro, pacote por pacote, e
+ * a função da Vercel acorda muitas vezes por dia: com milhares de pacotes isso seria minutos de espera a cada vez.
+ */
+function montarContexto(db: Db, dialeto: Dialeto, reprojetar = true): Contexto {
   const armazem: Armazem = criarArmazemSqlite(db, dialeto);
-  const corrigidos = reprojetarPacotes(armazem); // projeção sempre coerente com o histórico após migrações
+  const corrigidos = reprojetar ? reprojetarPacotes(armazem) : 0; // projeção sempre coerente com o histórico após migrações
   if (corrigidos > 0) console.log(`HUB: ${corrigidos} pacote(s) reprojetado(s) a partir do histórico.`);
   const ctx: Contexto = {
     armazem,
@@ -69,5 +73,6 @@ export function criarContexto(caminhoBanco: string): Contexto {
 /** HUB na nuvem: Postgres (Supabase), pela ponte síncrona. */
 export function criarContextoPg(url: string): Contexto {
   const c = prepararConexaoPg(url);
-  return montarContexto(abrirBancoPg({ url: c.url, ssl: c.ssl }), 'postgres');
+  const { db, migracoesAplicadas } = abrirBancoPg({ url: c.url, ssl: c.ssl });
+  return montarContexto(db, 'postgres', migracoesAplicadas > 0);
 }

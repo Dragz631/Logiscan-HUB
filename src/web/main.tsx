@@ -4,11 +4,13 @@ import { api } from './api';
 import { OperadorCtx, SessaoCtx, useRota } from './contexto';
 import './estilo.css';
 import { Ajudantes } from './paginas/Ajudantes';
+import { ArquivoPagina } from './paginas/Arquivo';
 import { Associacoes } from './paginas/Associacoes';
 import { CargaPagina } from './paginas/Carga';
 import { Cargas } from './paginas/Cargas';
 import { Dias } from './paginas/Dias';
 import { Entrar } from './paginas/Entrar';
+import { EsteiraPagina } from './paginas/Esteira';
 import { Importar } from './paginas/Importar';
 import { Inventario } from './paginas/Inventario';
 import { LotePagina } from './paginas/Lote';
@@ -62,9 +64,21 @@ function Painel({ perfil, onSair }: { perfil: PerfilDaSessao | null; onSair: () 
   else if (pagina === 'novo-dia') conteudo = <NovoDia />;
   else if (pagina === 'dias') conteudo = <Dias />;
   else if (pagina === 'associacoes') conteudo = <Associacoes />;
+  else if (pagina === 'arquivo') conteudo = <ArquivoPagina />;
   else if (pagina === 'cargas' && id) conteudo = <CargaPagina id={id} />;
   else if (pagina === 'cargas') conteudo = <Cargas />;
   else conteudo = <Orquestrador />;
+
+  // A Esteira é tela cheia: quem dá baixa aponta o celular para ela.
+  if (pagina === 'esteira') {
+    return (
+      <SessaoCtx.Provider value={{ perfil }}>
+        <OperadorCtx.Provider value={{ operador, exigir }}>
+          <EsteiraPagina />
+        </OperadorCtx.Provider>
+      </SessaoCtx.Provider>
+    );
+  }
 
   const ativo = (p: string) => ((pagina ?? '') === p ? 'ativo' : '');
   return (
@@ -80,6 +94,7 @@ function Painel({ perfil, onSair }: { perfil: PerfilDaSessao | null; onSair: () 
             <nav>
               <span className="secao">Operação</span>
               <a href="#/" className={ativo('')}>Orquestrador de repasse</a>
+              <a href="#/esteira" className="est-porta">Esteira de baixas</a>
               <a href="#/cargas" className={ativo('cargas')}>Cargas</a>
               <a href="#/dias" className={ativo('dias') || ativo('novo-dia')}>Dias</a>
               <a href="#/ajudantes" className={ativo('ajudantes')}>Ajudantes</a>
@@ -89,6 +104,7 @@ function Painel({ perfil, onSair }: { perfil: PerfilDaSessao | null; onSair: () 
               <a href="#/importar" className={ativo('importar') || ativo('importacoes')}>Importar</a>
               <a href="#/triagem" className={ativo('triagem')}>Triagem (caixas)</a>
               <a href="#/inventario" className={ativo('inventario') || ativo('pacotes')}>Inventário</a>
+              <a href="#/arquivo" className={ativo('arquivo')}>Arquivo das fotos</a>
             </nav>
             {perfil ? (
               <div className="operador">

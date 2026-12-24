@@ -128,6 +128,18 @@ export type EventoProvaRecebida = Base<'PROVA_RECEBIDA', {
   tamanho: number;
 }>;
 
+/**
+ * A baixa foi dada no app da transportadora (à mão, por uma pessoa): o HUB só registra o fato.
+ * `faltando` = o que faltava na prova quando a pessoa decidiu baixar assim mesmo (vazio = prova completa).
+ */
+export type EventoBaixado = Base<'BAIXADO', { faltando: string[] }>;
+
+/** Baixa marcada por engano na Esteira: o pacote volta a esperar a baixa. O engano fica no histórico. */
+export type EventoBaixaDesfeita = Base<'BAIXA_DESFEITA', { motivo: string }>;
+
+/** A transportadora não aceitou (ou a prova não serve): o pacote sai da fila e espera alguém resolver. */
+export type EventoProblemaNaBaixa = Base<'PROBLEMA_NA_BAIXA', { motivo: string }>;
+
 /** Tentativa sem sucesso registrada na rua. O motivo é obrigatório e fica no histórico. */
 export type EventoInsucessoRegistrado = Base<'INSUCESSO_REGISTRADO', {
   carga: CargaRef;
@@ -196,6 +208,9 @@ export type Evento =
   | EventoSaiuParaRota
   | EventoEntregaRegistrada
   | EventoProvaRecebida
+  | EventoBaixado
+  | EventoBaixaDesfeita
+  | EventoProblemaNaBaixa
   | EventoInsucessoRegistrado
   | EventoCorrecaoRegistrada
   | EventoCaixaDefinida
@@ -213,7 +228,6 @@ export type TipoEvento = Evento['tipo'];
 export const TIPOS_FUTUROS = [
   'RETORNADO_AO_GALPAO',
   'PRONTO_PARA_BAIXA',
-  'BAIXADO',
 ] as const;
 
 export class ErroDominio extends Error {
@@ -367,8 +381,8 @@ export function aplicarEvento(atual: Pacote | null, e: Evento): Pacote {
       if (atual.responsavelId !== e.dados.ajudante.id) {
         throw new ErroDominio('NAO_E_DO_AJUDANTE', `o pacote não está com ${e.dados.ajudante.nome}`);
       }
-      // A foto chega depois da entrega (o Street reenvia até a entrega ter sido aceita).
-      if (atual.estado !== 'ENTREGUE' || !atual.confirmacaoEntrega) {
+      // A foto chega depois da entrega (o Street reenvia até a entrega ter sido aceita) e pode chegar até depois da baixa.
+      if ((atual.estado !== 'ENTREGUE' && atual.estado !== 'BAIXADO') || !atual.confirmacaoEntrega) {
         throw new ErroDominio('ENTREGA_AINDA_NAO_REGISTRADA', 'a foto só vale depois da entrega registrada');
       }
       if (e.dados.tipo === 'FOTO_ENTRADA') return base; // a foto da entrada ajuda na acareação, mas a baixa não depende dela
@@ -376,6 +390,18 @@ export function aplicarEvento(atual: Pacote | null, e: Evento): Pacote {
       const faltando = atual.confirmacaoEntrega.faltando.filter((f) => f !== requisito);
       return { ...base, confirmacaoEntrega: { status: faltando.length ? 'INCOMPLETA' : 'COMPLETA', faltando } };
     }
+    case 'BAIXADO':
+      if (!podeTransitar(atual.estado, 'BAIXADO')) {
+        throw new ErroDominio('NAO_ENTREGUE', `só se dá baixa de pacote entregue (está ${atual.estado})`);
+      }
+      return { ...base, estado: 'BAIXADO' };
+    case 'BAIXA_DESFEITA':
+      if (atual.estado !== 'BAIXADO') throw new ErroDominio('SEM_BAIXA', `o pacote não está baixado (está ${atual.estado})`);
+      return { ...base, estado: 'ENTREGUE' };
+    case 'PROBLEMA_NA_BAIXA':
+      if (atual.estado !== 'ENTREGUE') throw new ErroDominio('NAO_ENTREGUE', `só separa da Esteira um pacote entregue (está ${atual.estado})`);
+      if (!e.dados.motivo.trim()) throw new ErroDominio('SEM_MOTIVO', 'diga qual foi o problema');
+      return base;
     case 'CAIXA_DEFINIDA':
       if (atual.cargaId !== null || (atual.estado !== 'NAO_ATRIBUIDO' && atual.estado !== 'ATRIBUIDO' && atual.estado !== 'RETORNADO')) {
         throw new ErroDominio('JA_SAIU_DA_TRIAGEM', 'o pacote já está numa carga: a caixa só muda na triagem, antes do repasse');
@@ -466,6 +492,12 @@ export function descreverEvento(e: Evento, nomeDestino?: (id: string) => string)
         ? `Novo dia (${diaCurto(d.dia.data)}): não entregue — voltou para a caixa como Retornado do dia ${diaCurto(d.retornadoDe.dia)} (carga ${d.carga.codigo}, com ${d.ajudante.nome})`
         : `Novo dia (${diaCurto(d.dia.data)}): não entregue — devolvido ao galpão (carga ${d.carga.codigo}, com ${d.ajudante.nome})`;
     }
+    case 'BAIXADO':
+      return e.dados.faltando.length ? 'Baixado na transportadora (sem a prova completa)' : 'Baixado na transportadora';
+    case 'BAIXA_DESFEITA':
+      return `Baixa desfeita: ${e.dados.motivo}`;
+    case 'PROBLEMA_NA_BAIXA':
+      return `Problema na baixa: ${e.dados.motivo}`;
     case 'PROVA_RECEBIDA':
       return `Foto ${e.dados.tipo === 'FOTO_PACOTE' ? 'do pacote' : e.dados.tipo === 'FOTO_LOCAL' ? 'do local' : 'da entrada'} recebida de ${e.dados.ajudante.nome}`;
     case 'DEVOLVIDO_NO_NOVO_DIA':

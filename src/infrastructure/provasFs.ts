@@ -1,10 +1,9 @@
 /**
  * Armazém de provas em pasta local, endereçado por conteúdo (nome do arquivo = sha256).
- * Separado do banco e do estado da UI (nada de localStorage). Sem uso na V0.1.
- * Futuro: trocar por storage em nuvem implementando a mesma porta.
+ * Separado do banco e do estado da UI (nada de localStorage). É o depósito do HUB do PC; na nuvem, `provasSupabase.ts`.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ArmazemDeProvas } from '../application/portas';
 
@@ -24,6 +23,9 @@ export function criarArmazemDeProvasFs(pasta: string): ArmazemDeProvas {
       } catch {
         return undefined;
       }
+    },
+    async apagar(sha256) {
+      if (/^[0-9a-f]{64}$/.test(sha256)) await rm(caminho(sha256), { force: true });
     },
   };
 }

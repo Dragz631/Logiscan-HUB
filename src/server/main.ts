@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { criarContexto, criarContextoPg, urlDoPostgres } from '../infrastructure/contexto';
+import { criarArquivoTelegram } from '../infrastructure/arquivoTelegram';
 import { criarArmazemDeProvasFs } from '../infrastructure/provasFs';
 import { criarApi } from './app';
 
@@ -26,12 +27,11 @@ if (urlPg) {
   mkdirSync(PASTA_DADOS, { recursive: true });
   ctx = criarContexto(resolve(PASTA_DADOS, 'hub.db'));
 }
-// Fotos da entrega: só nesta cópia do HUB, a que tem disco (o PC). Sem HUB_PROVAS_PASTA o HUB não guarda foto (ex.: Vercel).
-if (process.env.HUB_PROVAS_PASTA) {
-  const pastaProvas = resolve(RAIZ, process.env.HUB_PROVAS_PASTA);
-  mkdirSync(pastaProvas, { recursive: true });
-  ctx.provas = criarArmazemDeProvasFs(pastaProvas);
-}
+// Fotos da entrega: no PC elas esperam a baixa numa pasta ao lado do banco; o arquivo definitivo é o Telegram.
+const pastaProvas = resolve(RAIZ, process.env.HUB_PROVAS_PASTA ?? `${PASTA_DADOS}/provas`);
+mkdirSync(pastaProvas, { recursive: true });
+ctx.provas = criarArmazemDeProvasFs(pastaProvas);
+ctx.arquivo = criarArquivoTelegram(process.env.HUB_TELEGRAM_API);
 const app = express();
 app.use('/api', criarApi(ctx));
 

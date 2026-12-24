@@ -4,7 +4,9 @@ import { api } from '../api';
 import { useOperador } from '../contexto';
 import { ROTULO_REQUISITO } from '../../domain/confirmacao';
 import { dataHora, diaCurto } from '../formato';
+import { useFoto } from '../fotos';
 import { Aviso, Estado, useCarregar } from './comum';
+import type { ProvaDoPacote } from '../../application/provas';
 
 export function PacotePagina({ id }: { id: string }) {
   const { exigir } = useOperador();
@@ -150,6 +152,8 @@ export function PacotePagina({ id }: { id: string }) {
         </div>
       </div>
 
+      <FotosDoPacote id={p.id} versao={p.versao} />
+
       <h2>O que aconteceu</h2>
       <ol className="timeline">
         {d.timeline.map((e) => (
@@ -173,4 +177,42 @@ export function PacotePagina({ id }: { id: string }) {
       </ol>
     </section>
   );
+}
+
+const NOME_DA_FOTO = { FOTO_PACOTE: 'Pacote', FOTO_LOCAL: 'Local', FOTO_ENTRADA: 'Entrada' } as const;
+
+/** As fotos da entrega (a prova na acareação). Se já saíram do HUB, vêm do arquivo do Telegram na hora de abrir. */
+function FotosDoPacote({ id, versao }: { id: string; versao: number }) {
+  const provas = useCarregar(() => api.provas(id), [id, versao]);
+  const porFoto = new Map<string, ProvaDoPacote[]>();
+  for (const x of provas.dados ?? []) porFoto.set(x.sha256, [...(porFoto.get(x.sha256) ?? []), x]);
+  if (porFoto.size === 0) return null;
+  return (
+    <>
+      <h2>Fotos da entrega</h2>
+      <div className="fotos-do-pacote">
+        {[...porFoto.values()].map((papeis) => <FotoGuardada key={papeis[0].sha256} pacoteId={id} papeis={papeis} />)}
+      </div>
+    </>
+  );
+}
+
+function FotoGuardada({ pacoteId, papeis }: { pacoteId: string; papeis: ProvaDoPacote[] }) {
+  const [x] = papeis;
+  return (
+    <figure>
+      {x.onde === 'APAGADA' ? <p className="fraco">Passou do prazo e foi apagada</p> : <ImagemGuardada pacoteId={pacoteId} sha256={x.sha256} />}
+      <figcaption>
+        <b>{papeis.map((p) => NOME_DA_FOTO[p.tipo]).join(' e ')}</b>
+        <span className="fraco">{x.enviadoPor}, {dataHora(x.tiradaEm)}{x.onde === 'ARQUIVO' && ' · no Telegram'}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function ImagemGuardada({ pacoteId, sha256 }: { pacoteId: string; sha256: string }) {
+  const { url, erro, tentarDeNovo } = useFoto(pacoteId, sha256);
+  if (url) return <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Foto da entrega" /></a>;
+  if (erro) return <div className="foto-erro"><p>{erro}</p><button type="button" onClick={tentarDeNovo}>Tentar de novo</button></div>;
+  return <div className="foto-vindo" aria-label="Buscando a foto" />;
 }

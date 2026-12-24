@@ -5,7 +5,9 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import express from 'express';
+import { criarArquivoTelegram } from '../infrastructure/arquivoTelegram';
 import { criarContextoPg, urlDoPostgres } from '../infrastructure/contexto';
+import { criarArmazemDeProvasSupabase } from '../infrastructure/provasSupabase';
 import { criarApi } from './app';
 
 let app: express.Express | undefined;
@@ -14,6 +16,10 @@ function montar(): express.Express {
   const url = urlDoPostgres();
   if (!url) throw new Error('POSTGRES_URL não está configurada nesta instalação');
   const ctx = criarContextoPg(url);
+  // Fotos: esperam a baixa no depósito privado do Supabase (variáveis que a integração já põe na Vercel).
+  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+  if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) ctx.provas = criarArmazemDeProvasSupabase(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  ctx.arquivo = criarArquivoTelegram();
   const a = express();
   a.disable('x-powered-by');
   a.use('/api', criarApi(ctx));
