@@ -12,7 +12,7 @@ import type { Contexto } from '../application/portas';
 import { passoDoArquivo } from '../application/arquivo';
 import { TIPOS_DE_FOTO, TAMANHO_MAXIMO_DA_FOTO, receberProva } from '../application/provas';
 import type { TipoDeProva } from '../domain/eventos';
-import { cargasDoPerfil, confirmarRecebimento, perfisParaStreet, receberEventosStreet } from '../application/transporteStreet';
+import { cargasDoPerfil, confirmarRecebimento, perfisParaStreet, receberEventosStreet, registrarVisto } from '../application/transporteStreet';
 import { exigirAjudanteDoPerfil, exigirLogin, lerToken } from './autenticacao';
 
 const ORIGEM_LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/;
@@ -82,7 +82,16 @@ export function criarRotasStreet(ctx: Contexto): express.Router {
   });
 
   r.get('/perfis/:id/cargas', exigirAjudanteDoPerfil(ctx, (req) => req.params.id as string), (req, res) => {
-    res.json(cargasDoPerfil(ctx, req.params.id as string));
+    // O Street pergunta a cada 15 s. Se ele já tem a carga como ela está agora, a resposta é vazia (e não gasta internet dele).
+    const id = req.params.id as string;
+    const marca = ctx.armazem.cargas.marcaDaAtiva(id);
+    if (req.query.tenho === marca) {
+      registrarVisto(ctx, id);
+      return res.sendStatus(204);
+    }
+    res.setHeader('Access-Control-Expose-Headers', 'X-Marca');
+    res.setHeader('X-Marca', marca);
+    res.json(cargasDoPerfil(ctx, id));
   });
 
   const Recebida = z.object({ ajudanteId: z.string().min(1), quantidade: z.number().int().nonnegative() });

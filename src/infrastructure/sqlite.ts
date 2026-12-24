@@ -120,6 +120,12 @@ class Pacotes implements RepositorioPacotes {
     return r ? pacoteDaLinha(r) : undefined;
   }
 
+  porIds(ids: string[]) {
+    if (ids.length === 0) return [];
+    const achados = new Map(this.db.prepare(`SELECT * FROM pacotes WHERE id IN (${marcas(ids)})`).all(...ids).map((r) => [String(r.id), pacoteDaLinha(r)] as const));
+    return ids.flatMap((id) => achados.get(id) ?? []);
+  }
+
   /** Prefixo numérico do número da casa (12A → 12; sem número → 0), igual nos dois motores. */
   private numeroInteiro() {
     return this.dialeto === 'postgres' ? "COALESCE(NULLIF(substring(numero from '^[0-9]+'), '')::bigint, 0)" : 'CAST(numero AS INTEGER)';
@@ -133,6 +139,7 @@ class Pacotes implements RepositorioPacotes {
     if (f.semResponsavel) onde.push('responsavel_id IS NULL');
     if (f.revisaoPendente) onde.push("pendencias <> '[]'");
     if (f.destinoId) (onde.push('destino_id = ?'), args.push(f.destinoId));
+    if (f.naOperacao) onde.push(`(estado IN ('NAO_ATRIBUIDO','ATRIBUIDO','EM_ROTA','RETORNADO') OR carga_id IN (SELECT id FROM cargas WHERE finalizada_em IS NULL))`);
     const sql =
       `SELECT * FROM pacotes ${onde.length ? `WHERE ${onde.join(' AND ')}` : ''} ` +
       `ORDER BY lower(rua), ${this.numeroInteiro()}, numero, complemento, codigo`;
@@ -233,6 +240,22 @@ class Eventos implements RepositorioEventos {
       )
       .all(estado, ...tipos)
       .map(eventoDaLinha);
+  }
+
+  dosPacotes(ids: string[], tipos: string[]) {
+    if (ids.length === 0) return [];
+    return this.db
+      .prepare(`SELECT * FROM eventos WHERE pacote_id IN (${marcas(ids)}) AND tipo IN (${marcas(tipos)}) ORDER BY seq`)
+      .all(...ids, ...tipos)
+      .map(eventoDaLinha);
+  }
+
+  ultimaSeq() {
+    return Number(this.db.prepare('SELECT COALESCE(MAX(seq), 0) AS s FROM eventos').get()?.s ?? 0);
+  }
+
+  pacotesMexidosDesde(seq: number) {
+    return this.db.prepare('SELECT DISTINCT pacote_id FROM eventos WHERE seq > ?').all(seq).map((r) => String(r.pacote_id));
   }
 }
 
@@ -540,6 +563,17 @@ class Contas implements RepositorioContas {
 }
 
 class Cargas implements RepositorioCargas {
+  marcaDaAtiva(ajudanteId: string) {
+    const r = this.db
+      .prepare(
+        `SELECT c.id, c.rota_iniciada_em, (SELECT COUNT(*) FROM cargas_pacotes cp WHERE cp.carga_id = c.id) AS n,
+                (SELECT MAX(e.seq) FROM eventos_carga e WHERE e.carga_id = c.id) AS s
+           FROM cargas c WHERE c.ajudante_id = ? AND c.finalizada_em IS NULL ORDER BY c.criada_em DESC LIMIT 1`,
+      )
+      .get(ajudanteId);
+    return r ? `${r.id}.${r.n}.${r.s ?? 0}.${r.rota_iniciada_em ? 1 : 0}` : 'nenhuma';
+  }
+
   constructor(private db: Db) {}
 
   private montar = (r: Linha): Carga => ({

@@ -76,7 +76,7 @@ const podeMover = (p: Pacote) => p.cargaId === null && (p.estado === 'NAO_ATRIBU
 
 export function pacotesDaOperacao(ctx: Contexto): Pacote[] {
   const ativas = ctx.armazem.cargas.idsAtivas();
-  return ctx.armazem.pacotes.listar().filter((p) => naOperacao(p, ativas));
+  return ctx.armazem.pacotes.listar({ naOperacao: true }).filter((p) => naOperacao(p, ativas));
 }
 
 function linha(p: Pacote, c: { caixa: Regiao | null; origem: PacoteTriagem['origem'] }): PacoteTriagem {

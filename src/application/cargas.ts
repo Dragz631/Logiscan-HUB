@@ -163,9 +163,9 @@ export function exportarCarga(ctx: Contexto, cargaId: string, ator: string): { a
  * Usado pelo arquivo (fallback/diagnóstico) e pelo transporte direto HUB → Street.
  */
 export function documentoDaCarga(ctx: Contexto, carga: Carga, agora: string): DocumentoCargaV0 {
-  const pacotes = carga.pacoteIds
-    .map((id) => ctx.armazem.pacotes.porId(id))
-    .filter((p): p is Pacote => !!p && p.cargaId === carga.id && (p.estado === 'EM_ROTA' || p.estado === 'ATRIBUIDO'));
+  const pacotes = ctx.armazem.pacotes
+    .porIds(carga.pacoteIds)
+    .filter((p) => p.cargaId === carga.id && (p.estado === 'EM_ROTA' || p.estado === 'ATRIBUIDO'));
   const identidade = identidadeDaRua(ctx);
   const caixaDoc = caixaParaCarga(ctx);
   const eventosCarga = ctx.armazem.cargas.eventos(carga.id);

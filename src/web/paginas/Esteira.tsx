@@ -5,7 +5,8 @@
  */
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SituacaoDoArquivo } from '../../application/arquivo';
-import type { Esteira as Dados, FotoNaEsteira, ItemDaEsteira } from '../../application/esteira';
+import type { FotoNaEsteira, ItemDaEsteira as Item } from '../../application/esteira';
+import { type Lote, arrumarEsteira } from '../../domain/baixa';
 import type { TipoDeProva } from '../../domain/eventos';
 import { api } from '../api';
 import { barras } from '../codigoDeBarras';
@@ -14,6 +15,14 @@ import { copiarTexto } from '../copiar';
 import { dataHora } from '../formato';
 import { pegarFoto, useFoto } from '../fotos';
 import './esteira.css';
+
+type ItemDaEsteira = Item & { lote: Lote | null };
+interface Dados {
+  marca: number;
+  itens: Item[];
+  baixadosHoje: number;
+  arquivo: SituacaoDoArquivo;
+}
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const TEMPO_DO_CARIMBO = 520;
@@ -42,7 +51,8 @@ function Icone({ d }: { d: keyof typeof TRACOS }) {
 export function EsteiraPagina() {
   const { operador } = useOperador();
   const ator = operador.trim() || 'Esteira';
-  const [dados, setDados] = useState<(Dados & { arquivo: SituacaoDoArquivo }) | null>(null);
+  const [dados, setDados] = useState<Dados | null>(null);
+  const marca = useRef<number | undefined>(undefined);
   const [falha, setFalha] = useState<string | null>(null);
   /** Já saíram da tela mas o servidor pode ainda não ter contado. */
   const [saidos, setSaidos] = useState<ReadonlySet<string>>(new Set());
@@ -58,12 +68,14 @@ export function EsteiraPagina() {
   const carregar = useCallback(
     () =>
       api
-        .esteira()
+        .esteira(marca.current)
         .then((d) => {
-          setDados(d);
+          marca.current = d.marca;
+          const mexidos = d.mexidos && new Set(d.mexidos);
+          // Só veio o que mudou: junta com o que a tela já tinha.
+          setDados((antes) => ({ ...d, itens: mexidos && antes ? [...antes.itens.filter((i) => !mexidos.has(i.pacoteId)), ...d.itens] : d.itens }));
+          setSaidos((s) => new Set([...s].filter((id) => (mexidos ? !mexidos.has(id) || d.itens.some((i) => i.pacoteId === id) : d.itens.some((i) => i.pacoteId === id)))));
           setFalha(null);
-          const vivos = new Set([...d.fila, ...d.semFoto, ...d.separados].map((i) => i.pacoteId));
-          setSaidos((s) => new Set([...s].filter((id) => vivos.has(id))));
         })
         .catch((e: Error) => setFalha(e.message)),
     [],
@@ -79,13 +91,14 @@ export function EsteiraPagina() {
     };
   }, [carregar]);
 
-  const fila = useMemo(() => {
-    const vivos = (dados?.fila ?? []).filter((i) => !saidos.has(i.pacoteId));
+  const itens = dados?.itens;
+  const { fila, semFoto, separados } = useMemo(() => {
+    const e = arrumarEsteira(itens ?? []); // o lote é contado com todos, até os que acabaram de sair
+    const vivos = (l: ItemDaEsteira[]) => l.filter((i) => !saidos.has(i.pacoteId));
     const depois = new Set(pulados);
-    return [...vivos.filter((i) => !depois.has(i.pacoteId)), ...pulados.flatMap((id) => vivos.filter((i) => i.pacoteId === id))];
-  }, [dados, saidos, pulados]);
-  const semFoto = (dados?.semFoto ?? []).filter((i) => !saidos.has(i.pacoteId));
-  const separados = (dados?.separados ?? []).filter((i) => !saidos.has(i.pacoteId));
+    const f = vivos(e.fila);
+    return { fila: [...f.filter((i) => !depois.has(i.pacoteId)), ...pulados.flatMap((id) => f.filter((i) => i.pacoteId === id))], semFoto: vivos(e.semFoto), separados: vivos(e.separados) };
+  }, [itens, saidos, pulados]);
   const atual = [...fila, ...separados, ...semFoto].find((i) => i.pacoteId === aberto) ?? fila[0] ?? null;
   const baixados = (dados?.baixadosHoje ?? 0) + saidos.size;
 
@@ -136,7 +149,7 @@ export function EsteiraPagina() {
       .then(() => {
         setUltimos(resto);
         setSaidos((s) => new Set([...s].filter((id) => id !== item.pacoteId)));
-        setDados((d) => (d && ![...d.fila, ...d.semFoto, ...d.separados].some((i) => i.pacoteId === item.pacoteId) ? { ...d, fila: [item, ...d.fila], baixadosHoje: Math.max(0, d.baixadosHoje - 1) } : d));
+        setDados((d) => (d && !d.itens.some((i) => i.pacoteId === item.pacoteId) ? { ...d, itens: [item, ...d.itens], baixadosHoje: Math.max(0, d.baixadosHoje - 1) } : d));
         setAberto(item.pacoteId);
         setRecado({ tipo: 'ok', texto: `${item.destinatario} voltou para a esteira` });
       })

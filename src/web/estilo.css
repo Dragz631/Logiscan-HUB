@@ -1,17 +1,20 @@
 @font-face { font-family: 'Archivo'; src: url('./fontes/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 
-/* Cores do LogiScan: papelão, creme e laranja sobre quase preto. Sem azul nem vermelho; verde só quando algo foi concluído. */
+/*
+ * Cores do LogiScan: preto-esverdeado e creme, com o amarelo-limão do colete refletivo para a ação. Verde-pastel só quando
+ * algo foi concluído. Sem azul, vermelho nem laranja.
+ */
 :root {
-  --fundo: #f6f1e7; --superficie: #fffcf5; --texto: #231d14; --fraco: #6b604e; --borda: #ddd2bd;
-  --destaque: #b34a05; --destaque-texto: #fffaf2; --alerta: #8a5a00; --alerta-fundo: #fbeecb; --ok: #2c7434; --ok-fundo: #e3f1e0;
-  --erro: #9a3d00; --erro-fundo: #fde4cd; --info-fundo: #f1e9d8; --marcada: #f4e3cb; --trilho: #e4d9c4;
+  --fundo: #f3f1e6; --superficie: #fdfcf6; --texto: #1a211c; --fraco: #5b6659; --borda: #d6d8c8;
+  --destaque: #4c5f0c; --destaque-texto: #fbfdf0; --alerta: #75600c; --alerta-fundo: #f5edca; --ok: #22703b; --ok-fundo: #def0e2;
+  --erro: #6b5200; --erro-fundo: #f7e9b0; --info-fundo: #e8eadb; --marcada: #e6edc4; --trilho: #dcdecd;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #12100d; --superficie: #1b1814; --texto: #f3ead9; --fraco: #b0a48f; --borda: #38322a;
-    --destaque: #ff8a35; --destaque-texto: #241003; --alerta: #f0bd5a; --alerta-fundo: #2f2410; --ok: #74c77b; --ok-fundo: #17291a;
-    --erro: #ffb27a; --erro-fundo: #3a200b; --info-fundo: #262019; --marcada: #2e2317; --trilho: #2b261f;
+    --fundo: #0d110e; --superficie: #151b17; --texto: #f4efdf; --fraco: #a4ad9c; --borda: #303a33;
+    --destaque: #dcf24a; --destaque-texto: #161c05; --alerta: #ecd481; --alerta-fundo: #2b2814; --ok: #86d39a; --ok-fundo: #14281b;
+    --erro: #f3df9a; --erro-fundo: #33301a; --info-fundo: #1c241f; --marcada: #262e18; --trilho: #243029;
     color-scheme: dark;
   }
 }

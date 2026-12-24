@@ -4,7 +4,7 @@ import type { DadosPerfil, DetalhePerfil, ResumoPerfil, RuaNoOrquestrador, Unida
 import type { RegiaoComRuas, ResultadoDefinicao } from '../application/regioes';
 import type { ListasDasAssociacoes } from '../application/associacoes';
 import type { PassoDoArquivo, SituacaoDoArquivo } from '../application/arquivo';
-import type { Esteira } from '../application/esteira';
+import type { PedacoDaEsteira } from '../application/esteira';
 import type { RelatorioDoDia } from '../application/fechamento';
 import type { ProvaDoPacote } from '../application/provas';
 import type { FechamentoDeRota } from '../domain/fechamento';
@@ -48,7 +48,7 @@ export const api = {
   recusarConta: (id: string) => chamar<ContaPublica>(`/contas/${id}/recusar`, { body: {} }),
 
   // ---- Esteira de baixas e arquivo das fotos ----
-  esteira: () => chamar<Esteira & { arquivo: SituacaoDoArquivo }>('/esteira'),
+  esteira: (desde?: number) => chamar<PedacoDaEsteira & { arquivo: SituacaoDoArquivo }>(`/esteira${desde === undefined ? '' : `?desde=${desde}`}`),
   baixar: (id: string, ator: string, semProva = false) => chamar<{ estado: string }>(`/pacotes/${id}/baixar`, { body: { ator, semProva } }),
   desfazerBaixa: (id: string, ator: string) => chamar<{ estado: string }>(`/pacotes/${id}/desfazer-baixa`, { body: { ator } }),
   separar: (id: string, ator: string, motivo: string) => chamar<{ ok: true }>(`/pacotes/${id}/separar`, { body: { ator, motivo } }),

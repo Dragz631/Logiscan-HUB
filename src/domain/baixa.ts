@@ -53,6 +53,23 @@ export function ordenarEsteira(itens: ParaOrdenar[]): { ordem: string[]; lotes: 
   return { ordem: grupos.flatMap((g) => g.itens.map((i) => i.pacoteId)), lotes };
 }
 
+/** O que a Esteira precisa saber de um item para arrumar a fila (o resto do item passa intacto). */
+export interface NaFila extends ParaOrdenar {
+  situacao: SituacaoNaEsteira;
+}
+
+/** Arruma a esteira: a fila na ordem de passar, quem está sem foto e quem deu problema, cada um com o seu lote. */
+export function arrumarEsteira<T extends NaFila>(itens: T[]): Record<'fila' | 'semFoto' | 'separados', (T & { lote: Lote | null })[]> {
+  const { ordem, lotes } = ordenarEsteira(itens);
+  const porId = new Map(itens.map((i) => [i.pacoteId, i]));
+  const emOrdem = ordem.map((id) => ({ ...porId.get(id)!, lote: lotes.get(id)!.tamanho > 1 ? lotes.get(id)! : null }));
+  return {
+    fila: emOrdem.filter((i) => i.situacao === 'PRONTO'),
+    semFoto: emOrdem.filter((i) => i.situacao === 'SEM_FOTO'),
+    separados: emOrdem.filter((i) => i.situacao === 'SEPARADO'),
+  };
+}
+
 /** Nome curto para escrever no app da transportadora: só o nome de quem recebeu, sem "Recebido por". */
 export function nomeParaBaixa(r: { tipo: string; detalhes: string } | null, destinatario: string): string {
   const nome = r?.detalhes.trim() ?? '';

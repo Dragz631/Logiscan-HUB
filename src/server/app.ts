@@ -277,8 +277,9 @@ export function criarApi(ctx: Contexto): express.Router {
 
   // ---- Esteira de baixas ----
   /** A fila. Cada visita também empurra o arquivo das fotos um pouco (não há programa ligado o tempo todo). */
-  api.get('/esteira', (_req, res) => {
-    res.json({ ...esteira(ctx), arquivo: situacaoDoArquivo(ctx) });
+  api.get('/esteira', (req, res) => {
+    const desde = Number(req.query.desde);
+    res.json({ ...esteira(ctx, req.query.desde !== undefined && Number.isInteger(desde) ? desde : undefined), arquivo: situacaoDoArquivo(ctx) });
   });
   api.post('/pacotes/:id/baixar', (req, res) => {
     const b = corpo(Esquemas.baixar, req.body);

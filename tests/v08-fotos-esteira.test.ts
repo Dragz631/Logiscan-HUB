@@ -10,16 +10,18 @@ import express from 'express';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { FOTOS_POR_MINUTO, escolherGrupo, gruposDoBot, lerFoto, ligarBot, passoDoArquivo, situacaoDoArquivo } from '../src/application/arquivo';
 import { iniciarRota } from '../src/application/cargas';
-import { baixarPacote, desfazerBaixa, esteira, separarDaEsteira } from '../src/application/esteira';
+import { baixarPacote, desfazerBaixa, esteira as pedaco, separarDaEsteira } from '../src/application/esteira';
 import { fechamentoDaCarga } from '../src/application/fechamento';
 import { confirmarImportacao, prepararImportacao } from '../src/application/importacao';
 import { atribuirRuas, criarPerfil } from '../src/application/orquestracao';
 import { provasDoPacote, receberProva } from '../src/application/provas';
+import { repassarRota } from '../src/application/repasseRota';
 import { aplicarConhecimentoInicial } from '../src/application/regioes';
 import { reprojetarPacotes } from '../src/application/registrarEvento';
 import { cifrar, decifrar } from '../src/application/segredos';
 import { receberEventosStreet } from '../src/application/transporteStreet';
-import { nomeParaBaixa, ordenarEsteira } from '../src/domain/baixa';
+import { arrumarEsteira, nomeParaBaixa, ordenarEsteira } from '../src/domain/baixa';
+import type { Contexto } from '../src/application/portas';
 import type { TipoDeProva } from '../src/domain/eventos';
 import { LIMITE_DA_LEGENDA, legendaDoArquivo } from '../src/domain/legenda';
 import { criarArquivoTelegram } from '../src/infrastructure/arquivoTelegram';
@@ -30,6 +32,11 @@ import { contextoDeTeste, documento, pacote } from './ajuda';
 
 const CATALOGO = JSON.parse(readFileSync('src/infrastructure/conhecimento/conhecimento-inicial.json', 'utf8'));
 const TOKEN = '123456789:AAabcdefghijklmnopqrstuvwxyz012345678';
+/** A esteira como a tela vê: tudo, já arrumado. */
+const esteira = (ctx: Contexto) => {
+  const p = pedaco(ctx);
+  return { ...arrumarEsteira(p.itens), baixadosHoje: p.baixadosHoje };
+};
 const fechar: (() => void)[] = [];
 afterEach(() => fechar.splice(0).forEach((f) => f()));
 beforeAll(() => {
@@ -191,7 +198,7 @@ describe('a Esteira', () => {
     const e = esteira(ctx);
     expect(e.fila.map((i) => [i.destinatario, i.recebeu, i.recebedor])).toEqual([['Pessoa 0', 'Seu Jorge', 'Recebido pela portaria: Seu Jorge']]);
     expect(e.fila[0].fotos.map((f) => f.tipos)).toEqual([['FOTO_PACOTE'], ['FOTO_LOCAL']]);
-    expect(e.semFoto.map((i) => [i.destinatario, i.ajudante, i.faltando])).toEqual([['Pessoa 1', 'Raul', ['foto_pacote', 'foto_local']]]);
+    expect(e.semFoto.map((i) => [i.destinatario, i.ajudante])).toEqual([['Pessoa 1', 'Raul']]);
   });
 
   it('6. dar baixa tira da fila e conta no dia; duplo clique não duplica; desfazer devolve; o histórico guarda tudo', async () => {
@@ -225,6 +232,22 @@ describe('a Esteira', () => {
     ctx.avancar(5);
     await foto([0], ['FOTO_PACOTE'], 55);
     expect(esteira(ctx).fila).toHaveLength(1);
+  });
+
+  it('8b. a tela aberta recebe só o que mudou, e juntando os pedaços chega na mesma esteira', async () => {
+    const { ctx, p, completa, entrega } = await cenario(5);
+    for (let i = 0; i < 3; i++) await completa(i);
+    const inteira = pedaco(ctx);
+    expect([inteira.mexidos, inteira.itens.length]).toEqual([null, 3]);
+    expect(pedaco(ctx, inteira.marca)).toMatchObject({ mexidos: [], itens: [], marca: inteira.marca });
+    baixarPacote(ctx, { pacoteId: p(0).id, ator: 'Mãe' });
+    entrega(3);
+    const so = pedaco(ctx, inteira.marca);
+    expect(so.mexidos!.sort()).toEqual([p(0).id, p(3).id].sort());
+    expect(so.itens.map((i) => i.pacoteId)).toEqual([p(3).id]);
+    const juntos = [...inteira.itens.filter((i) => !so.mexidos!.includes(i.pacoteId)), ...so.itens];
+    expect(juntos.map((i) => i.pacoteId).sort()).toEqual(pedaco(ctx).itens.map((i) => i.pacoteId).sort());
+    expect(pedaco(ctx, inteira.marca + 9999).mexidos).toBeNull(); // banco trocado ou restaurado: manda tudo de novo
   });
 
   it('9. ordem: da mais antiga para a mais nova, com os do mesmo lugar em sequência e numerados', () => {
@@ -397,6 +420,25 @@ describe('o depósito no Supabase', () => {
 });
 
 describe('pela API', () => {
+  it('20b. o Street que já tem a carga recebe resposta vazia; quando ela muda, vem inteira', async () => {
+    const { ctx, raul, carga } = await cenario(2);
+    const app = express();
+    app.use('/api', criarApi(ctx));
+    const srv = app.listen(0, '127.0.0.1');
+    await new Promise((r) => srv.once('listening', r));
+    fechar.push(() => srv.close());
+    const u = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/street/perfis/${raul.id}/cargas`;
+    const a = await fetch(u);
+    const marca = a.headers.get('x-marca')!;
+    expect((await a.json())[0].pacotes).toHaveLength(2);
+    expect((await fetch(`${u}?tenho=${marca}`)).status).toBe(204);
+    const joao = criarPerfil(ctx, { nome: 'João' });
+    repassarRota(ctx, { cargaId: carga.id, paraAjudanteId: joao.id, ator: 'G', chave: 'rep' });
+    const b = await fetch(`${u}?tenho=${marca}`);
+    expect(b.status).toBe(200);
+    expect(await b.json()).not.toEqual([]);
+  });
+
   it('21. Street manda a foto, a Esteira mostra, a baixa é dada e a foto volta pela rota do pacote', async () => {
     const { ctx, p, raul, entrega } = await cenario(2);
     const app = express();
@@ -417,7 +459,7 @@ describe('pela API', () => {
     expect(r.aceitos).toEqual([id]);
 
     const e = await (await fetch(`${base}/esteira`)).json();
-    expect(e.fila[0]).toMatchObject({ codigo: '888000000000000', situacao: 'PRONTO', fotos: [{ tipos: ['FOTO_PACOTE', 'FOTO_LOCAL'] }] });
+    expect(e.itens[0]).toMatchObject({ codigo: '888000000000000', situacao: 'PRONTO', fotos: [{ tipos: ['FOTO_PACOTE', 'FOTO_LOCAL'] }] });
     expect(e.arquivo.situacao).toBe('LIGADO');
     const volta = await fetch(`${base}/pacotes/${id}/provas/${r.sha256}`);
     expect(new Uint8Array(await volta.arrayBuffer())).toEqual(jpeg(1));

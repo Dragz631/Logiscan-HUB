@@ -74,7 +74,7 @@ export function editarPerfil(ctx: Contexto, id: string, d: DadosPerfil): Ajudant
 
 function pacotesNaOperacao(ctx: Contexto): { pacotes: Pacote[]; ativas: Set<string> } {
   const ativas = ctx.armazem.cargas.idsAtivas();
-  return { pacotes: ctx.armazem.pacotes.listar().filter((p) => naOperacao(p, ativas)), ativas };
+  return { pacotes: ctx.armazem.pacotes.listar({ naOperacao: true }).filter((p) => naOperacao(p, ativas)), ativas };
 }
 
 export type RuaNoOrquestrador = ResumoRua & { regiao: RegiaoDaRua };

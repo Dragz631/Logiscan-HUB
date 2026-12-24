@@ -56,11 +56,15 @@ export interface FiltroPacotes {
   revisaoPendente?: boolean;
   destinoId?: string;
   busca?: string;
+  /** Só o que ainda está na operação de hoje (mesma regra de `naOperacao`): o histórico cresce todo dia, isto não. */
+  naOperacao?: boolean;
 }
 
 export interface RepositorioPacotes {
   porId(id: string): Pacote | undefined;
   porChave(transportadora: string, codigo: string): Pacote | undefined;
+  /** Vários de uma vez, na ordem pedida (uma consulta, não uma por pacote). */
+  porIds(ids: string[]): Pacote[];
   listar(filtro?: FiltroPacotes): Pacote[];
   /** Grava a projeção. `versaoEsperada` evita sobrescrever uma mudança concorrente. */
   salvar(p: Pacote, versaoEsperada: number | null): void;
@@ -75,6 +79,10 @@ export interface RepositorioEventos {
   doPacote(pacoteId: string): Evento[];
   /** Eventos destes tipos dos pacotes que ESTÃO num estado, numa consulta só (a Esteira tem centenas). */
   dosPacotesNoEstado(estado: EstadoPacote, tipos: TipoEvento[]): Evento[];
+  dosPacotes(ids: string[], tipos: TipoEvento[]): Evento[];
+  /** Número do último acontecimento gravado: se não mudou, nada mudou. */
+  ultimaSeq(): number;
+  pacotesMexidosDesde(seq: number): string[];
 }
 
 export interface RepositorioDestinos {
@@ -185,6 +193,8 @@ export interface RepositorioCargas {
   marcarFinalizada(id: string, em: string, por: string): void;
   /** Carga ainda não finalizada do ajudante (no máximo uma). */
   ativaDoAjudante(ajudanteId: string): Carga | undefined;
+  /** Muda sempre que a carga ativa do ajudante muda (outra carga, pacote que entrou ou saiu, repasse). Barata de calcular. */
+  marcaDaAtiva(ajudanteId: string): string;
   /** Ids das cargas não finalizadas. */
   idsAtivas(): Set<string>;
   adicionarPacotes(cargaId: string, pacoteIds: string[]): void;

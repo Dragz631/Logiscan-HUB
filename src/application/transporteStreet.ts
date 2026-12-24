@@ -17,7 +17,7 @@ import type { Contexto } from './portas';
  * O Street deste perfil apareceu (buscou carga, confirmou recebimento ou mandou eventos).
  * Serve para o HUB mostrar "Street visto há 3 min" / "nunca conectou". Não grava a cada 15 s: no máximo 1 vez a cada 20 s.
  */
-function registrarVisto(ctx: Contexto, ajudanteId: string): void {
+export function registrarVisto(ctx: Contexto, ajudanteId: string): void {
   const a = ctx.armazem.ajudantes.porId(ajudanteId);
   if (!a) return;
   const agora = ctx.relogio.agora();
