@@ -218,6 +218,8 @@ export interface ResumoPerfil {
   streetVistoEm: string | null;
   /** Último repasse na hora que envolveu a carga atual (avisa nos cards). */
   repasse: { sentido: 'enviado' | 'recebido'; com: string; em: string; pacotes: number } | null;
+  /** Último aviso do celular de que as fotos não estão indo. */
+  fotoPresa: { em: string; motivo: string } | null;
 }
 
 function resumoPerfil(ctx: Contexto, a: Ajudante, unidadeDe = resolvedorDeUnidade(ctx)): ResumoPerfil {
@@ -227,6 +229,7 @@ function resumoPerfil(ctx: Contexto, a: Ajudante, unidadeDe = resolvedorDeUnidad
   const insucessos = pacotes.filter((p) => p.estado === 'INSUCESSO').length;
   const situacao = !carga ? null : !carga.rotaIniciadaEm ? 'MONTADA' : entregues + insucessos === pacotes.length && pacotes.length > 0 ? 'CONCLUIDA' : 'EM_ROTA';
   const eventosCarga = carga ? ctx.armazem.cargas.eventos(carga.id) : [];
+  const presa = ctx.armazem.configuracoes.ler(`fotos.presa.${a.id}`);
   let repasse: ResumoPerfil['repasse'] = null;
   for (const ev of eventosCarga) {
     if (ev.tipo === 'ROTA_REPASSADA') repasse = { sentido: 'enviado', com: ev.dados.para.nome, em: ev.ocorridoEm, pacotes: ev.dados.pacotes };
@@ -248,6 +251,7 @@ function resumoPerfil(ctx: Contexto, a: Ajudante, unidadeDe = resolvedorDeUnidad
     recebidaNoStreetEm: eventosCarga.filter((e) => e.tipo === 'RECEBIDA_NO_STREET').at(-1)?.ocorridoEm ?? null,
     streetVistoEm: a.streetVistoEm,
     repasse,
+    fotoPresa: presa ? (JSON.parse(presa) as { em: string; motivo: string }) : null,
   };
 }
 

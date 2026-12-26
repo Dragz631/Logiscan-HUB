@@ -39,6 +39,7 @@ import {
   removerRuaDaCarga,
 } from '../application/orquestracao';
 import { criarRegiao, definirRegiao, listarRegioes, mapaDeRegioes } from '../application/regioes';
+import { apagarDesenho, batizarVia, desenharRua, desmarcarCasa, guardarArea, marcarCasa, tirarTrecho, visaoDoMapa } from '../application/mapa';
 import { definirResponsavelDaAssociacao, listasDasAssociacoes } from '../application/associacoes';
 import { fechamentoDaCarga, relatorioDoDia } from '../application/fechamento';
 import { ErroDoArquivo, escolherGrupo, gruposDoBot, lerFoto, ligarBot, passoDoArquivo, situacaoDoArquivo } from '../application/arquivo';
@@ -47,7 +48,7 @@ import { conferirDeposito, provasDoPacote } from '../application/provas';
 import { classificarPacote, classificarRua, pacotesDaCaixa, visaoTriagem } from '../application/triagem';
 import { detalharDia, encerrarDia, listarDias, previaNovoDia } from '../application/novoDia';
 import { pendenciasDaRota, repassarRota } from '../application/repasseRota';
-import { aprovarConta, autenticar, listarContas, recusarConta } from '../application/contas';
+import { aprovarConta, autenticar, listarContas, novoPin, recusarConta } from '../application/contas';
 import { loginObrigatorio, exigirAdmin, exigirMaster, lerToken, soMaster } from './autenticacao';
 import { criarRotasStreet } from './street';
 import type { Contexto } from '../application/portas';
@@ -88,6 +89,15 @@ const Esquemas = {
     substituir: z.boolean().optional(),
     prioridade: z.number().int().positive().nullable().optional(),
   }),
+  area: z.object({
+    regiaoId: z.string().min(1), ator,
+    pontos: z.array(z.tuple([z.number(), z.number()])).max(600).nullable(),
+    ruas: z.array(z.object({ nome: z.string().min(1).max(120), de: z.number().int().positive().optional(), ate: z.number().int().positive().optional(), trocar: z.boolean().optional() })).max(300),
+  }),
+  via: z.object({ via: z.string().regex(/^\d{1,15}$/), nome: z.string().max(120), ator }),
+  ruaDesenhada: z.object({ nome: z.string().max(120), pontos: z.array(z.tuple([z.number(), z.number()])).min(2).max(200), ator }),
+  casa: z.object({ ruaNome: z.string().max(120), numero: z.string().max(20), tipo: z.enum(['dificil', 'reclamou']), nota: z.string().max(300), ponto: z.tuple([z.number(), z.number()]), ator }),
+  soAtor: z.object({ ator }),
   novoDia: z.object({
     ator,
     chave: z.string().min(1),
@@ -169,6 +179,12 @@ export function criarApi(ctx: Contexto): express.Router {
     res.json(recusarConta(ctx, res.locals.conta, req.params.id as string));
   });
 
+  /** PIN novo para quem esqueceu: aparece uma vez, para a master mandar à pessoa. */
+  api.post('/contas/:id/novo-pin', exigirMaster(ctx), (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(novoPin(ctx, res.locals.conta, req.params.id as string));
+  });
+
   // ---- Orquestrador ----
   /** A tela da operação fica aberta o dia todo: com a marca que ela já tem, "nada mudou" custa quase nada (204). */
   api.get('/orquestrador', (req, res) => {
@@ -196,6 +212,39 @@ export function criarApi(ctx: Contexto): express.Router {
   /** Mapa operacional: regiões e os logradouros ensinados a cada uma. */
   api.get('/regioes', (_req, res) => {
     res.json(mapaDeRegioes(ctx));
+  });
+
+  /** MAPA: áreas, ruas desenhadas e o que os pacotes já contaram de cada rua. */
+  api.get('/mapa', (_req, res) => {
+    res.json(visaoDoMapa(ctx));
+  });
+  api.post('/mapa/area', (req, res) => {
+    res.json(guardarArea(ctx, corpo(Esquemas.area, req.body)));
+  });
+  api.post('/mapa/via', (req, res) => {
+    const b = corpo(Esquemas.via, req.body);
+    batizarVia(ctx, b.via, b.nome, b.ator);
+    res.json({ ok: true });
+  });
+  api.post('/mapa/rua', (req, res) => {
+    const b = corpo(Esquemas.ruaDesenhada, req.body);
+    res.status(201).json({ id: desenharRua(ctx, b.nome, b.pontos, b.ator) });
+  });
+  api.post('/mapa/rua/:id/apagar', (req, res) => {
+    apagarDesenho(ctx, req.params.id as string, corpo(Esquemas.soAtor, req.body).ator);
+    res.json({ ok: true });
+  });
+  api.post('/mapa/casa', (req, res) => {
+    const { ator: quem, ...casa } = corpo(Esquemas.casa, req.body);
+    res.status(201).json({ id: marcarCasa(ctx, casa, quem) });
+  });
+  api.post('/mapa/casa/:id/apagar', (req, res) => {
+    desmarcarCasa(ctx, req.params.id as string, corpo(Esquemas.soAtor, req.body).ator);
+    res.json({ ok: true });
+  });
+  api.post('/mapa/trecho/:id/apagar', (req, res) => {
+    tirarTrecho(ctx, req.params.id as string, corpo(Esquemas.soAtor, req.body).ator);
+    res.json({ ok: true });
   });
 
   /** Decide a região de uma rua. Conflito com decisão anterior volta { ok: false, conflito } para revisão. */

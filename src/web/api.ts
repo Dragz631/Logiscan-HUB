@@ -1,6 +1,8 @@
 /** Cliente da API do HUB. A tela só conversa com o backend por aqui. */
 import type { DetalheCarga, ResultadoRetorno, ResumoCarga } from '../application/cargas';
 import type { DadosPerfil, DetalhePerfil, ResumoPerfil, RuaNoOrquestrador, UnidadeRepasse } from '../application/orquestracao';
+import type { EntradaArea, ResultadoArea, VisaoDoMapa } from '../application/mapa';
+import type { CasaMarcada, Ponto } from '../domain/mapa';
 import type { RegiaoComRuas, ResultadoDefinicao } from '../application/regioes';
 import type { ListasDasAssociacoes } from '../application/associacoes';
 import type { PassoDoArquivo, SituacaoDoArquivo } from '../application/arquivo';
@@ -45,6 +47,7 @@ export const api = {
   contas: () => chamar<ContaPublica[]>('/contas'),
   aprovarConta: (id: string, como: Papel, ligacao: { ajudanteId?: string; criarPerfilNovo?: boolean }) =>
     chamar<ContaPublica>(`/contas/${id}/aprovar`, { body: { como, ...ligacao } }),
+  novoPin: (id: string) => chamar<{ usuario: string; nome: string; pin: string }>(`/contas/${id}/novo-pin`, { body: {} }),
   recusarConta: (id: string) => chamar<ContaPublica>(`/contas/${id}/recusar`, { body: {} }),
 
   // ---- Esteira de baixas e arquivo das fotos ----
@@ -111,6 +114,12 @@ export const api = {
       body: { rua, regiaoId, ator, substituir, ...(prioridade !== undefined ? { prioridade } : {}) },
     }),
   mapaRegioes: () => chamar<{ regioes: RegiaoComRuas[]; semRegiao: RegiaoComRuas['ruas'] }>('/regioes'),
+  mapa: () => chamar<VisaoDoMapa>('/mapa'),
+  guardarArea: (e: EntradaArea) => chamar<ResultadoArea>('/mapa/area', { body: e }),
+  batizarVia: (via: string, nome: string, ator: string) => chamar<{ ok: true }>('/mapa/via', { body: { via, nome, ator } }),
+  desenharRua: (nome: string, pontos: Ponto[], ator: string) => chamar<{ id: string }>('/mapa/rua', { body: { nome, pontos, ator } }),
+  marcarCasa: (casa: Omit<CasaMarcada, 'id'>, ator: string) => chamar<{ id: string }>('/mapa/casa', { body: { ...casa, ator } }),
+  apagarDoMapa: (o: 'rua' | 'casa' | 'trecho', id: string, ator: string) => chamar<{ ok: true }>(`/mapa/${o}/${id}/apagar`, { body: { ator } }),
   atribuirRuas: (ajudanteId: string, ruas: string[], ator: string) =>
     chamar<{ carga: { id: string; codigo: string }; pacotes: number; ruas: { chave: string; nome: string; quantidade: number }[]; deFora: { rua: string; com: string; pacotes: number }[] }>('/orquestrador/atribuir', {
       body: { ajudanteId, ruas, ator, chave: novaChave() },

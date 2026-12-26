@@ -50,7 +50,7 @@ export interface Sessao {
 export interface EventoConta {
   id: string;
   contaId: string;
-  tipo: 'CONTA_CRIADA' | 'CONTA_APROVADA' | 'CONTA_RECUSADA' | 'PAPEL_ALTERADO' | 'PIN_DEFINIDO' | 'MASTER_CRIADA';
+  tipo: 'CONTA_CRIADA' | 'CONTA_APROVADA' | 'CONTA_RECUSADA' | 'PAPEL_ALTERADO' | 'PIN_DEFINIDO' | 'PIN_TROCADO' | 'MASTER_CRIADA';
   dados: Record<string, unknown>;
   ator: string;
   ocorridoEm: string;

@@ -5,6 +5,7 @@
  */
 import { type OrigemCaixa, caixasCitadas, chavePessoa, decidirCaixa, termoDoNome } from '../domain/caixas';
 import { idLogradouro, nomeQuaseIgual, normalizarCep, partesDoLogradouro, resolverLogradouro } from '../domain/destino/logradouro';
+import { DESENHO_VAZIO, type DesenhoDoMapa, trechoDaCasa } from '../domain/mapa';
 import type { Pacote } from '../domain/pacote';
 import { type Associacao, type Regiao, type RuaConhecida, decidirAssociacao, resolverRegiao, ruaOperacional, type ResolucaoRegiao } from '../domain/regioes';
 import { chaveRua } from '../domain/ruas';
@@ -385,6 +386,9 @@ export function resolvedorDeCaixa(ctx: Contexto): (p: Pacote) => CaixaDoPacote {
   const agrupa = new Set([...regioes.values()].map((r) => r.paiId).filter((id): id is string => !!id));
   const existe = (id: string) => regioes.has(id) && !agrupa.has(id); // caixa que só agrupa não recebe pacote
   const citaveis = caixasCitaveis(ctx, regioes, agrupa);
+  // Rua que atravessa duas regiões: o número da casa decide (marcado no mapa).
+  const desenho = ctx.armazem.configuracoes.ler('mapa.desenho');
+  const trechos = (desenho ? (JSON.parse(desenho) as DesenhoDoMapa) : DESENHO_VAZIO).trechos ?? [];
   return (p) => {
     const ident = identidadeDoNome(p, nomeDe);
     const rua = ruaDoPacote(p, conhecidas, nomeDe);
@@ -392,7 +396,7 @@ export function resolvedorDeCaixa(ctx: Contexto): (p: Pacote) => CaixaDoPacote {
     const d = decidirCaixa({
       manual: p.caixaId,
       pessoa: pessoa ? (pessoas.get(pessoa)?.caixaId ?? null) : null,
-      rua: conhecidas.get(rua.chave)?.regiaoId ?? null,
+      rua: trechoDaCasa(trechos, rua.chave, p.dados.numero)?.regiaoId ?? conhecidas.get(rua.chave)?.regiaoId ?? null,
       existe,
     });
     // Decidido só "pela rua" e o complemento cita OUTRA caixa: não decide, pergunta (a pessoa/à mão já mandam antes).

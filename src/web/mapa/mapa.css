@@ -1,0 +1,54 @@
+/* O MAPA: mesa escura nos dois temas; o que é do Hugo (áreas, ruas ensinadas, casas) acende, a cidade fica quieta atrás. */
+.regioes-topo { display: flex; align-items: center; gap: 0.6rem 1rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+.regioes-topo h1 { margin: 0; font-size: 2rem; line-height: 1.1; font-weight: 800; font-stretch: 108%; letter-spacing: -0.015em; }
+.regioes-topo input[type='search'] { margin-left: auto; width: min(20rem, 100%); }
+.troca { display: inline-flex; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; }
+.troca button { border: 0; border-radius: 0; background: none; color: var(--fraco); } .troca button[aria-pressed='true'] { background: var(--marcada); color: var(--texto); font-weight: 700; }
+.atalhos { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+.atalhos button { display: inline-flex; align-items: center; gap: 0.45rem; border-color: transparent; background: none; padding: 0.35rem 0.6rem; }
+.atalhos button:hover { background: var(--marcada); } .atalhos button[aria-pressed='true'] { background: var(--marcada); border-color: var(--borda); font-weight: 700; }
+.atalhos small { color: var(--fraco); font-variant-numeric: tabular-nums; }
+.pingo { width: 0.75rem; height: 0.75rem; border-radius: 3px; background: var(--c); flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); } .pingo.vazio { background: #101512; box-shadow: inset 0 0 0 2.5px var(--c), 0 0 0 1px rgb(0 0 0 / 0.35); }
+
+.regioes-mesa { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; align-items: start; }
+.quadro {
+  --m-chao: #101512; --m-via: #48544b; --m-nome: #e9e4d2;
+  position: relative; height: clamp(26rem, calc(100vh - 13rem), 58rem); border-radius: 12px; overflow: hidden; background: var(--m-chao); touch-action: none; user-select: none;
+}
+.quadro svg:first-child { display: block; width: 100%; height: 100%; cursor: grab; } .quadro svg:first-child:active { cursor: grabbing; }
+.quadro.modo-area svg:first-child, .quadro.modo-rua svg:first-child, .quadro.modo-casa svg:first-child { cursor: crosshair; }
+.quadro path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.quadro .m-verde { fill: #17211a; } .quadro .m-casas { fill: #1d2520; } .quadro .m-agua { stroke: #3d5a50; stroke-width: calc(var(--p) * 1.5px); stroke-dasharray: calc(var(--p) * 1px) calc(var(--p) * 5px); }
+.m-via { stroke: var(--m-via); stroke-width: max(calc(var(--l) * 1px), calc(var(--p) * 1.6px)); } .m-via.t0 { stroke: #2b332e; } .m-via.t1 { stroke: #5b685e; } .m-via.t3 { stroke: #333d36; stroke-width: max(2.5px, calc(var(--p) * 0.8px)); }
+.quadro .m-area { fill: color-mix(in srgb, var(--c) 13%, transparent); stroke: var(--c); stroke-width: calc(var(--p) * 2px); transition: opacity 0.2s; } .quadro .m-area.apagada { opacity: 0.35; }
+.m-rua { stroke: var(--c); stroke-width: max(7px, calc(var(--p) * 2.6px)); transition: opacity 0.2s; } .m-rua.forte { stroke-width: max(9px, calc(var(--p) * 4.5px)); } .m-rua.apagada { opacity: 0.28; }
+.m-rua.acende { stroke-dasharray: 1; animation: acende 1.1s var(--sai) both; } @keyframes acende { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.m-escolhida { stroke: var(--m-nome); stroke-width: max(8px, calc(var(--p) * 4px)); }
+.m-toque { stroke: transparent; stroke-width: max(9px, calc(var(--p) * 13px)); pointer-events: stroke; cursor: pointer; } .m-toque:hover { stroke: rgb(244 239 223 / 0.2); }
+.m-nomes text, .m-caixa { font-family: inherit; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--m-chao); stroke-width: calc(var(--p) * 3.5px); stroke-linejoin: round; fill: #b9bfae; font-weight: 500; }
+.m-nomes text.forte { fill: #fffdf2; font-weight: 700; } .m-caixa { fill: var(--c); font-weight: 800; font-stretch: 108%; }
+.quadro .m-rascunho { stroke: #dcf24a; stroke-width: calc(var(--p) * 2.5px); stroke-dasharray: calc(var(--p) * 7px) calc(var(--p) * 6px); fill: rgb(220 242 74 / 0.14); } .quadro .m-rascunho.aberto { fill: none; stroke-dasharray: none; stroke-width: max(7px, calc(var(--p) * 4px)); }
+.m-ponto { fill: #161c05; stroke: #dcf24a; stroke-width: calc(var(--p) * 2px); pointer-events: none; }
+.m-casa { cursor: pointer; } .quadro .m-casa path { fill: #f4efdf; } .quadro .m-casa.reclamou path { fill: #ecd481; } .m-casa text { font-size: 10px; font-weight: 800; text-anchor: middle; fill: #161c05; }
+.quadro-zoom { position: absolute; right: 12px; top: 12px; display: grid; gap: 4px; } .quadro-zoom button { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; padding: 0; background: #1c241f; color: #f4efdf; border-color: #3a453d; } .quadro-zoom button:hover { background: #2b352e; }
+.quadro-escala { position: absolute; left: 14px; bottom: 12px; border: 1.5px solid #a4ad9c; border-top: 0; color: #c9cfbd; font-size: 0.75rem; text-align: center; line-height: 1.5; pointer-events: none; }
+.quadro-credito { position: absolute; right: 8px; bottom: 6px; font-size: 0.72rem; color: #a4ad9c; background: rgb(16 21 18 / 0.8); padding: 0 0.3rem; text-decoration: none; }
+.quadro-guia { position: absolute; left: 12px; top: 12px; right: 4.5rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; color: #f4efdf; pointer-events: none; } .quadro-guia > * { pointer-events: auto; }
+.quadro-guia p { margin: 0; background: #1c241f; border-radius: 8px; padding: 0.5rem 0.8rem; font-weight: 600; } .quadro-guia button { background: #1c241f; color: #f4efdf; border-color: #3a453d; } .quadro-guia button.primario { background: #dcf24a; color: #161c05; border-color: #dcf24a; }
+.quadro-pai { position: relative; min-width: 0; }
+
+.ficha { max-height: clamp(26rem, calc(100vh - 13rem), 58rem); overflow-y: auto; scrollbar-width: thin; padding-right: 0.35rem; }
+.ficha h2 { margin: 0 0 0.2rem; font-size: 1.35rem; line-height: 1.2; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; text-wrap: balance; } .ficha h3 { margin: 1.4rem 0 0.4rem; text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--texto); }
+.ficha p { margin: 0 0 0.6rem; } .ficha .botoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; } .ficha form { display: grid; gap: 0.5rem; } .ficha input:not([type='checkbox']):not([type='radio']), .ficha select, .ficha textarea { width: 100%; }
+.ficha textarea { font: inherit; color: inherit; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; padding: 0.4rem 0.6rem; }
+.ruas-lista { list-style: none; margin: 0; padding: 0; } .ruas-lista li { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; border-bottom: 1px solid var(--borda); flex-wrap: wrap; }
+.ruas-lista .nome { flex: 1 1 9rem; min-width: 0; text-align: left; } .ruas-lista button.nome { border: 0; background: none; padding: 0; } .ruas-lista button.nome:hover { color: var(--destaque); text-decoration: underline; text-underline-offset: 3px; }
+.ruas-lista small { color: var(--fraco); font-variant-numeric: tabular-nums; } .ruas-lista input[type='checkbox'] { accent-color: var(--destaque); width: 1.1rem; height: 1.1rem; } .ruas-lista label { display: flex; gap: 0.5rem; align-items: center; flex: 1 1 100%; cursor: pointer; }
+.ruas-lista .de-ate { display: flex; align-items: center; gap: 0.4rem; flex: 1 1 100%; font-size: 0.88rem; } .ficha .ruas-lista .de-ate input { width: 5rem; }
+.ficha .ruas-lista select { width: auto; }
+/* a rua esticada: ponta a ponta, com as casas que já receberam pacote */
+.regua { display: grid; grid-template-columns: auto 1fr auto; gap: 0.2rem 0.6rem; margin: 0.8rem 0; align-items: center; font-size: 0.85rem; }
+.regua i { height: 8px; border-radius: 4px; background: var(--c, var(--fraco)); } .casinhas { display: flex; flex-wrap: wrap; gap: 4px; } .casinhas span { min-width: 2.2rem; padding: 0.15rem 0.4rem; text-align: center; border-radius: 3px; background: var(--trilho); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .atalhos { contain: inline-size; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; } .atalhos button { flex: none; } .regioes-topo form { flex: 1 1 100%; margin: 0 !important; } .regioes-topo input[type='search'] { width: 100%; } }
+@media (max-width: 1000px) { .regioes-mesa { grid-template-columns: 1fr; } .quadro { height: 62vh; } .ficha { max-height: none; } }
+@media (prefers-reduced-motion: reduce) { .m-rua.acende { animation: none; stroke-dasharray: none; } }

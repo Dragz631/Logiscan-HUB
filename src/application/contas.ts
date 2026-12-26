@@ -8,6 +8,7 @@
  *  - PIN de 6 dígitos (o mínimo do Supabase), guardado com scrypt + sal; 5 erros bloqueiam a conta por 15 min;
  *  - o master nasce de variáveis de ambiente, SEM PIN: ele define o PIN no primeiro acesso com um código de uso único.
  */
+import { randomInt } from 'node:crypto';
 import {
   type Conta,
   type ContaPublica,
@@ -350,3 +351,25 @@ export function definirPrimeiroPin(ctx: Contexto, e: { usuario: string; codigo: 
 }
 
 export { temAdmin, temAjudante };
+
+/**
+ * PIN novo para quem esqueceu. O PIN antigo não dá para mostrar (só existe embaralhado, e é assim que protege todo mundo):
+ * a master gera outro, vê UMA vez e manda. As sessões abertas caem e o bloqueio por tentativas zera.
+ */
+export function novoPin(ctx: Contexto, ator: Conta, contaId: string): { usuario: string; nome: string; pin: string } {
+  exigirMaster(ator);
+  const { armazem } = ctx;
+  const conta = armazem.contas.porId(contaId);
+  if (!conta) throw new ErroAplicacao('CONTA_INEXISTENTE', 'conta não encontrada', 404);
+  if (conta.master) throw new ErroAplicacao('CONTA_MASTER', 'o PIN da conta master não troca por aqui', 409);
+  if (conta.situacao !== 'APROVADA') throw new ErroAplicacao('CONTA_NAO_APROVADA', 'aprove a conta antes de dar um PIN', 409);
+  const pin = String(randomInt(0, 1_000_000)).padStart(6, '0');
+  const pinHash = hashPin(pin);
+  const agora = ctx.relogio.agora();
+  armazem.transacao(() => {
+    armazem.contas.atualizar({ ...conta, pinHash, tentativas: 0, bloqueadaAte: null });
+    armazem.contas.revogarSessoesDaConta(conta.id, agora);
+    armazem.contas.anexarHistorico({ id: ctx.ids.novo(), contaId: conta.id, tipo: 'PIN_TROCADO', dados: {}, ator: ator.nome, ocorridoEm: agora });
+  });
+  return { usuario: conta.usuario, nome: conta.nome, pin };
+}

@@ -11,6 +11,8 @@ const TRACOS = {
   inventario: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21',
   regioes: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
   arquivo: 'M21 4L3 11l6 2.5L19 6l-7.5 8.5V20l3-4 4 2.5z',
+  mais: 'M12 5v14M5 12h14',
+  menos: 'M5 12h14',
   desce: 'M6 9l6 6 6-6',
   certo: 'M5 12.5l4.5 4.5L19 7.5',
 } as const;
