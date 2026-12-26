@@ -3,9 +3,9 @@
  * Rua conhecida → região automática. Rua nova → revisão humana; a decisão vira memória persistida.
  * Mudar a região de uma rua já conhecida é CONFLITO: só com confirmação explícita (e fica no histórico).
  */
-import { type OrigemCaixa, caixasCitadas, chavePessoa, decidirCaixa, termoDoNome } from '../domain/caixas';
+import { type OrigemCaixa, caixasCitadas, chavePessoa, decidirCaixa, decidirPeloEndereco, termoDoNome } from '../domain/caixas';
 import { idLogradouro, nomeQuaseIgual, normalizarCep, partesDoLogradouro, resolverLogradouro } from '../domain/destino/logradouro';
-import { DESENHO_VAZIO, type DesenhoDoMapa, trechoDaCasa } from '../domain/mapa';
+import { DESENHO_VAZIO, type DesenhoDoMapa, ruaDeLetra, trechoDaCasa } from '../domain/mapa';
 import type { Pacote } from '../domain/pacote';
 import { type Associacao, type Regiao, type RuaConhecida, decidirAssociacao, resolverRegiao, ruaOperacional, type ResolucaoRegiao } from '../domain/regioes';
 import { chaveRua } from '../domain/ruas';
@@ -363,10 +363,15 @@ export function resolvedorDeRua(ctx: Contexto): (p: Pacote) => { chave: string; 
 export interface CaixaDoPacote {
   /** null = sem caixa: aguarda a revisão do Hugo na triagem. */
   caixa: Regiao | null;
-  /** 'pergunta' = a rua diz uma caixa e o complemento cita outra: o Hugo escolhe (ver `pergunta`). */
+  /** 'pergunta' = as pistas apontam caixas diferentes: o Hugo escolhe (ver `pergunta`). */
   origem: OrigemCaixa | 'pergunta' | null;
-  /** Só com origem 'pergunta': as caixas em dúvida (a da rua primeiro, depois as citadas no complemento). */
-  pergunta?: { candidatas: Regiao[] };
+  /**
+   * Só com origem 'pergunta': as caixas em dúvida e por quê. 'complemento' = ele cita outra caixa; 'lugares' = a rua existe
+   * em mais de uma; 'cep' = o CEP é de outra caixa.
+   */
+  pergunta?: { motivo: 'complemento' | 'lugares' | 'cep'; candidatas: Regiao[] };
+  /** Sem caixa, mas o CEP é de ruas destas caixas (mais de uma: não dá para decidir sozinho). */
+  sugestoes?: Regiao[];
   /** Rua de verdade do pacote (para listar dentro da caixa). */
   rua: { chave: string; nome: string };
   /** Chave da pessoa (nome + rua) — memória por pessoa. */
@@ -374,7 +379,7 @@ export interface CaixaDoPacote {
 }
 
 /**
- * Em qual caixa cada pacote está: à mão (triagem) > memória da PESSOA (nome + rua) > memória da RUA.
+ * Em qual caixa cada pacote está: à mão (triagem) > memória da PESSOA (nome + rua) > ENDEREÇO (casa, rua, CEP).
  * Sem nenhuma: sem caixa (triagem). Nunca chuta.
  */
 export function resolvedorDeCaixa(ctx: Contexto): (p: Pacote) => CaixaDoPacote {
@@ -386,28 +391,46 @@ export function resolvedorDeCaixa(ctx: Contexto): (p: Pacote) => CaixaDoPacote {
   const agrupa = new Set([...regioes.values()].map((r) => r.paiId).filter((id): id is string => !!id));
   const existe = (id: string) => regioes.has(id) && !agrupa.has(id); // caixa que só agrupa não recebe pacote
   const citaveis = caixasCitaveis(ctx, regioes, agrupa);
-  // Rua que atravessa duas regiões: o número da casa decide (marcado no mapa).
-  const desenho = ctx.armazem.configuracoes.ler('mapa.desenho');
-  const trechos = (desenho ? (JSON.parse(desenho) as DesenhoDoMapa) : DESENHO_VAZIO).trechos ?? [];
+  const texto = ctx.armazem.configuracoes.ler('mapa.desenho');
+  const desenho: DesenhoDoMapa = texto ? { ...DESENHO_VAZIO, ...(JSON.parse(texto) as Partial<DesenhoDoMapa>) } : DESENHO_VAZIO;
+  const trechos = desenho.trechos.filter((t) => existe(t.regiaoId));
+  const lugares = new Map<string, string[]>();
+  for (const l of desenho.lugares) if (existe(l.regiaoId)) lugares.set(l.ruaChave, [...(lugares.get(l.ruaChave) ?? []), l.regiaoId]);
+  const respondidos = new Map(desenho.ceps.filter((c) => existe(c.regiaoId)).map((c) => [`${c.ruaChave}|${c.cep}`, c.regiaoId]));
+
+  // CEP → (rua → caixa): o que as ruas já conhecidas dizem de cada CEP. Rua repetida só conta com o CEP respondido.
+  const porCep = new Map<string, Map<string, string>>();
+  const anotar = (cep: string, rua: string, caixa: string) => {
+    if (!porCep.has(cep)) porCep.set(cep, new Map());
+    porCep.get(cep)!.set(rua, caixa);
+  };
+  for (const [chave, r] of conhecidas) {
+    if (!r.regiaoId || !existe(r.regiaoId) || lugares.has(chave)) continue;
+    for (const cep of v.cepsPorId.get(chave) ?? []) anotar(cep, chave, r.regiaoId);
+  }
+  for (const c of desenho.ceps) if (existe(c.regiaoId)) anotar(c.cep, c.ruaChave, c.regiaoId);
+
   return (p) => {
     const ident = identidadeDoNome(p, nomeDe);
     const rua = ruaDoPacote(p, conhecidas, nomeDe);
     const pessoa = chavePessoa(p.dados.destinatario, ident.chave);
-    const d = decidirCaixa({
-      manual: p.caixaId,
-      pessoa: pessoa ? (pessoas.get(pessoa)?.caixaId ?? null) : null,
-      rua: trechoDaCasa(trechos, rua.chave, p.dados.numero)?.regiaoId ?? conhecidas.get(rua.chave)?.regiaoId ?? null,
-      existe,
+    const certa = decidirCaixa({ manual: p.caixaId, pessoa: pessoa ? (pessoas.get(pessoa)?.caixaId ?? null) : null, rua: null, existe });
+    if (certa) return { caixa: regioes.get(certa.caixaId)!, origem: certa.origem, rua, pessoa };
+
+    const cep = normalizarCep(p.dados.cep);
+    const daRua = conhecidas.get(rua.chave)?.regiaoId;
+    const donasDoCep = cep ? [...new Set([...(porCep.get(cep) ?? [])].filter(([r]) => r !== rua.chave).map(([, c]) => c))] : [];
+    const d = decidirPeloEndereco({
+      numero: trechoDaCasa(trechos, rua.chave, p.dados.numero)?.regiaoId ?? null,
+      rua: [...new Set([...(daRua && existe(daRua) ? [daRua] : []), ...(lugares.get(rua.chave) ?? [])])],
+      cepRespondido: cep ? (respondidos.get(`${rua.chave}|${cep}`) ?? null) : null,
+      donasDoCep,
+      citadas: caixasCitadas(p.dados.complemento, citaveis, ''),
+      deLetra: ruaDeLetra(rua.nome),
     });
-    // Decidido só "pela rua" e o complemento cita OUTRA caixa: não decide, pergunta (a pessoa/à mão já mandam antes).
-    if (d?.origem === 'rua') {
-      const citadas = caixasCitadas(p.dados.complemento, citaveis, d.caixaId);
-      if (citadas.length > 0) {
-        const candidatas = [d.caixaId, ...citadas].map((id) => regioes.get(id)!);
-        return { caixa: null, origem: 'pergunta', pergunta: { candidatas }, rua, pessoa };
-      }
-    }
-    return { caixa: d ? regioes.get(d.caixaId)! : null, origem: d?.origem ?? null, rua, pessoa };
+    if (!d) return { caixa: null, origem: null, rua, pessoa, ...(donasDoCep.length ? { sugestoes: donasDoCep.map((id) => regioes.get(id)!) } : {}) };
+    if ('pergunta' in d) return { caixa: null, origem: 'pergunta', pergunta: { motivo: d.pergunta, candidatas: d.candidatas.map((id) => regioes.get(id)!) }, rua, pessoa };
+    return { caixa: regioes.get(d.caixaId)!, origem: d.origem, rua, pessoa };
   };
 }
 

@@ -75,7 +75,7 @@ function Painel({ perfil, onSair }: { perfil: PerfilDaSessao | null; onSair: () 
   else if (pagina === 'ajudantes' && id) conteudo = <PerfilPagina id={id} />;
   else if (pagina === 'ajudantes') conteudo = <Ajudantes />;
   else if (pagina === 'inventario') conteudo = <Inventario />;
-  else if (pagina === 'regioes') conteudo = <Regioes />;
+  else if (pagina === 'regioes') conteudo = <Regioes key={id ?? ''} abrir={id ? decodeURIComponent(id) : undefined} />;
   else if (pagina === 'triagem') conteudo = <Triagem />;
   else if (pagina === 'novo-dia') conteudo = <NovoDia />;
   else if (pagina === 'dias') conteudo = <Dias />;

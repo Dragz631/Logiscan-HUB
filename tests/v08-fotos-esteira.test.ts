@@ -510,3 +510,47 @@ describe('o pátio com a baixa andando', () => {
     expect((await ver(c.marca)).status).toBe(204);
   });
 });
+
+describe('dia cheio', () => {
+  it('200 fotos de dois ajudantes ao mesmo tempo, com reenvio: nenhuma some, nenhuma dobra, cada uma no nome de quem tirou', async () => {
+    const { ctx, t, raul, p, entrega, foto } = await cenario(50);
+    const lote = Array.from({ length: 50 }, (_, i) => pacote({ tracking_code: `8880000001${String(i).padStart(5, '0')}`, recipient_name: `Vizinha ${i}`, street: 'Rua General Sampaio', number: String(10 + i), cep: '20931350' }, i));
+    const r = prepararImportacao(ctx, { arquivo: 'lote2.json', conteudo: documento(lote) });
+    if (!r.ok) throw new Error('import');
+    confirmarImportacao(ctx, r.loteId, 'Galpão');
+    const irmao = criarPerfil(ctx, { nome: 'Gabriel' });
+    const cx = ctx.armazem.regioes.listar().find((x) => x.numero === '2')!;
+    const carga = atribuirRuas(ctx, { ajudanteId: irmao.id, ruas: [`regiao:${cx.id}`], ator: 'G', chave: 'h2' }).carga;
+    iniciarRota(ctx, carga.id, 'G');
+    const q = (i: number) => ctx.armazem.pacotes.porChave('jtexpress', `8880000001${String(i).padStart(5, '0')}`)!;
+    for (let i = 0; i < 50; i++) {
+      entrega(i);
+      receberEventosStreet(ctx, {
+        schema: 'logiscan.street-eventos/v0', gerado_em: ctx.relogio.agora(), ajudante: { id: irmao.id, nome: irmao.nome },
+        eventos: [{ id_evento: `g-${i}`, carga_id: carga.id, codigo: '', tipo: 'ENTREGA_REGISTRADA', hub_pacote_id: q(i).id, ocorrido_em: ctx.relogio.agora(), recebedor: { tipo: 'portaria', detalhes: 'Seu Jorge' } }],
+      });
+    }
+    const dele = (i: number, tipo: TipoDeProva, semente: number) => receberProva(ctx, { pacoteIds: [q(i).id], ajudanteId: irmao.id, tipos: [tipo], conteudo: jpeg(semente), mime: 'image/jpeg' });
+    const envios = Array.from({ length: 50 }, (_, i) => [
+      foto([i], ['FOTO_PACOTE'], 1000 + i), dele(i, 'FOTO_PACOTE', 3000 + i), foto([i], ['FOTO_LOCAL'], 2000 + i), dele(i, 'FOTO_LOCAL', 4000 + i),
+      ...(i % 5 === 0 ? [foto([i], ['FOTO_PACOTE'], 1000 + i)] : []), // a internet caiu na resposta: o celular manda de novo
+    ]).flat();
+    expect((await Promise.all(envios)).every((x) => x.aceitos.length === 1 && !x.recusados.length)).toBe(true);
+    expect(esteira(ctx).fila).toHaveLength(100);
+    // Foto de um no nome do outro não passa.
+    expect((await receberProva(ctx, { pacoteIds: [q(0).id], ajudanteId: raul.id, tipos: ['FOTO_LOCAL'], conteudo: jpeg(9999), mime: 'image/jpeg' })).recusados).toHaveLength(1);
+
+    let minutos = 0;
+    while (t.mensagens.flatMap((m) => m.fotos).length < 200 && minutos < 60) {
+      ctx.avancar(1.1);
+      minutos++;
+      await passoDoArquivo(ctx, { albuns: 10 });
+    }
+    const chegaram = t.mensagens.flatMap((m) => m.fotos.map((b) => b.toString('hex')));
+    expect([chegaram.length, new Set(chegaram).size]).toEqual([200, 200]);
+    expect(minutos).toBeLessThanOrEqual(13); // o Telegram aceita umas 18 por minuto
+    const legendas = t.mensagens.flatMap((m) => m.legendas).filter(Boolean);
+    expect([legendas.filter((l) => l.includes('Raul')).length, legendas.filter((l) => l.includes('Gabriel')).length]).toEqual([50, 50]);
+    expect([p(0).confirmacaoEntrega?.status, q(49).confirmacaoEntrega?.status]).toEqual(['COMPLETA', 'COMPLETA']);
+  });
+});

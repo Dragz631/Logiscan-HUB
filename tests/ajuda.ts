@@ -3,6 +3,7 @@
  * Por padrão o banco é SQLite em memória. Com `TESTE_BANCO=pg` (npm run test:pg) os MESMOS testes rodam contra um
  * Postgres de verdade (PGlite servindo o protocolo numa porta local), o que prova que os dois motores se comportam igual.
  */
+import { idLogradouro } from '../src/domain/destino/logradouro';
 import { spawn } from 'node:child_process';
 import type { Contexto } from '../src/application/portas';
 import { criarRegiao, definirRegiao } from '../src/application/regioes';
@@ -67,6 +68,12 @@ type P = Partial<{
   review_items: { reason: string; code: string; field: string }[];
 }>;
 
+/** Cada rua com o seu CEP, como na vida real: o CEP desempata a caixa, então um CEP só para todas mudaria o caso. */
+const cepDaRua = (rua = 'Rua X') => {
+  const id = idLogradouro(rua);
+  return id === idLogradouro('Rua X') ? '20931002' : String(21_000_000 + [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 900_000, 7));
+};
+
 export function pacote(p: P, card = 0): Record<string, unknown> {
   return {
     tracking_code: 'X',
@@ -78,7 +85,7 @@ export function pacote(p: P, card = 0): Record<string, unknown> {
     neighborhood: 'CAJU',
     city: 'Rio de Janeiro',
     state: 'RJ',
-    cep: '20931002',
+    cep: cepDaRua(p.street),
     card_datetime: '2026-08-31 10:16:30',
     tags: [],
     address_raw: '',

@@ -5,7 +5,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { EntradaArea, RuaVista } from '../../application/mapa';
 import type { RegiaoComRuas } from '../../application/regioes';
-import { type CasaMarcada, type Ponto, type RuaDoMapa, dentroDaArea, juntarRuas, nomeNosPacotes, numeroDaCasa, parteDentro, pontas, ruaPerto } from '../../domain/mapa';
+import { type CasaMarcada, type Ponto, type RuaDoMapa, dentroDaArea, juntarRuas, nomeNosPacotes, numeroDaCasa, parteDentro, pontas, ruaDeLetra, ruaPerto } from '../../domain/mapa';
 import { chaveRua } from '../../domain/ruas';
 import { api } from '../api';
 import { useOperador } from '../contexto';
@@ -21,9 +21,10 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 
 type Escolha = { tipo: 'caixa' | 'rua' | 'via' | 'casa'; id: string } | null;
 type Item = { rua: RuaDoMapa; nome: string; dona: string | null; situacao: 'dentro' | 'ja' | 'outra' | 'atravessa' | 'repetida'; pacotes: number };
-type Marca = { como: 'nao' | 'inteira' | 'trecho'; de: string; ate: string };
+type Marca = { como: 'nao' | 'inteira' | 'trecho' | 'tambem'; de: string; ate: string };
 
-export function Regioes() {
+/** `abrir`: rua que a Triagem não conhece e mandou procurar aqui. */
+export function Regioes({ abrir }: { abrir?: string }) {
   const { exigir } = useOperador();
   const [verLista, setVerLista] = useState(false);
   const [base, setBase] = useState<Base | null>(null);
@@ -70,6 +71,10 @@ export function Regioes() {
     return new Map(ruas.map((r) => {
       const achado = nomeNosPacotes(r.nome, nomes);
       const vista = achado ? (porNome.get(achado) ?? null) : null;
+      // A rua existe em mais de uma caixa: esta, no mapa, é da caixa cuja área está em cima dela.
+      const donas = vista?.regiaoId ? [vista.regiaoId, ...vista.lugares.map((l) => l.regiaoId)] : [];
+      const daArea = donas.length > 1 ? donas.find((id) => desenho?.areas[id] && parteDentro(r.linhas, desenho.areas[id]) >= 0.15) : undefined;
+      if (daArea) return [r.id, { nome: achado ?? r.nome, vista, dona: daArea }];
       const a = vista?.regiaoId ? desenho?.areas[vista.regiaoId] : undefined;
       // Nome repetido, ou só parecido com o do pacote: se a caixa tem área desenhada, só vale a rua que está nela.
       const homonima = (r.repetida || (!!achado && chaveRua(achado) !== chaveRua(r.nome))) && !!a && parteDentro(r.linhas, a) < 0.15;
@@ -80,9 +85,9 @@ export function Regioes() {
   const ruasDaCaixa = (id: string) => ruas.filter((r) => ligacao.get(r.id)?.dona === id);
   const foraDoMapa = (id: string) => {
     const noMapa = new Set(ruasDaCaixa(id).map((r) => ligacao.get(r.id)!.nome));
-    return vistas.filter((v) => v.regiaoId === id && !noMapa.has(v.nome));
+    return vistas.filter((v) => (v.regiaoId === id || v.lugares.some((l) => l.regiaoId === id)) && !noMapa.has(v.nome));
   };
-  const pacotesDa = (id: string) => vistas.reduce((n, v) => n + (v.regiaoId === id ? v.pacotes : 0), 0);
+  const pacotesDa = (id: string) => vistas.reduce((n, v) => n + (v.porCaixa[id] ?? 0), 0);
 
   const parar = () => {
     setModo('ver');
@@ -137,7 +142,8 @@ export function Regioes() {
       const parte = parteDentro(rua.linhas, rascunho);
       if (parte < 0.08) return [];
       const l = ligacao.get(rua.id)!;
-      const situacao = parte < 0.85 ? 'atravessa' : l.dona === paraCaixa ? 'ja' : l.vista?.regiaoId && l.vista.regiaoId !== paraCaixa ? 'outra' : rua.repetida ? 'repetida' : 'dentro';
+      const ja = l.dona === paraCaixa || !!l.vista?.lugares.some((x) => x.regiaoId === paraCaixa);
+      const situacao = parte < 0.85 ? 'atravessa' : ja ? 'ja' : l.vista?.regiaoId && l.vista.regiaoId !== paraCaixa ? 'outra' : rua.repetida ? 'repetida' : 'dentro';
       return [{ rua, nome: l.nome, dona: l.vista?.regiaoId ?? null, situacao, pacotes: l.vista?.pacotes ?? 0 }];
     }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
   }, [fechada, modo, ruas, rascunho, ligacao, paraCaixa]);
@@ -151,7 +157,8 @@ export function Regioes() {
     const ok = await fazer(async (ator) => {
       const r = await api.guardarArea({ regiaoId: paraCaixa, pontos: rascunho, ruas: marcadas, ator });
       const partes = [`Área de ${nomeDa(paraCaixa)} guardada.`];
-      if (r.ensinadas) partes.push(`${plural(r.ensinadas, 'rua nova entrou', 'ruas novas entraram')}: pacote dessas ruas cai na caixa sozinho${pacotes ? `, e ${plural(pacotes, 'pacote de hoje já mudou', 'pacotes de hoje já mudaram')}` : ''}.`);
+      if (r.ensinadas) partes.push(`${plural(r.ensinadas, 'rua nova entrou', 'ruas novas entraram')}: pacote dessas ruas cai na caixa sozinho${pacotes ? `, e ${plural(pacotes, 'pacote de hoje mudou de caixa ou virou pergunta', 'pacotes de hoje mudaram de caixa ou viraram pergunta')} na Triagem` : ''}.`);
+      if (r.repetidas) partes.push(`${plural(r.repetidas, 'rua de nome repetido fica', 'ruas de nome repetido ficam')} nas duas caixas: o CEP separa, e na primeira vez a Triagem pergunta.`);
       if (r.trechos) partes.push(`${plural(r.trechos, 'rua dividida', 'ruas divididas')} pelo número da casa.`);
       if (r.conflitos.length) partes.push(`Ficaram como estavam: ${r.conflitos.map((c) => `${c.rua} (${c.caixa})`).join(', ')}.`);
       return partes.join(' ');
@@ -163,6 +170,16 @@ export function Regioes() {
     setAcesas(new Set(ids));
     window.setTimeout(() => setAcesas(new Set()), 1600);
   }
+
+  useEffect(() => {
+    if (!abrir || !ruas.length) return;
+    const nome = nomeNosPacotes(abrir, ruas.map((r) => r.nome));
+    const achada = nome ? ruas.find((r) => r.nome === nome) : undefined;
+    if (achada) abrirRua(achada);
+    else setMsg({ tipo: 'erro', texto: `O mapa não tem ${abrir}. Use "Marcar rua que falta" se souber onde fica.` });
+    // só na chegada: depois quem manda é o toque da pessoa
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abrir, base, !!desenho]);
 
   if (verLista) {
     return (
@@ -286,7 +303,7 @@ export function Regioes() {
             </>
           ) : rua ? (
             <FichaRua
-              key={rua.id} rua={rua} nome={ligacao.get(rua.id)!.nome} vista={ligacao.get(rua.id)!.vista} dona={ligacao.get(rua.id)!.dona} caixas={caixas} cor={corDe.get(ligacao.get(rua.id)!.dona ?? '')}
+              key={rua.id} rua={rua} nome={ligacao.get(rua.id)!.nome} vista={ligacao.get(rua.id)!.vista} dona={ligacao.get(rua.id)!.dona} onTirarLugar={(id) => fazer(async (ator) => { await api.apagarDoMapa('lugar', id, ator); return 'Agora esta rua é de uma caixa só.'; })} caixas={caixas} cor={corDe.get(ligacao.get(rua.id)!.dona ?? '')}
               perto={pontas(rua).map((p) => { const r = ruaPerto(p, ruas, rua.id); return r ? ligacao.get(r.id)!.nome : null; })}
               trechos={(desenho?.trechos ?? []).filter((t) => t.ruaChave === chaveRua(ligacao.get(rua.id)!.nome))} nomeDa={nomeDa}
               onTirarTrecho={(id) => fazer(async (ator) => { await api.apagarDoMapa('trecho', id, ator); return 'Divisão tirada.'; })}
@@ -344,9 +361,9 @@ function Topo({ verLista, onTrocar, children }: { verLista: boolean; onTrocar: (
 const TITULO_SITUACAO: Record<Item['situacao'], [string, string]> = {
   dentro: ['Entram na caixa', ''],
   ja: ['Já são desta caixa', ''],
-  repetida: ['Nome que existe em outro lugar', 'O endereço do pacote é igual nos dois lugares. Marque só se quase tudo que chega com esse nome é daqui.'],
+  repetida: ['Nome que existe em outro lugar', 'Se marcar a outra área também, a rua fica nas duas e o CEP separa os pacotes.'],
   atravessa: ['Só um pedaço está dentro', 'Escolha a rua inteira ou de qual casa até qual.'],
-  outra: ['São de outra caixa', 'Só mudam se você marcar.'],
+  outra: ['Já são de outra caixa', 'São duas ruas com o mesmo nome, ou esta rua mudou de caixa?'],
 };
 
 /** O que vai acontecer se guardar: nada muda antes disso. */
@@ -357,7 +374,7 @@ function Previa({ itens, semNome, caixa, nomeDa, onVer, onGuardar }: {
   const [marcas, setMarcas] = useState<Record<string, Marca>>({});
   const [aMao, setAMao] = useState('');
   const [enviando, setEnviando] = useState(false);
-  const marca = (i: Item): Marca => marcas[i.rua.id] ?? { como: i.situacao === 'dentro' || i.situacao === 'ja' ? 'inteira' : 'nao', de: '', ate: '' };
+  const marca = (i: Item): Marca => marcas[i.rua.id] ?? { como: i.situacao === 'dentro' || i.situacao === 'ja' || i.situacao === 'repetida' ? 'inteira' : i.situacao === 'outra' && (i.rua.repetida || ruaDeLetra(i.nome)) ? 'tambem' : 'nao', de: '', ate: '' };
   const por = (i: Item, m: Partial<Marca>) => setMarcas((x) => ({ ...x, [i.rua.id]: { ...marca(i), ...m } }));
   const entram = itens.filter((i) => marca(i).como !== 'nao');
   const extras = aMao.split(/[\n,;]/).map((x) => x.trim()).filter(Boolean);
@@ -368,7 +385,7 @@ function Previa({ itens, semNome, caixa, nomeDa, onVer, onGuardar }: {
     const ruas: EntradaArea['ruas'] = entram.filter((i) => i.situacao !== 'ja').map((i) => {
       const m = marca(i);
       const [de, ate] = [numeroDaCasa(m.de), numeroDaCasa(m.ate)];
-      return m.como === 'trecho' ? { nome: i.nome, ...(de ? { de } : {}), ...(ate ? { ate } : {}) } : { nome: i.nome, trocar: i.situacao !== 'dentro' };
+      return m.como === 'trecho' ? { nome: i.nome, ...(de ? { de } : {}), ...(ate ? { ate } : {}) } : m.como === 'tambem' ? { nome: i.nome, tambem: true } : { nome: i.nome, trocar: i.situacao !== 'dentro' };
     });
     await onGuardar([...ruas, ...extras.map((nome) => ({ nome }))], entram.map((i) => i.rua.id));
     setEnviando(false);
@@ -398,10 +415,17 @@ function Previa({ itens, semNome, caixa, nomeDa, onVer, onGuardar }: {
                         <span className="de-ate">casa <input inputMode="numeric" aria-label={`${i.nome}: da casa`} value={marca(i).de} onChange={(e) => por(i, { de: e.target.value })} /> até <input inputMode="numeric" aria-label={`${i.nome}: até a casa`} value={marca(i).ate} onChange={(e) => por(i, { ate: e.target.value })} /></span>
                       )}
                     </>
+                  ) : s === 'outra' ? (
+                    <>
+                      <button type="button" className="nome" onClick={() => onVer(i.rua)}>{i.nome}<small> · hoje: {nomeDa(i.dona)}</small></button>
+                      <select aria-label={`O que fazer com ${i.nome}`} value={marca(i).como} onChange={(e) => por(i, { como: e.target.value as Marca['como'] })}>
+                        <option value="nao">Não entra</option><option value="tambem">São duas: fica nas duas</option><option value="inteira">Mudou: passa para cá</option>
+                      </select>
+                    </>
                   ) : s === 'ja' ? <button type="button" className="nome" onClick={() => onVer(i.rua)}>{i.nome}</button> : (
                     <label>
                       <input type="checkbox" checked={marca(i).como === 'inteira'} onChange={(e) => por(i, { como: e.target.checked ? 'inteira' : 'nao' })} />
-                      <span>{i.nome}{s === 'outra' && <small> · hoje: {nomeDa(i.dona)}</small>}</span>
+                      <span>{i.nome}</span>
                     </label>
                   )}
                 </li>
@@ -460,23 +484,25 @@ function FichaCaixa({ caixa, cor, temArea, pacotes, ruas, fora, casas, onArea, o
   );
 }
 
-function FichaRua({ rua, nome, vista, dona, caixas, cor, perto, trechos, nomeDa, onMudar, onTirarTrecho, onApagar }: {
+function FichaRua({ rua, nome, vista, dona, caixas, cor, perto, trechos, nomeDa, onMudar, onTirarTrecho, onTirarLugar, onApagar }: {
   rua: RuaDoMapa; nome: string; vista: RuaVista | null; dona: string | null; caixas: RegiaoComRuas[]; cor: string | undefined; perto: (string | null)[];
   trechos: { id: string; regiaoId: string; de: number; ate: number }[]; nomeDa: (id: string | null) => string;
-  onMudar: (para: string, de: number | null, ate: number | null) => void; onTirarTrecho: (id: string) => void; onApagar?: () => void;
+  onMudar: (para: string, de: number | null, ate: number | null) => void; onTirarTrecho: (id: string) => void; onTirarLugar: (id: string) => void; onApagar?: () => void;
 }) {
   const [para, setPara] = useState('');
   const [parte, setParte] = useState(false);
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
-  const casas = vista?.casas ?? [];
+  const repetidaEm = vista?.lugares ?? [];
+  const casas = (repetidaEm.length && dona ? vista?.casasPorCaixa[dona] : vista?.casas) ?? [];
+  const agora = vista ? (repetidaEm.length && dona ? (vista.porCaixa[dona] ?? 0) : vista.pacotes) : 0;
   const pares = casas.filter((c) => numeroDaCasa(c)! % 2 === 0);
   const impares = casas.filter((c) => numeroDaCasa(c)! % 2 === 1);
   return (
     <>
       <h2>{nome}</h2>
       {nome !== rua.nome && <p className="fraco">No mapa: {rua.nome}</p>}
-      <p><i className="pingo" style={{ '--c': cor ?? 'var(--fraco)', display: 'inline-block', marginRight: 6 } as React.CSSProperties} />{dona ? nomeDa(dona) : vista ? 'Sem caixa' : 'Nenhum pacote passou por aqui ainda'}{vista && vista.pacotes > 0 ? ` · ${plural(vista.pacotes, 'pacote agora', 'pacotes agora')}` : ''}</p>
+      <p><i className="pingo" style={{ '--c': cor ?? 'var(--fraco)', display: 'inline-block', marginRight: 6 } as React.CSSProperties} />{dona ? nomeDa(dona) : vista ? 'Sem caixa' : 'Nenhum pacote passou por aqui ainda'}{agora > 0 ? ` · ${plural(agora, 'pacote agora', 'pacotes agora')}` : ''}</p>
       <div className="regua" style={{ '--c': cor } as React.CSSProperties}><span>{perto[0] ?? 'ponta livre'}</span><i /><span>{perto[1] ?? 'ponta livre'}</span></div>
       <p className="fraco">{rua.metros} m, de uma ponta à outra.{rua.repetida ? ' Existe outra rua com este mesmo nome no mapa.' : ''}</p>
       {casas.length > 0 && (
@@ -484,6 +510,13 @@ function FichaRua({ rua, nome, vista, dona, caixas, cor, perto, trechos, nomeDa,
           <h3>Casas que já receberam pacote</h3>
           {impares.length > 0 && <><p className="fraco">Lado ímpar</p><div className="casinhas">{impares.map((c) => <span key={c}>{c}</span>)}</div></>}
           {pares.length > 0 && <><p className="fraco" style={{ marginTop: '0.6rem' }}>Lado par</p><div className="casinhas">{pares.map((c) => <span key={c}>{c}</span>)}</div></>}
+        </>
+      )}
+      {repetidaEm.length > 0 && (
+        <>
+          <h3>Mesmo nome em mais de uma caixa</h3>
+          <p className="fraco">O CEP separa os pacotes. Se não souber, a Triagem pergunta.</p>
+          <ul className="ruas-lista">{repetidaEm.map((l) => <li key={l.id}><span className="nome">{nomeDa(l.regiaoId)}</span><button type="button" className="link-mini" onClick={() => onTirarLugar(l.id)}>tirar daqui</button></li>)}</ul>
         </>
       )}
       {trechos.length > 0 && (

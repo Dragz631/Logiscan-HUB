@@ -13,7 +13,9 @@
  *   3. MEMÓRIA DA RUA: a rua (identidade + CEP) pertence a uma caixa — MAS, se o complemento do pacote cita o
  *      nome de OUTRA caixa (ex.: rua Carlos Seidl, complemento "Deposito do Letinho manilha"), o HUB não
  *      decide "pela rua": pergunta ao Hugo (É Carlos Seidl ou Manilha?) e a resposta vira memória da pessoa;
- *   4. senão: SEM CAIXA → revisão do Hugo na triagem. Nunca chuta.
+ *   4. CEP, o desempate: a rua existe em mais de uma caixa ("Rua C" da Manilha e do SEAC) ou ninguém conhece a rua.
+ *      Vale o que o Hugo já respondeu para rua + CEP; depois, a caixa ÚNICA das outras ruas com esse CEP;
+ *   5. senão: SEM CAIXA → pergunta ao Hugo na triagem, e a resposta fica guardada. Nunca chuta.
  */
 import { chaveTexto } from './destino/texto';
 
@@ -43,7 +45,7 @@ export interface EventoPessoa {
   ocorridoEm: string;
 }
 
-export type OrigemCaixa = 'manual' | 'pessoa' | 'rua';
+export type OrigemCaixa = 'manual' | 'pessoa' | 'numero' | 'rua' | 'cep';
 
 const PALAVRAS_DE_RUA = new Set(['rua', 'avenida', 'av', 'travessa', 'tv', 'beco', 'alameda', 'estrada', 'praca', 'associacao']);
 const LIGACOES = new Set(['da', 'do', 'de', 'dos', 'das', 'e']);
@@ -74,6 +76,49 @@ export function caixasCitadas(
   const texto = ` ${chaveTexto(complemento)} `;
   if (texto.trim() === '') return [];
   return candidatas.filter((c) => c.id !== exceto && c.termos.some((t) => texto.includes(` ${t} `))).map((c) => c.id);
+}
+
+export interface PistasDoEndereco {
+  /** Caixa do trecho marcado pelo número da casa. */
+  numero: string | null;
+  /** Caixas onde esta rua existe (mais de uma = nome repetido). */
+  rua: readonly string[];
+  /** Resposta do Hugo para esta rua com este CEP. */
+  cepRespondido: string | null;
+  /** Caixas das OUTRAS ruas que têm este CEP. */
+  donasDoCep: readonly string[];
+  /** Caixas citadas no complemento. */
+  citadas: readonly string[];
+  /** "Rua C": o nome sozinho não prova o lugar. */
+  deLetra: boolean;
+}
+export type DecisaoDoEndereco =
+  | { caixaId: string; origem: 'numero' | 'rua' | 'cep' }
+  | { pergunta: 'complemento' | 'lugares' | 'cep'; candidatas: string[] }
+  | null;
+
+const unicas = (l: readonly string[]) => [...new Set(l)];
+
+/** O filtro do endereço: número da casa → rua → CEP → pergunta. null = ninguém sabe nada deste endereço. */
+export function decidirPeloEndereco(p: PistasDoEndereco): DecisaoDoEndereco {
+  const conferir = (caixaId: string, origem: 'numero' | 'rua' | 'cep'): DecisaoDoEndereco => {
+    const outras = p.citadas.filter((c) => c !== caixaId);
+    return outras.length > 0 ? { pergunta: 'complemento', candidatas: unicas([caixaId, ...outras]) } : { caixaId, origem };
+  };
+  if (p.numero) return conferir(p.numero, 'numero');
+  if (p.cepRespondido) return conferir(p.cepRespondido, 'cep');
+  if (p.rua.length > 1) {
+    const citadas = p.rua.filter((c) => p.citadas.includes(c));
+    if (citadas.length === 1) return { caixaId: citadas[0], origem: 'rua' };
+    const peloCep = p.rua.filter((c) => p.donasDoCep.includes(c));
+    return peloCep.length === 1 ? conferir(peloCep[0], 'cep') : { pergunta: 'lugares', candidatas: unicas(p.rua) };
+  }
+  if (p.rua.length === 1) {
+    const [dona] = p.rua;
+    const discorda = p.deLetra && p.donasDoCep.length > 0 && !p.donasDoCep.includes(dona) && !p.citadas.includes(dona);
+    return discorda ? { pergunta: 'cep', candidatas: unicas([dona, ...p.donasDoCep]) } : conferir(dona, 'rua');
+  }
+  return p.donasDoCep.length === 1 ? conferir(p.donasDoCep[0], 'cep') : null;
 }
 
 /** Decide a caixa com a precedência acima (função pura; quem chama fornece as memórias). */

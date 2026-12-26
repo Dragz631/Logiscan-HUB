@@ -25311,6 +25311,27 @@ function caixasCitadas(complemento, candidatas, exceto) {
   if (texto3.trim() === "") return [];
   return candidatas.filter((c) => c.id !== exceto && c.termos.some((t) => texto3.includes(` ${t} `))).map((c) => c.id);
 }
+var unicas = (l) => [...new Set(l)];
+function decidirPeloEndereco(p) {
+  const conferir = (caixaId, origem) => {
+    const outras = p.citadas.filter((c) => c !== caixaId);
+    return outras.length > 0 ? { pergunta: "complemento", candidatas: unicas([caixaId, ...outras]) } : { caixaId, origem };
+  };
+  if (p.numero) return conferir(p.numero, "numero");
+  if (p.cepRespondido) return conferir(p.cepRespondido, "cep");
+  if (p.rua.length > 1) {
+    const citadas = p.rua.filter((c) => p.citadas.includes(c));
+    if (citadas.length === 1) return { caixaId: citadas[0], origem: "rua" };
+    const peloCep = p.rua.filter((c) => p.donasDoCep.includes(c));
+    return peloCep.length === 1 ? conferir(peloCep[0], "cep") : { pergunta: "lugares", candidatas: unicas(p.rua) };
+  }
+  if (p.rua.length === 1) {
+    const [dona] = p.rua;
+    const discorda = p.deLetra && p.donasDoCep.length > 0 && !p.donasDoCep.includes(dona) && !p.citadas.includes(dona);
+    return discorda ? { pergunta: "cep", candidatas: unicas([dona, ...p.donasDoCep]) } : conferir(dona, "rua");
+  }
+  return p.donasDoCep.length === 1 ? conferir(p.donasDoCep[0], "cep") : null;
+}
 function decidirCaixa(entrada) {
   if (entrada.manual && entrada.existe(entrada.manual)) return { caixaId: entrada.manual, origem: "manual" };
   if (entrada.pessoa && entrada.existe(entrada.pessoa)) return { caixaId: entrada.pessoa, origem: "pessoa" };
@@ -25319,7 +25340,11 @@ function decidirCaixa(entrada) {
 }
 
 // src/domain/mapa.ts
-var DESENHO_VAZIO = { areas: {}, nomes: {}, desenhadas: [], trechos: [], casas: [] };
+var DESENHO_VAZIO = { areas: {}, nomes: {}, desenhadas: [], trechos: [], casas: [], lugares: [], ceps: [] };
+var ruaDeLetra = (nome) => {
+  const n = partesDoLogradouro(idLogradouro(nome)).nucleo;
+  return n.length > 0 && n.length <= 2;
+};
 function numeroDaCasa(numero) {
   const n = Number(/\d+/.exec(numero)?.[0] ?? 0);
   return n > 0 ? n : null;
@@ -25604,26 +25629,42 @@ function resolvedorDeCaixa(ctx) {
   const agrupa = new Set([...regioes.values()].map((r) => r.paiId).filter((id) => !!id));
   const existe = (id) => regioes.has(id) && !agrupa.has(id);
   const citaveis = caixasCitaveis(ctx, regioes, agrupa);
-  const desenho = ctx.armazem.configuracoes.ler("mapa.desenho");
-  const trechos = (desenho ? JSON.parse(desenho) : DESENHO_VAZIO).trechos ?? [];
+  const texto3 = ctx.armazem.configuracoes.ler("mapa.desenho");
+  const desenho = texto3 ? { ...DESENHO_VAZIO, ...JSON.parse(texto3) } : DESENHO_VAZIO;
+  const trechos = desenho.trechos.filter((t) => existe(t.regiaoId));
+  const lugares = /* @__PURE__ */ new Map();
+  for (const l of desenho.lugares) if (existe(l.regiaoId)) lugares.set(l.ruaChave, [...lugares.get(l.ruaChave) ?? [], l.regiaoId]);
+  const respondidos = new Map(desenho.ceps.filter((c) => existe(c.regiaoId)).map((c) => [`${c.ruaChave}|${c.cep}`, c.regiaoId]));
+  const porCep = /* @__PURE__ */ new Map();
+  const anotar = (cep, rua, caixa) => {
+    if (!porCep.has(cep)) porCep.set(cep, /* @__PURE__ */ new Map());
+    porCep.get(cep).set(rua, caixa);
+  };
+  for (const [chave, r] of conhecidas) {
+    if (!r.regiaoId || !existe(r.regiaoId) || lugares.has(chave)) continue;
+    for (const cep of v.cepsPorId.get(chave) ?? []) anotar(cep, chave, r.regiaoId);
+  }
+  for (const c of desenho.ceps) if (existe(c.regiaoId)) anotar(c.cep, c.ruaChave, c.regiaoId);
   return (p) => {
     const ident = identidadeDoNome(p, nomeDe);
     const rua = ruaDoPacote(p, conhecidas, nomeDe);
     const pessoa = chavePessoa(p.dados.destinatario, ident.chave);
-    const d = decidirCaixa({
-      manual: p.caixaId,
-      pessoa: pessoa ? pessoas.get(pessoa)?.caixaId ?? null : null,
-      rua: trechoDaCasa(trechos, rua.chave, p.dados.numero)?.regiaoId ?? conhecidas.get(rua.chave)?.regiaoId ?? null,
-      existe
+    const certa = decidirCaixa({ manual: p.caixaId, pessoa: pessoa ? pessoas.get(pessoa)?.caixaId ?? null : null, rua: null, existe });
+    if (certa) return { caixa: regioes.get(certa.caixaId), origem: certa.origem, rua, pessoa };
+    const cep = normalizarCep(p.dados.cep);
+    const daRua = conhecidas.get(rua.chave)?.regiaoId;
+    const donasDoCep = cep ? [...new Set([...porCep.get(cep) ?? []].filter(([r]) => r !== rua.chave).map(([, c]) => c))] : [];
+    const d = decidirPeloEndereco({
+      numero: trechoDaCasa(trechos, rua.chave, p.dados.numero)?.regiaoId ?? null,
+      rua: [.../* @__PURE__ */ new Set([...daRua && existe(daRua) ? [daRua] : [], ...lugares.get(rua.chave) ?? []])],
+      cepRespondido: cep ? respondidos.get(`${rua.chave}|${cep}`) ?? null : null,
+      donasDoCep,
+      citadas: caixasCitadas(p.dados.complemento, citaveis, ""),
+      deLetra: ruaDeLetra(rua.nome)
     });
-    if (d?.origem === "rua") {
-      const citadas = caixasCitadas(p.dados.complemento, citaveis, d.caixaId);
-      if (citadas.length > 0) {
-        const candidatas = [d.caixaId, ...citadas].map((id) => regioes.get(id));
-        return { caixa: null, origem: "pergunta", pergunta: { candidatas }, rua, pessoa };
-      }
-    }
-    return { caixa: d ? regioes.get(d.caixaId) : null, origem: d?.origem ?? null, rua, pessoa };
+    if (!d) return { caixa: null, origem: null, rua, pessoa, ...donasDoCep.length ? { sugestoes: donasDoCep.map((id) => regioes.get(id)) } : {} };
+    if ("pergunta" in d) return { caixa: null, origem: "pergunta", pergunta: { motivo: d.pergunta, candidatas: d.candidatas.map((id) => regioes.get(id)) }, rua, pessoa };
+    return { caixa: regioes.get(d.caixaId), origem: d.origem, rua, pessoa };
   };
 }
 function caixasCitaveis(ctx, regioes, agrupa) {
@@ -47802,14 +47843,14 @@ function formatarParte(p) {
 }
 function montarUnidade(partes) {
   if (partes.length === 0) return void 0;
-  const unicas = [];
-  for (const p of partes) if (!unicas.some((u) => u.tipo === p.tipo)) unicas.push(p);
-  unicas.sort((a, b) => ORDEM_ROTULO.indexOf(a.tipo) - ORDEM_ROTULO.indexOf(b.tipo));
-  const tipo = PRIORIDADE.find((t) => unicas.some((u) => u.tipo === t));
-  const familia = unicas.some((u) => FAMILIA[u.tipo] === "predio") ? "predio" : "casa_interna";
+  const unicas2 = [];
+  for (const p of partes) if (!unicas2.some((u) => u.tipo === p.tipo)) unicas2.push(p);
+  unicas2.sort((a, b) => ORDEM_ROTULO.indexOf(a.tipo) - ORDEM_ROTULO.indexOf(b.tipo));
+  const tipo = PRIORIDADE.find((t) => unicas2.some((u) => u.tipo === t));
+  const familia = unicas2.some((u) => FAMILIA[u.tipo] === "predio") ? "predio" : "casa_interna";
   return {
-    chave: unicas.map((u) => u.id ? `${u.tipo}:${u.id}` : u.tipo).join("|"),
-    rotulo: unicas.map(formatarParte).join(" \xB7 "),
+    chave: unicas2.map((u) => u.id ? `${u.tipo}:${u.id}` : u.tipo).join("|"),
+    rotulo: unicas2.map(formatarParte).join(" \xB7 "),
     tipo,
     familia
   };
@@ -48475,6 +48516,10 @@ function pacotesDaOperacao(ctx) {
   const ativas = ctx.armazem.cargas.idsAtivas();
   return ctx.armazem.pacotes.listar({ naOperacao: true }).filter((p) => naOperacao(p, ativas));
 }
+function lerRespostasDeCep(ctx) {
+  const t = ctx.armazem.configuracoes.ler("mapa.desenho");
+  return t ? JSON.parse(t).ceps ?? [] : [];
+}
 function linha(p, c) {
   return {
     id: p.id,
@@ -48501,25 +48546,41 @@ function visaoTriagem(ctx) {
   const contagem = /* @__PURE__ */ new Map();
   const sem = /* @__PURE__ */ new Map();
   const perguntas = [];
+  const deCep = /* @__PURE__ */ new Map();
+  const peloCep = /* @__PURE__ */ new Map();
+  const colocados = [];
+  const respondidos = new Set(lerRespostasDeCep(ctx).map((c) => `${c.ruaChave}|${c.cep}`));
   const pacotes = pacotesDaOperacao(ctx);
   for (const p of pacotes) {
     const c = caixaDe(p);
+    const k = `${c.rua.chave}|${normalizarCep(p.dados.cep)}`;
+    if (c.pergunta && c.pergunta.motivo !== "complemento" && normalizarCep(p.dados.cep)) {
+      if (!deCep.has(k)) deCep.set(k, { ruaNome: c.rua.nome, cep: normalizarCep(p.dados.cep), motivo: c.pergunta.motivo, opcoes: c.pergunta.candidatas.map(refCaixa), pacotes: [] });
+      deCep.get(k).pacotes.push(linha(p, c));
+      continue;
+    }
     if (c.pergunta) {
       perguntas.push({ pacote: linha(p, c), opcoes: c.pergunta.candidatas.map(refCaixa) });
       continue;
     }
     if (c.caixa) {
       contagem.set(c.caixa.id, (contagem.get(c.caixa.id) ?? 0) + 1);
+      colocados.push(linha(p, c));
+      if (c.origem === "cep" && !respondidos.has(k) && podeMover(p)) {
+        if (!peloCep.has(k)) peloCep.set(k, { ruaNome: c.rua.nome, cep: normalizarCep(p.dados.cep), caixa: refCaixa(c.caixa), pacotes: [] });
+        peloCep.get(k).pacotes.push(linha(p, c));
+      }
       continue;
     }
-    if (!sem.has(c.rua.chave)) sem.set(c.rua.chave, { ruaChave: c.rua.chave, ruaNome: c.rua.nome, ceps: [], pacotes: [] });
+    if (!sem.has(c.rua.chave)) sem.set(c.rua.chave, { ruaChave: c.rua.chave, ruaNome: c.rua.nome, ceps: [], sugestoes: [], pacotes: [] });
     const g = sem.get(c.rua.chave);
     g.pacotes.push(linha(p, c));
+    for (const s of c.sugestoes ?? []) if (!g.sugestoes.some((x) => x.id === s.id)) g.sugestoes.push(refCaixa(s));
     if (p.dados.cep && !g.ceps.includes(p.dados.cep)) g.ceps.push(p.dados.cep);
   }
   for (const g of sem.values()) g.pacotes.sort((a, b) => numeroOrdem2(a.numero) - numeroOrdem2(b.numero) || a.numero.localeCompare(b.numero));
   const semCaixa = [...sem.values()].sort((a, b) => b.pacotes.length - a.pacotes.length || a.ruaNome.localeCompare(b.ruaNome, "pt-BR"));
-  const aguardando = semCaixa.reduce((n, g) => n + g.pacotes.length, 0) + perguntas.length;
+  const aguardando = semCaixa.reduce((n, g) => n + g.pacotes.length, 0) + perguntas.length + [...deCep.values()].reduce((n, q) => n + q.pacotes.length, 0);
   return {
     caixas: regioes.map((r) => ({
       id: r.id,
@@ -48531,6 +48592,9 @@ function visaoTriagem(ctx) {
     })),
     semCaixa,
     perguntas: perguntas.sort((a, b) => a.pacote.rua.localeCompare(b.pacote.rua, "pt-BR") || numeroOrdem2(a.pacote.numero) - numeroOrdem2(b.pacote.numero)),
+    perguntasDeCep: [...deCep.values()].sort((a, b) => b.pacotes.length - a.pacotes.length || a.ruaNome.localeCompare(b.ruaNome, "pt-BR")),
+    peloCep: [...peloCep.values()].sort((a, b) => a.ruaNome.localeCompare(b.ruaNome, "pt-BR")),
+    colocados: colocados.sort((a, b) => a.rua.localeCompare(b.rua, "pt-BR") || numeroOrdem2(a.numero) - numeroOrdem2(b.numero)),
     totalPacotes: pacotes.length,
     nasCaixas: pacotes.length - aguardando,
     aguardandoRevisao: aguardando
@@ -48628,26 +48692,40 @@ function mudar(ctx, ator2, f) {
   });
 }
 function visaoDoMapa(ctx) {
-  const ruaDe = resolvedorDeRua(ctx);
+  const caixaDe = resolvedorDeCaixa(ctx);
+  const desenho = lerDesenho(ctx);
   const ruas = /* @__PURE__ */ new Map();
   const casas = /* @__PURE__ */ new Map();
   const pegar = (chave, nome) => {
-    if (!ruas.has(chave)) ruas.set(chave, { chave, nome, regiaoId: null, pacotes: 0, casas: [] });
+    if (!ruas.has(chave)) ruas.set(chave, { chave, nome, regiaoId: null, pacotes: 0, casas: [], lugares: [], porCaixa: {}, casasPorCaixa: {} });
     return ruas.get(chave);
   };
   for (const a of ctx.armazem.regioes.associacoes().values()) pegar(a.ruaChave, a.ruaNome).regiaoId = a.regiaoId;
+  for (const l of desenho.lugares) pegar(l.ruaChave, l.ruaNome).lugares.push({ id: l.id, regiaoId: l.regiaoId });
   const agora = new Set(pacotesDaOperacao(ctx).map((p) => p.id));
   for (const p of ctx.armazem.pacotes.listar()) {
     if (!p.dados.rua.trim()) continue;
-    const r = ruaDe(p);
+    const { rua: r, caixa } = caixaDe(p);
     const v = pegar(r.chave, r.nome);
-    if (agora.has(p.id)) v.pacotes++;
+    if (agora.has(p.id)) {
+      v.pacotes++;
+      if (caixa) v.porCaixa[caixa.id] = (v.porCaixa[caixa.id] ?? 0) + 1;
+    }
     if (numeroDaCasa(p.dados.numero) === null) continue;
     if (!casas.has(r.chave)) casas.set(r.chave, /* @__PURE__ */ new Map());
-    casas.get(r.chave).set(chaveTexto(p.dados.numero), p.dados.numero.trim());
+    const daRua = casas.get(r.chave);
+    const k = chaveTexto(p.dados.numero);
+    if (!daRua.has(k)) daRua.set(k, { texto: p.dados.numero.trim(), caixas: /* @__PURE__ */ new Set() });
+    if (caixa) daRua.get(k).caixas.add(caixa.id);
   }
-  for (const [chave, m] of casas) ruas.get(chave).casas = [...m.values()].sort((a, b) => numeroDaCasa(a) - numeroDaCasa(b) || a.localeCompare(b, "pt-BR"));
-  return { desenho: lerDesenho(ctx), ruas: [...ruas.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) };
+  for (const [chave, m] of casas) {
+    const v = ruas.get(chave);
+    for (const c of [...m.values()].sort((a, b) => numeroDaCasa(a.texto) - numeroDaCasa(b.texto) || a.texto.localeCompare(b.texto, "pt-BR"))) {
+      v.casas.push(c.texto);
+      for (const id of c.caixas) (v.casasPorCaixa[id] ??= []).push(c.texto);
+    }
+  }
+  return { desenho, ruas: [...ruas.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) };
 }
 function guardarArea(ctx, e) {
   const caixa = ctx.armazem.regioes.porId(e.regiaoId);
@@ -48655,7 +48733,8 @@ function guardarArea(ctx, e) {
   if (ctx.armazem.regioes.listar().some((r) => r.paiId === caixa.id)) throw new ErroAplicacao("CAIXA_AGRUPA", `${caixa.nome} s\xF3 agrupa outras: escolha uma delas`, 409);
   if (e.pontos && e.pontos.length > 0 && e.pontos.length < 3) throw new ErroAplicacao("AREA_INVALIDA", "a \xE1rea precisa de pelo menos 3 pontos");
   return ctx.armazem.transacao(() => {
-    const r = { ensinadas: 0, trechos: 0, conflitos: [] };
+    const r = { ensinadas: 0, trechos: 0, repetidas: 0, conflitos: [] };
+    const lugares = [];
     const trechos = [];
     for (const rua of e.ruas) {
       const ruaChave = chaveRua(rua.nome);
@@ -48669,7 +48748,10 @@ function guardarArea(ctx, e) {
         continue;
       }
       const d = definirRegiao(ctx, { rua: rua.nome, regiaoId: caixa.id, ator: e.ator, substituir: !!rua.trocar });
-      if (!d.ok) r.conflitos.push({ rua: rua.nome, caixa: d.conflito.atual.nome });
+      if (!d.ok && d.conflito.atual.id && (rua.tambem || ruaDeLetra(rua.nome))) {
+        lugares.push({ id: ctx.ids.novo(), ruaChave, ruaNome: rua.nome.trim(), regiaoId: caixa.id });
+        r.repetidas++;
+      } else if (!d.ok) r.conflitos.push({ rua: rua.nome, caixa: d.conflito.atual.nome });
       else if (d.mudou) r.ensinadas++;
     }
     mudar(ctx, e.ator, (m) => {
@@ -48677,7 +48759,14 @@ function guardarArea(ctx, e) {
       if (e.pontos?.length) areas[caixa.id] = e.pontos;
       else if (e.pontos) delete areas[caixa.id];
       const ficam = m.trechos.filter((t) => !trechos.some((n) => n.ruaChave === t.ruaChave && n.regiaoId === t.regiaoId));
-      return { ...m, areas, trechos: [...ficam, ...trechos] };
+      const jaTem = (l) => m.lugares.some((x) => x.ruaChave === l.ruaChave && x.regiaoId === l.regiaoId);
+      const passou = new Set(e.ruas.filter((x) => x.trocar).map((x) => chaveRua(x.nome)));
+      return {
+        ...m,
+        areas,
+        trechos: [...ficam, ...trechos],
+        lugares: [...m.lugares.filter((l) => !(l.regiaoId === caixa.id && passou.has(l.ruaChave))), ...lugares.filter((l) => !jaTem(l))]
+      };
     });
     return r;
   });
@@ -48716,6 +48805,28 @@ function marcarCasa(ctx, casa, ator2) {
 }
 function desmarcarCasa(ctx, id, ator2) {
   mudar(ctx, ator2, (m) => ({ ...m, casas: m.casas.filter((c) => c.id !== id) }));
+}
+function tirarLugar(ctx, id, ator2) {
+  mudar(ctx, ator2, (m) => {
+    const l = m.lugares.find((x) => x.id === id);
+    return l ? { ...m, lugares: m.lugares.filter((x) => x.id !== id), ceps: m.ceps.filter((c) => !(c.ruaChave === l.ruaChave && c.regiaoId === l.regiaoId)) } : m;
+  });
+}
+function responderCep(ctx, e) {
+  const ruaChave = chaveRua(e.rua);
+  const cep = normalizarCep(e.cep);
+  if (!ruaChave || !cep) throw new ErroAplicacao("CEP_INVALIDO", "este pacote n\xE3o tem rua e CEP: responda pela pessoa");
+  const caixa = ctx.armazem.regioes.porId(e.regiaoId);
+  if (!caixa) throw new ErroAplicacao("REGIAO_INEXISTENTE", "caixa n\xE3o encontrada", 404);
+  if (ctx.armazem.regioes.listar().some((r) => r.paiId === caixa.id)) throw new ErroAplicacao("CAIXA_QUE_AGRUPA", `${caixa.nome} agrupa outras caixas: escolha uma delas`, 409);
+  ctx.armazem.transacao(() => {
+    const d = definirRegiao(ctx, { rua: e.rua, regiaoId: caixa.id, ator: e.ator });
+    mudar(ctx, e.ator, (m) => ({
+      ...m,
+      lugares: d.ok || m.lugares.some((l) => l.ruaChave === ruaChave && l.regiaoId === caixa.id) ? m.lugares : [...m.lugares, { id: ctx.ids.novo(), ruaChave, ruaNome: e.rua.trim(), regiaoId: caixa.id }],
+      ceps: [...m.ceps.filter((c) => !(c.ruaChave === ruaChave && c.cep === cep)), { ruaChave, ruaNome: e.rua.trim(), cep, regiaoId: caixa.id }]
+    }));
+  });
 }
 
 // src/application/associacoes.ts
@@ -49674,7 +49785,7 @@ var Esquemas = {
     regiaoId: external_exports.string().min(1),
     ator,
     pontos: external_exports.array(external_exports.tuple([external_exports.number(), external_exports.number()])).max(600).nullable(),
-    ruas: external_exports.array(external_exports.object({ nome: external_exports.string().min(1).max(120), de: external_exports.number().int().positive().optional(), ate: external_exports.number().int().positive().optional(), trocar: external_exports.boolean().optional() })).max(300)
+    ruas: external_exports.array(external_exports.object({ nome: external_exports.string().min(1).max(120), de: external_exports.number().int().positive().optional(), ate: external_exports.number().int().positive().optional(), trocar: external_exports.boolean().optional(), tambem: external_exports.boolean().optional() })).max(300)
   }),
   via: external_exports.object({ via: external_exports.string().regex(/^\d{1,15}$/), nome: external_exports.string().max(120), ator }),
   ruaDesenhada: external_exports.object({ nome: external_exports.string().max(120), pontos: external_exports.array(external_exports.tuple([external_exports.number(), external_exports.number()])).min(2).max(200), ator }),
@@ -49700,6 +49811,7 @@ var Esquemas = {
   grupo: external_exports.object({ ator, id: external_exports.string().min(1), titulo: external_exports.string().min(1).max(200) }),
   responsavelAssociacao: external_exports.object({ responsavel: external_exports.string() }),
   triagemRua: external_exports.object({ rua: external_exports.string().min(1), caixaId: external_exports.string().min(1), ator, substituir: external_exports.boolean().optional() }),
+  triagemCep: external_exports.object({ rua: external_exports.string().min(1), cep: external_exports.string().min(8), caixaId: external_exports.string().min(1), ator }),
   triagemPacote: external_exports.object({
     pacoteId: external_exports.string().min(1),
     caixaId: external_exports.string().min(1),
@@ -49805,6 +49917,10 @@ function criarApi(ctx) {
     tirarTrecho(ctx, req.params.id, corpo(Esquemas.soAtor, req.body).ator);
     res.json({ ok: true });
   });
+  api.post("/mapa/lugar/:id/apagar", (req, res) => {
+    tirarLugar(ctx, req.params.id, corpo(Esquemas.soAtor, req.body).ator);
+    res.json({ ok: true });
+  });
   api.post("/regioes/definir", (req, res) => {
     res.json(definirRegiao(ctx, corpo(Esquemas.definirRegiao, req.body)));
   });
@@ -49826,6 +49942,11 @@ function criarApi(ctx) {
   });
   api.post("/triagem/rua", (req, res) => {
     res.json(classificarRua(ctx, corpo(Esquemas.triagemRua, req.body)));
+  });
+  api.post("/triagem/cep", (req, res) => {
+    const b = corpo(Esquemas.triagemCep, req.body);
+    responderCep(ctx, { rua: b.rua, cep: b.cep, regiaoId: b.caixaId, ator: b.ator });
+    res.json({ ok: true });
   });
   api.post("/triagem/pacote", (req, res) => {
     res.json(classificarPacote(ctx, corpo(Esquemas.triagemPacote, req.body)));

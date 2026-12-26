@@ -119,7 +119,8 @@ export const api = {
   batizarVia: (via: string, nome: string, ator: string) => chamar<{ ok: true }>('/mapa/via', { body: { via, nome, ator } }),
   desenharRua: (nome: string, pontos: Ponto[], ator: string) => chamar<{ id: string }>('/mapa/rua', { body: { nome, pontos, ator } }),
   marcarCasa: (casa: Omit<CasaMarcada, 'id'>, ator: string) => chamar<{ id: string }>('/mapa/casa', { body: { ...casa, ator } }),
-  apagarDoMapa: (o: 'rua' | 'casa' | 'trecho', id: string, ator: string) => chamar<{ ok: true }>(`/mapa/${o}/${id}/apagar`, { body: { ator } }),
+  responderCep: (rua: string, cep: string, caixaId: string, ator: string) => chamar<{ ok: true }>('/triagem/cep', { body: { rua, cep, caixaId, ator } }),
+  apagarDoMapa: (o: 'rua' | 'casa' | 'trecho' | 'lugar', id: string, ator: string) => chamar<{ ok: true }>(`/mapa/${o}/${id}/apagar`, { body: { ator } }),
   atribuirRuas: (ajudanteId: string, ruas: string[], ator: string) =>
     chamar<{ carga: { id: string; codigo: string }; pacotes: number; ruas: { chave: string; nome: string; quantidade: number }[]; deFora: { rua: string; com: string; pacotes: number }[] }>('/orquestrador/atribuir', {
       body: { ajudanteId, ruas, ator, chave: novaChave() },

@@ -20,10 +20,19 @@ export interface DesenhoDoMapa {
   trechos: Trecho[];
   /** Casas que o Hugo marcou: difícil de achar, ou onde já disseram que não receberam. */
   casas: CasaMarcada[];
+  /** Rua de mesmo nome que existe TAMBÉM nesta caixa (Rua C da Manilha e Rua C do SEAC). Quem separa é o CEP. */
+  lugares: Lugar[];
+  /** O que o Hugo já respondeu: nesta rua, com este CEP, é esta caixa. */
+  ceps: CepDaRua[];
 }
+export interface Lugar { id: string; ruaChave: string; ruaNome: string; regiaoId: string }
+export interface CepDaRua { ruaChave: string; ruaNome: string; cep: string; regiaoId: string }
 export interface CasaMarcada { id: string; ruaNome: string; numero: string; tipo: 'dificil' | 'reclamou'; nota: string; ponto: Ponto }
 export interface Trecho { id: string; ruaChave: string; ruaNome: string; regiaoId: string; de: number; ate: number }
-export const DESENHO_VAZIO: DesenhoDoMapa = { areas: {}, nomes: {}, desenhadas: [], trechos: [], casas: [] };
+export const DESENHO_VAZIO: DesenhoDoMapa = { areas: {}, nomes: {}, desenhadas: [], trechos: [], casas: [], lugares: [], ceps: [] };
+
+/** "Rua A", "Rua C": o nome não diz o lugar, porque existe em vários. */
+export const ruaDeLetra = (nome: string) => { const n = partesDoLogradouro(idLogradouro(nome)).nucleo; return n.length > 0 && n.length <= 2; };
 
 export const distancia = (a: Ponto, b: Ponto) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const comprimento = (l: readonly Ponto[]) => l.slice(1).reduce((s, p, i) => s + distancia(l[i], p), 0);

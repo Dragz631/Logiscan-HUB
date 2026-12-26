@@ -184,7 +184,7 @@ export function Quadro({ base, ruas, areas, casas, semNomeDestacado, modo, rascu
     const saida: { id: string; nome: string; x: number; y: number; giro: number; forte: boolean }[] = [];
     const ordem = [...ruas].sort((a, b) => Number(b.forte) - Number(a.forte) || Number(!!b.cor) - Number(!!a.cor) || b.rua.metros - a.rua.metros);
     for (const { rua, forte, apagada } of ordem) {
-      if (apagada && v.mpp > 0.6) continue;
+      if (apagada && v.mpp > 0.6 && modo !== 'area') continue; // contornando uma área, o nome é o que orienta
       const larg = rua.nome.length * letra * 0.53;
       const m = meio(rua, Math.min(larg / 2, 40));
       if (Math.abs(m.x - v.x) > (tam.w * v.mpp) / 2 || Math.abs(m.y - v.y) > (tam.h * v.mpp) / 2) continue;
@@ -199,7 +199,7 @@ export function Quadro({ base, ruas, areas, casas, semNomeDestacado, modo, rascu
       saida.push({ id: rua.id, nome: rua.nome, ...m, forte });
     }
     return saida;
-  }, [ruas, v, tam]);
+  }, [ruas, v, tam, modo]);
 
   const regua = [20, 50, 100, 200, 500].find((m) => m / v.mpp >= 60) ?? 500;
   const linha = traco.length > 1 ? traco : rascunho;

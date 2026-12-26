@@ -9,7 +9,10 @@
  *                          a memória da pessoa (nome + rua).
  * Mudar uma decisão já tomada é CONFLITO: só com confirmação explícita, e fica no histórico.
  */
+import type { OrigemCaixa } from '../domain/caixas';
 import { type CaixaRef, ErroDominio } from '../domain/eventos';
+import { normalizarCep } from '../domain/destino/logradouro';
+import type { CepDaRua } from '../domain/mapa';
 import type { Pacote } from '../domain/pacote';
 import type { Regiao } from '../domain/regioes';
 import { naOperacao } from '../domain/ruas';
@@ -32,7 +35,7 @@ export interface PacoteTriagem {
   /** "Retornado · do dia 26/09": AAAA-MM-DD de onde voltou para a caixa (null = não é retornado). */
   retornadoDia: string | null;
   /** Por que está nessa caixa: à mão, memória da pessoa ou da rua ('pergunta' = a rua e o complemento dizem caixas diferentes). */
-  origem: 'manual' | 'pessoa' | 'rua' | 'pergunta' | null;
+  origem: OrigemCaixa | 'pergunta' | null;
   /** Ainda no galpão, fora de carga: dá para mudar a caixa. */
   podeMover: boolean;
 }
@@ -42,8 +45,15 @@ export interface RuaSemCaixa {
   ruaChave: string;
   ruaNome: string;
   ceps: string[];
+  /** Caixas que têm outras ruas com este CEP (dica para escolher). */
+  sugestoes: CaixaRef[];
   pacotes: PacoteTriagem[];
 }
+
+/** Dúvida que vale para todos os pacotes desta rua com este CEP: uma resposta resolve todos, hoje e amanhã. */
+export interface PerguntaDeCep { ruaNome: string; cep: string; motivo: 'lugares' | 'cep'; opcoes: CaixaRef[]; pacotes: PacoteTriagem[] }
+/** Colocados só pelo CEP: a rua ainda não foi ensinada. Já estão na caixa; confirmar ensina a rua. */
+export interface PeloCep { ruaNome: string; cep: string; caixa: CaixaRef; pacotes: PacoteTriagem[] }
 
 /** A rua do pacote é de uma caixa, mas o complemento cita outra: o Hugo diz qual (a resposta vira memória da pessoa). */
 export interface PerguntaDeCaixa {
@@ -67,6 +77,10 @@ export interface VisaoTriagem {
   semCaixa: RuaSemCaixa[];
   /** "É Carlos Seidl ou Manilha?": pacotes em que a rua e o complemento apontam caixas diferentes. */
   perguntas: PerguntaDeCaixa[];
+  perguntasDeCep: PerguntaDeCep[];
+  peloCep: PeloCep[];
+  /** Todos os que já têm caixa, com o porquê: a tela mostra o que cada pista resolveu e abre a caixa na hora. */
+  colocados: PacoteTriagem[];
   totalPacotes: number;
   nasCaixas: number;
   aguardandoRevisao: number;
@@ -77,6 +91,12 @@ const podeMover = (p: Pacote) => p.cargaId === null && (p.estado === 'NAO_ATRIBU
 export function pacotesDaOperacao(ctx: Contexto): Pacote[] {
   const ativas = ctx.armazem.cargas.idsAtivas();
   return ctx.armazem.pacotes.listar({ naOperacao: true }).filter((p) => naOperacao(p, ativas));
+}
+
+/** As respostas moram no desenho do mapa (`application/mapa.ts` é quem grava). */
+function lerRespostasDeCep(ctx: Contexto): CepDaRua[] {
+  const t = ctx.armazem.configuracoes.ler('mapa.desenho');
+  return t ? ((JSON.parse(t) as { ceps?: CepDaRua[] }).ceps ?? []) : [];
 }
 
 function linha(p: Pacote, c: { caixa: Regiao | null; origem: PacoteTriagem['origem'] }): PacoteTriagem {
@@ -108,31 +128,50 @@ export function visaoTriagem(ctx: Contexto): VisaoTriagem {
   const contagem = new Map<string, number>();
   const sem = new Map<string, RuaSemCaixa>();
   const perguntas: PerguntaDeCaixa[] = [];
+  const deCep = new Map<string, PerguntaDeCep>();
+  const peloCep = new Map<string, PeloCep>();
+  const colocados: PacoteTriagem[] = [];
+  const respondidos = new Set(lerRespostasDeCep(ctx).map((c) => `${c.ruaChave}|${c.cep}`));
   const pacotes = pacotesDaOperacao(ctx);
   for (const p of pacotes) {
     const c = caixaDe(p);
+    const k = `${c.rua.chave}|${normalizarCep(p.dados.cep)}`;
+    if (c.pergunta && c.pergunta.motivo !== 'complemento' && normalizarCep(p.dados.cep)) {
+      if (!deCep.has(k)) deCep.set(k, { ruaNome: c.rua.nome, cep: normalizarCep(p.dados.cep), motivo: c.pergunta.motivo, opcoes: c.pergunta.candidatas.map(refCaixa), pacotes: [] });
+      deCep.get(k)!.pacotes.push(linha(p, c));
+      continue;
+    }
     if (c.pergunta) {
       perguntas.push({ pacote: linha(p, c), opcoes: c.pergunta.candidatas.map(refCaixa) });
       continue;
     }
     if (c.caixa) {
       contagem.set(c.caixa.id, (contagem.get(c.caixa.id) ?? 0) + 1);
+      colocados.push(linha(p, c));
+      if (c.origem === 'cep' && !respondidos.has(k) && podeMover(p)) {
+        if (!peloCep.has(k)) peloCep.set(k, { ruaNome: c.rua.nome, cep: normalizarCep(p.dados.cep), caixa: refCaixa(c.caixa), pacotes: [] });
+        peloCep.get(k)!.pacotes.push(linha(p, c));
+      }
       continue;
     }
-    if (!sem.has(c.rua.chave)) sem.set(c.rua.chave, { ruaChave: c.rua.chave, ruaNome: c.rua.nome, ceps: [], pacotes: [] });
+    if (!sem.has(c.rua.chave)) sem.set(c.rua.chave, { ruaChave: c.rua.chave, ruaNome: c.rua.nome, ceps: [], sugestoes: [], pacotes: [] });
     const g = sem.get(c.rua.chave)!;
     g.pacotes.push(linha(p, c));
+    for (const s of c.sugestoes ?? []) if (!g.sugestoes.some((x) => x.id === s.id)) g.sugestoes.push(refCaixa(s));
     if (p.dados.cep && !g.ceps.includes(p.dados.cep)) g.ceps.push(p.dados.cep);
   }
   for (const g of sem.values()) g.pacotes.sort((a, b) => numeroOrdem(a.numero) - numeroOrdem(b.numero) || a.numero.localeCompare(b.numero));
   const semCaixa = [...sem.values()].sort((a, b) => b.pacotes.length - a.pacotes.length || a.ruaNome.localeCompare(b.ruaNome, 'pt-BR'));
-  const aguardando = semCaixa.reduce((n, g) => n + g.pacotes.length, 0) + perguntas.length;
+  const aguardando = semCaixa.reduce((n, g) => n + g.pacotes.length, 0) + perguntas.length + [...deCep.values()].reduce((n, q) => n + q.pacotes.length, 0);
   return {
     caixas: regioes.map((r) => ({
       id: r.id, numero: r.numero, nome: r.nome, paiId: r.paiId, agrupa: agrupam.has(r.id), total: contagem.get(r.id) ?? 0,
     })),
     semCaixa,
     perguntas: perguntas.sort((a, b) => a.pacote.rua.localeCompare(b.pacote.rua, 'pt-BR') || numeroOrdem(a.pacote.numero) - numeroOrdem(b.pacote.numero)),
+    perguntasDeCep: [...deCep.values()].sort((a, b) => b.pacotes.length - a.pacotes.length || a.ruaNome.localeCompare(b.ruaNome, 'pt-BR')),
+    peloCep: [...peloCep.values()].sort((a, b) => a.ruaNome.localeCompare(b.ruaNome, 'pt-BR')),
+    colocados: colocados.sort((a, b) => a.rua.localeCompare(b.rua, 'pt-BR') || numeroOrdem(a.numero) - numeroOrdem(b.numero)),
     totalPacotes: pacotes.length,
     nasCaixas: pacotes.length - aguardando,
     aguardandoRevisao: aguardando,

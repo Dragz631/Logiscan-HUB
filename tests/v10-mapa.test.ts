@@ -48,7 +48,7 @@ describe('área da caixa', () => {
     const b = criarRegiao(ctx, 'Seidl', 'Hugo');
     definirRegiao(ctx, { rua: 'Rua Carlos Seidl', regiaoId: b.id, ator: 'Hugo' });
     const r = guardarArea(ctx, { regiaoId: a.id, pontos: quadrado, ruas: [{ nome: 'Travessa José Pinheiro' }, { nome: 'Rua Carlos Seidl' }], ator: 'Hugo' });
-    expect(r).toEqual({ ensinadas: 1, trechos: 0, conflitos: [{ rua: 'Rua Carlos Seidl', caixa: 'Seidl' }] });
+    expect(r).toEqual({ ensinadas: 1, trechos: 0, repetidas: 0, conflitos: [{ rua: 'Rua Carlos Seidl', caixa: 'Seidl' }] });
     expect(resolvedorDeCaixa(ctx)(pacote('TRAVESSA JOSE PINHEIRO', '4')).caixa?.nome).toBe('Quinta');
     expect(resolvedorDeCaixa(ctx)(pacote('Rua Carlos Seidl', '4')).caixa?.nome).toBe('Seidl');
     guardarArea(ctx, { regiaoId: a.id, pontos: null, ruas: [{ nome: 'Rua Carlos Seidl', trocar: true }], ator: 'Hugo' });

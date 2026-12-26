@@ -39,7 +39,7 @@ import {
   removerRuaDaCarga,
 } from '../application/orquestracao';
 import { criarRegiao, definirRegiao, listarRegioes, mapaDeRegioes } from '../application/regioes';
-import { apagarDesenho, batizarVia, desenharRua, desmarcarCasa, guardarArea, marcarCasa, tirarTrecho, visaoDoMapa } from '../application/mapa';
+import { apagarDesenho, batizarVia, desenharRua, desmarcarCasa, guardarArea, marcarCasa, responderCep, tirarLugar, tirarTrecho, visaoDoMapa } from '../application/mapa';
 import { definirResponsavelDaAssociacao, listasDasAssociacoes } from '../application/associacoes';
 import { fechamentoDaCarga, relatorioDoDia } from '../application/fechamento';
 import { ErroDoArquivo, escolherGrupo, gruposDoBot, lerFoto, ligarBot, passoDoArquivo, situacaoDoArquivo } from '../application/arquivo';
@@ -92,7 +92,7 @@ const Esquemas = {
   area: z.object({
     regiaoId: z.string().min(1), ator,
     pontos: z.array(z.tuple([z.number(), z.number()])).max(600).nullable(),
-    ruas: z.array(z.object({ nome: z.string().min(1).max(120), de: z.number().int().positive().optional(), ate: z.number().int().positive().optional(), trocar: z.boolean().optional() })).max(300),
+    ruas: z.array(z.object({ nome: z.string().min(1).max(120), de: z.number().int().positive().optional(), ate: z.number().int().positive().optional(), trocar: z.boolean().optional(), tambem: z.boolean().optional() })).max(300),
   }),
   via: z.object({ via: z.string().regex(/^\d{1,15}$/), nome: z.string().max(120), ator }),
   ruaDesenhada: z.object({ nome: z.string().max(120), pontos: z.array(z.tuple([z.number(), z.number()])).min(2).max(200), ator }),
@@ -118,6 +118,7 @@ const Esquemas = {
   grupo: z.object({ ator, id: z.string().min(1), titulo: z.string().min(1).max(200) }),
   responsavelAssociacao: z.object({ responsavel: z.string() }),
   triagemRua: z.object({ rua: z.string().min(1), caixaId: z.string().min(1), ator, substituir: z.boolean().optional() }),
+  triagemCep: z.object({ rua: z.string().min(1), cep: z.string().min(8), caixaId: z.string().min(1), ator }),
   triagemPacote: z.object({
     pacoteId: z.string().min(1), caixaId: z.string().min(1), ator, substituir: z.boolean().optional(), motivo: z.string().optional(),
   }),
@@ -247,6 +248,11 @@ export function criarApi(ctx: Contexto): express.Router {
     res.json({ ok: true });
   });
 
+  api.post('/mapa/lugar/:id/apagar', (req, res) => {
+    tirarLugar(ctx, req.params.id as string, corpo(Esquemas.soAtor, req.body).ator);
+    res.json({ ok: true });
+  });
+
   /** Decide a região de uma rua. Conflito com decisão anterior volta { ok: false, conflito } para revisão. */
   api.post('/regioes/definir', (req, res) => {
     res.json(definirRegiao(ctx, corpo(Esquemas.definirRegiao, req.body)));
@@ -276,6 +282,12 @@ export function criarApi(ctx: Contexto): express.Router {
   /** "Esta rua vai nesta caixa" (memória da rua). Conflito volta { ok: false, conflito }. */
   api.post('/triagem/rua', (req, res) => {
     res.json(classificarRua(ctx, corpo(Esquemas.triagemRua, req.body)));
+  });
+  /** "Esta rua com este CEP é nesta caixa": resolve todos os pacotes assim, hoje e nos próximos dias. */
+  api.post('/triagem/cep', (req, res) => {
+    const b = corpo(Esquemas.triagemCep, req.body);
+    responderCep(ctx, { rua: b.rua, cep: b.cep, regiaoId: b.caixaId, ator: b.ator });
+    res.json({ ok: true });
   });
   /** "Este pacote/pessoa vai nesta caixa" (exceção da pessoa). Conflito volta { ok: false, conflito }. */
   api.post('/triagem/pacote', (req, res) => {
