@@ -116,11 +116,30 @@ describe('carga montada ≠ em rota', () => {
     expect(t.find((e) => e.tipo === 'SAIU_PARA_ROTA')?.ocorridoEm).toBe('2026-09-23T13:55:00.000Z');
   });
 
-  it('entrega do Street com a rota ainda não iniciada é recusada', () => {
-    const { ctx, hugo, a } = cenario();
+  it('ninguém apertou "Iniciar rota": a primeira entrega inicia, com a hora dela, e a carga inteira vai para a rua', () => {
+    const { ctx, hugo, a, b } = cenario();
+    const carga = criarCarga(ctx, { ajudanteId: hugo.id, pacoteIds: [a.id, b.id], ator: 'Galpão' });
+    ctx.avancar(60);
+    const doc = retornoStreet(hugo, [{ carga_id: carga.id, hub_pacote_id: a.id }]);
+    expect(receberRetornoStreet(ctx, { arquivo: 'r', conteudo: doc })).toMatchObject({ ok: true, aceitos: 1, recusados: [] });
+    expect(ctx.armazem.pacotes.porId(a.id)?.estado).toBe('ENTREGUE');
+    expect(ctx.armazem.pacotes.porId(b.id)?.estado).toBe('EM_ROTA');
+    expect(eventosDo(ctx, a.id)).toEqual(['IMPORTADO', 'ATRIBUIDO', 'INCLUIDO_EM_CARGA', 'SAIU_PARA_ROTA', 'ENTREGA_REGISTRADA']);
+    const d = detalharCarga(ctx, carga.id);
+    expect(d.rotaIniciadaPor).toBe(hugo.nome);
+    expect(d.historico.filter((e) => e.tipo === 'ROTA_INICIADA')).toHaveLength(1);
+    // reenvio não repete nada, e o botão apertado depois também não
+    expect(receberRetornoStreet(ctx, { arquivo: 'r', conteudo: doc })).toMatchObject({ aceitos: 0, repetidos: 1 });
+    expect(iniciarRota(ctx, carga.id, 'Galpão').jaIniciada).toBe(true);
+  });
+
+  it('entrega que não serve (carga de outro, pacote de fora) não inicia a rota de ninguém', () => {
+    const { ctx, hugo, a, b } = cenario();
     const carga = criarCarga(ctx, { ajudanteId: hugo.id, pacoteIds: [a.id], ator: 'Galpão' });
-    const r = receberRetornoStreet(ctx, { arquivo: 'r', conteudo: retornoStreet(hugo, [{ carga_id: carga.id, hub_pacote_id: a.id }]) });
-    expect(r.ok && r.recusados[0].motivo).toMatch(/rota da carga .* ainda não foi iniciada/);
+    for (const doc of [retornoStreet({ ...hugo, id: 'outro' }, [{ carga_id: carga.id, hub_pacote_id: a.id }]), retornoStreet(hugo, [{ carga_id: carga.id, hub_pacote_id: b.id }])]) {
+      expect(receberRetornoStreet(ctx, { arquivo: 'r', conteudo: doc })).toMatchObject({ ok: true, aceitos: 0, recusados: [{}] });
+    }
+    expect(detalharCarga(ctx, carga.id).rotaIniciadaEm).toBeNull();
     expect(ctx.armazem.pacotes.porId(a.id)?.estado).toBe('ATRIBUIDO');
   });
 

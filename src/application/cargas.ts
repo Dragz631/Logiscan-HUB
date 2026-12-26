@@ -92,16 +92,17 @@ export function criarCarga(ctx: Contexto, entrada: { ajudanteId: string; pacoteI
 }
 
 /**
- * O operador INICIA A ROTA: só aqui a carga e os pacotes vão para EM_ROTA.
- * Repetir (retry/clique duplo) não muda nada nem cria eventos novos.
+ * INICIA A ROTA: só aqui a carga e os pacotes vão para EM_ROTA. É o botão do operador, ou a primeira entrega do ajudante
+ * quando ninguém apertou (aí `em` é a hora dessa entrega). Repetir (retry/clique duplo) não muda nada nem cria eventos novos.
  */
-export function iniciarRota(ctx: Contexto, cargaId: string, ator: string): { jaIniciada: boolean; rotaIniciadaEm: string } {
+export function iniciarRota(ctx: Contexto, cargaId: string, ator: string, em?: string): { jaIniciada: boolean; rotaIniciadaEm: string } {
   const { armazem } = ctx;
   return armazem.transacao(() => {
     const carga = armazem.cargas.porId(cargaId);
     if (!carga) throw new ErroAplicacao('CARGA_INEXISTENTE', 'carga não encontrada', 404);
     if (carga.rotaIniciadaEm) return { jaIniciada: true, rotaIniciadaEm: carga.rotaIniciadaEm };
     const agora = ctx.relogio.agora();
+    const saida = em && em > carga.criadaEm && em < agora ? em : agora; // relógio do celular errado não vale
     for (const pacoteId of carga.pacoteIds) {
       try {
         registrarEvento(armazem, {
@@ -111,7 +112,7 @@ export function iniciarRota(ctx: Contexto, cargaId: string, ator: string): { jaI
           dados: { carga: { id: carga.id, codigo: carga.codigo }, ajudante: carga.ajudante },
           ator,
           origem: 'hub',
-          ocorridoEm: agora,
+          ocorridoEm: saida,
           registradoEm: agora,
           chaveIdempotencia: `rota:${carga.id}:${pacoteId}`,
         });
@@ -120,17 +121,17 @@ export function iniciarRota(ctx: Contexto, cargaId: string, ator: string): { jaI
         throw e;
       }
     }
-    armazem.cargas.marcarRotaIniciada(carga.id, agora, ator);
+    armazem.cargas.marcarRotaIniciada(carga.id, saida, ator);
     armazem.cargas.anexarEvento({
       id: ctx.ids.novo(),
       cargaId: carga.id,
       tipo: 'ROTA_INICIADA',
       dados: { quantidade: carga.pacoteIds.length },
       ator,
-      ocorridoEm: agora,
+      ocorridoEm: saida,
       registradoEm: agora,
     });
-    return { jaIniciada: false, rotaIniciadaEm: agora };
+    return { jaIniciada: false, rotaIniciadaEm: saida };
   });
 }
 
@@ -276,6 +277,9 @@ export function receberRetornoStreet(
       return porCarga.get(cargaId)!;
     };
 
+    // Quem entregou já saiu: se ninguém apertou "Iniciar rota", a primeira entrega aceita inicia. Recusar deixava a entrega e a
+    // foto presas no celular, sem ninguém saber.
+    const primeira = doc.eventos.map((e) => new Date(e.ocorrido_em)).filter((d) => !Number.isNaN(d.getTime())).sort((a, b) => a.getTime() - b.getTime())[0]?.toISOString();
     for (const ev of doc.eventos) {
       const recusar = (motivo: string, cargaConhecida: boolean) => {
         const r = { idEventoStreet: ev.id_evento, codigo: ev.codigo, motivo };
@@ -300,6 +304,10 @@ export function receberRetornoStreet(
         continue;
       }
       try {
+        const p = armazem.pacotes.porId(ev.hub_pacote_id);
+        if (!carga.rotaIniciadaEm && p?.estado === 'ATRIBUIDO' && p.cargaId === carga.id && p.responsavelId === carga.ajudante.id) {
+          iniciarRota(ctx, carga.id, carga.ajudante.nome, primeira);
+        }
         const comum = {
           id: ctx.ids.novo(),
           pacoteId: ev.hub_pacote_id,

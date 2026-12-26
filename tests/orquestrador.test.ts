@@ -261,12 +261,10 @@ describe('ponte HUB ↔ Street (transporte direto)', () => {
     expect(detalharCarga(ctx, carga.id).historico.filter((e) => e.tipo === 'RECEBIDA_NO_STREET')).toHaveLength(1);
   });
 
-  it('20. evento retornado pelo transporte continua idempotente; entrega antes de iniciar rota é recusada', () => {
+  it('20. evento retornado pelo transporte continua idempotente; entrega antes de iniciar rota inicia a rota', () => {
     const { ctx, hugo } = operacao();
     const { carga } = atribuirRuas(ctx, { ajudanteId: hugo.id, ruas: ['Rua Leão XIII'], ator: 'Galpão', chave: 'k1' });
     const ev = retorno(hugo, [{ carga_id: carga.id, hub_pacote_id: porCodigo(ctx, 'L1').id }]);
-    expect(receberEventosStreet(ctx, ev)).toMatchObject({ ok: true, aceitos: 0, recusados: [{ motivo: expect.stringMatching(/ainda não foi iniciada/) }] });
-    iniciarRota(ctx, carga.id, 'Galpão');
     expect(receberEventosStreet(ctx, ev)).toEqual({ ok: true, aceitos: 1, repetidos: 0, recusados: [] });
     expect(receberEventosStreet(ctx, ev)).toEqual({ ok: true, aceitos: 0, repetidos: 1, recusados: [] });
   });

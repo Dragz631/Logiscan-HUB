@@ -47357,13 +47357,14 @@ function criarCarga(ctx, entrada) {
     return carga;
   });
 }
-function iniciarRota(ctx, cargaId, ator2) {
+function iniciarRota(ctx, cargaId, ator2, em) {
   const { armazem } = ctx;
   return armazem.transacao(() => {
     const carga = armazem.cargas.porId(cargaId);
     if (!carga) throw new ErroAplicacao("CARGA_INEXISTENTE", "carga n\xE3o encontrada", 404);
     if (carga.rotaIniciadaEm) return { jaIniciada: true, rotaIniciadaEm: carga.rotaIniciadaEm };
     const agora = ctx.relogio.agora();
+    const saida = em && em > carga.criadaEm && em < agora ? em : agora;
     for (const pacoteId of carga.pacoteIds) {
       try {
         registrarEvento(armazem, {
@@ -47373,7 +47374,7 @@ function iniciarRota(ctx, cargaId, ator2) {
           dados: { carga: { id: carga.id, codigo: carga.codigo }, ajudante: carga.ajudante },
           ator: ator2,
           origem: "hub",
-          ocorridoEm: agora,
+          ocorridoEm: saida,
           registradoEm: agora,
           chaveIdempotencia: `rota:${carga.id}:${pacoteId}`
         });
@@ -47382,17 +47383,17 @@ function iniciarRota(ctx, cargaId, ator2) {
         throw e;
       }
     }
-    armazem.cargas.marcarRotaIniciada(carga.id, agora, ator2);
+    armazem.cargas.marcarRotaIniciada(carga.id, saida, ator2);
     armazem.cargas.anexarEvento({
       id: ctx.ids.novo(),
       cargaId: carga.id,
       tipo: "ROTA_INICIADA",
       dados: { quantidade: carga.pacoteIds.length },
       ator: ator2,
-      ocorridoEm: agora,
+      ocorridoEm: saida,
       registradoEm: agora
     });
-    return { jaIniciada: false, rotaIniciadaEm: agora };
+    return { jaIniciada: false, rotaIniciadaEm: saida };
   });
 }
 function exportarCarga(ctx, cargaId, ator2) {
@@ -47507,6 +47508,7 @@ function receberRetornoStreet(ctx, entrada) {
       if (!porCarga.has(cargaId)) porCarga.set(cargaId, { aceitos: 0, repetidos: 0, recusados: [] });
       return porCarga.get(cargaId);
     };
+    const primeira = doc.eventos.map((e) => new Date(e.ocorrido_em)).filter((d) => !Number.isNaN(d.getTime())).sort((a, b) => a.getTime() - b.getTime())[0]?.toISOString();
     for (const ev of doc.eventos) {
       const recusar = (motivo2, cargaConhecida) => {
         const r = { idEventoStreet: ev.id_evento, codigo: ev.codigo, motivo: motivo2 };
@@ -47530,6 +47532,10 @@ function receberRetornoStreet(ctx, entrada) {
         continue;
       }
       try {
+        const p = armazem.pacotes.porId(ev.hub_pacote_id);
+        if (!carga.rotaIniciadaEm && p?.estado === "ATRIBUIDO" && p.cargaId === carga.id && p.responsavelId === carga.ajudante.id) {
+          iniciarRota(ctx, carga.id, carga.ajudante.nome, primeira);
+        }
         const comum = {
           id: ctx.ids.novo(),
           pacoteId: ev.hub_pacote_id,
