@@ -19,6 +19,7 @@ import {
   sair,
 } from '../src/application/contas';
 import { criarPerfil } from '../src/application/orquestracao';
+import { hashToken } from '../src/application/segredos';
 import type { Contexto } from '../src/application/portas';
 import type { Conta } from '../src/domain/contas';
 import { criarApi } from '../src/server/app';
@@ -252,6 +253,21 @@ describe('master e primeiro acesso', () => {
     garantirMaster(ctx, { usuario: 'hugodzlog', codigoDeAtivacao: 'codigo-novo' });
     definirPrimeiroPin(ctx, { usuario: 'hugodzlog', codigo: 'codigo-novo', pin: '654321' });
     expect(entrar(ctx, { usuario: 'hugodzlog', pin: '654321' }).token).toBeTruthy();
+  });
+
+  it('18b. PIN esquecido: o código de recuperação sobrevive ao servidor acordar, e o código do ambiente já usado não volta', () => {
+    const ctx = contextoDeTeste();
+    const ambiente = { usuario: 'hugodzlog', codigoDeAtivacao: 'codigo-do-ambiente' };
+    garantirMaster(ctx, ambiente);
+    definirPrimeiroPin(ctx, { usuario: 'hugodzlog', codigo: 'codigo-do-ambiente', pin: '654321' });
+    // recuperação: sai o PIN esquecido, entra o resumo de um código novo que só o dono viu
+    const conta = ctx.armazem.contas.porUsuario('hugodzlog')!;
+    ctx.armazem.contas.atualizar({ ...conta, pinHash: null, ativacaoHash: hashToken('codigo-novo'), ativacaoExpiraEm: '2999-01-01T00:00:00.000Z' });
+    garantirMaster(ctx, ambiente);
+    expect(erro(() => definirPrimeiroPin(ctx, { usuario: 'hugodzlog', codigo: 'codigo-do-ambiente', pin: '111111' })).codigo).toBe('CODIGO_INVALIDO');
+    definirPrimeiroPin(ctx, { usuario: 'hugodzlog', codigo: 'codigo-novo', pin: '222222' });
+    expect(entrar(ctx, { usuario: 'hugodzlog', pin: '222222' }).token).toBeTruthy();
+    expect(erro(() => entrar(ctx, { usuario: 'hugodzlog', pin: '654321' })).codigo).toBe('PIN_INVALIDO');
   });
 });
 

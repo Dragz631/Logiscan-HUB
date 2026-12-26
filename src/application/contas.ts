@@ -301,7 +301,9 @@ export function garantirMaster(ctx: Contexto, cfg: ConfigMaster): { criada: bool
     const ativacaoExpiraEm = ativacaoHash ? somarMinutos(agora, HORAS_DO_CODIGO_DE_ATIVACAO * 60) : null;
     const existente = armazem.contas.listar().find((c) => c.master);
     if (existente) {
-      if (existente.pinHash === null && ativacaoHash && existente.ativacaoHash !== ativacaoHash) {
+      // O código do ambiente vale só até o PRIMEIRO PIN: depois de usado, ele não volta (nem por cima de um código de recuperação).
+      const jaFoiUsado = armazem.contas.historico(existente.id).some((h) => h.tipo === 'PIN_DEFINIDO');
+      if (existente.pinHash === null && ativacaoHash && existente.ativacaoHash !== ativacaoHash && !jaFoiUsado) {
         armazem.contas.atualizar({ ...existente, ativacaoHash, ativacaoExpiraEm });
       }
       return { criada: false };
