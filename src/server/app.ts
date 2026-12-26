@@ -43,7 +43,7 @@ import { definirResponsavelDaAssociacao, listasDasAssociacoes } from '../applica
 import { fechamentoDaCarga, relatorioDoDia } from '../application/fechamento';
 import { ErroDoArquivo, escolherGrupo, gruposDoBot, lerFoto, ligarBot, passoDoArquivo, situacaoDoArquivo } from '../application/arquivo';
 import { baixarPacote, desfazerBaixa, esteira, separarDaEsteira } from '../application/esteira';
-import { provasDoPacote } from '../application/provas';
+import { conferirDeposito, provasDoPacote } from '../application/provas';
 import { classificarPacote, classificarRua, pacotesDaCaixa, visaoTriagem } from '../application/triagem';
 import { detalharDia, encerrarDia, listarDias, previaNovoDia } from '../application/novoDia';
 import { pendenciasDaRota, repassarRota } from '../application/repasseRota';
@@ -149,7 +149,9 @@ export function criarApi(ctx: Contexto): express.Router {
   api.get('/visita-diaria', async (_req, res) => {
     ctx.armazem.fotos.resumo();
     await passoDoArquivo(ctx, { albuns: 2, faxina: true }).catch(() => undefined);
-    res.json({ ok: true });
+    // Guarda e apaga uma imagem mínima: assim se sabe que o depósito das fotos funciona sem esperar um ajudante reclamar.
+    const fotos = await conferirDeposito(ctx).then(() => 'ok', (e: Error) => e.message);
+    res.json({ ok: true, fotos });
   });
 
   // Daqui para baixo, com login obrigatório: só conta APROVADA com papel ADMIN. Sem isso, nada responde.

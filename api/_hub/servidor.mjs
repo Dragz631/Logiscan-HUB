@@ -24614,6 +24614,12 @@ function depositoDe(ctx) {
   if (!ctx.provas) throw new ErroAplicacao("SEM_ARMAZEM_DE_FOTOS", "este HUB n\xE3o guarda fotos (sem dep\xF3sito de fotos configurado)", 409);
   return ctx.provas;
 }
+async function conferirDeposito(ctx) {
+  const d = depositoDe(ctx);
+  const { sha256 } = await d.guardar(new Uint8Array([255, 216, 255, 217]), "image/jpeg");
+  if (!await d.ler(sha256)) throw new Error("o dep\xF3sito guardou a foto mas n\xE3o devolveu");
+  await d.apagar(sha256);
+}
 async function receberProva(ctx, f) {
   const deposito = depositoDe(ctx);
   const tipos = [...new Set(f.tipos)];
@@ -49458,19 +49464,36 @@ function criarRotasStreet(ctx) {
     exigirAjudanteDoPerfil(ctx, (req) => lista(req.query.ajudante)[0]),
     import_express.default.raw({ type: [...TIPOS_DE_FOTO], limit: TAMANHO_MAXIMO_DA_FOTO }),
     async (req, res) => {
+      const ajudanteId = lista(req.query.ajudante)[0] ?? "";
       const resultado = await receberProva(ctx, {
         pacoteIds: lista(req.query.pacotes),
-        ajudanteId: lista(req.query.ajudante)[0] ?? "",
+        ajudanteId,
         tipos: lista(req.query.tipos).map((t) => TIPO_DA_FOTO[t] ?? t),
         conteudo: Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array(0),
         mime: String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase(),
         tiradaEm: lista(req.query.tirada_em)[0]
+      }).catch((e) => {
+        anotarFotoPresa(ctx, ajudanteId, `HUB: ${e.message}`);
+        throw e;
       });
       await passoDoArquivo(ctx).catch(() => void 0);
       res.json({ ok: true, ...resultado });
     }
   );
+  const Presa = external_exports.object({ ajudanteId: external_exports.string().min(1), motivo: external_exports.string().max(400), quantas: external_exports.number().int().nonnegative() });
+  r.post("/fotos/presa", doPerfil, (req, res) => {
+    const b = Presa.parse(req.body);
+    anotarFotoPresa(ctx, b.ajudanteId, `${b.quantas} no celular: ${b.motivo}`);
+    res.json({ ok: true });
+  });
+  r.post("/fotos/teste", import_express.default.raw({ type: [...TIPOS_DE_FOTO], limit: TAMANHO_MAXIMO_DA_FOTO }), (req, res) => {
+    res.json({ bytes: Buffer.isBuffer(req.body) ? req.body.byteLength : 0 });
+  });
   return r;
+}
+function anotarFotoPresa(ctx, ajudanteId, motivo) {
+  const em = ctx.relogio.agora();
+  ctx.armazem.configuracoes.gravar(`fotos.presa.${ajudanteId}`, JSON.stringify({ em, motivo: motivo.slice(0, 500) }), em, ajudanteId);
 }
 
 // src/server/app.ts
@@ -49561,7 +49584,8 @@ function criarApi(ctx) {
   api.get("/visita-diaria", async (_req, res) => {
     ctx.armazem.fotos.resumo();
     await passoDoArquivo(ctx, { albuns: 2, faxina: true }).catch(() => void 0);
-    res.json({ ok: true });
+    const fotos = await conferirDeposito(ctx).then(() => "ok", (e) => e.message);
+    res.json({ ok: true, fotos });
   });
   api.use(exigirAdmin(ctx));
   api.get("/contas", exigirMaster2(ctx), (_req, res) => {

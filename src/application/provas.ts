@@ -29,6 +29,14 @@ export function depositoDe(ctx: Contexto): ArmazemDeProvas {
   return ctx.provas;
 }
 
+/** Vai e volta de uma imagem de 4 bytes no depósito. Falha com o motivo. */
+export async function conferirDeposito(ctx: Contexto): Promise<void> {
+  const d = depositoDe(ctx);
+  const { sha256 } = await d.guardar(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), 'image/jpeg');
+  if (!(await d.ler(sha256))) throw new Error('o depósito guardou a foto mas não devolveu');
+  await d.apagar(sha256);
+}
+
 export interface FotoRecebida {
   pacoteIds: string[];
   ajudanteId: string;

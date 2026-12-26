@@ -137,13 +137,17 @@ export function criarRotasStreet(ctx: Contexto): express.Router {
     exigirAjudanteDoPerfil(ctx, (req) => lista(req.query.ajudante)[0]),
     express.raw({ type: [...TIPOS_DE_FOTO], limit: TAMANHO_MAXIMO_DA_FOTO }),
     async (req, res) => {
+      const ajudanteId = lista(req.query.ajudante)[0] ?? '';
       const resultado = await receberProva(ctx, {
         pacoteIds: lista(req.query.pacotes),
-        ajudanteId: lista(req.query.ajudante)[0] ?? '',
+        ajudanteId,
         tipos: lista(req.query.tipos).map((t) => TIPO_DA_FOTO[t] ?? (t as TipoDeProva)),
         conteudo: Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array(0),
         mime: String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase(),
         tiradaEm: lista(req.query.tirada_em)[0],
+      }).catch((e: Error) => {
+        anotarFotoPresa(ctx, ajudanteId, `HUB: ${e.message}`);
+        throw e;
       });
       // Aproveita a visita para mandar algo ao arquivo. Falhar aqui não é problema do ajudante: a foto já está no HUB.
       await passoDoArquivo(ctx).catch(() => undefined);
@@ -151,5 +155,24 @@ export function criarRotasStreet(ctx: Contexto): express.Router {
     },
   );
 
+  /** O Street conta por que as fotos não estão indo: o defeito aparece aqui, e não só na tela do ajudante. */
+  const Presa = z.object({ ajudanteId: z.string().min(1), motivo: z.string().max(400), quantas: z.number().int().nonnegative() });
+  r.post('/fotos/presa', doPerfil, (req, res) => {
+    const b = Presa.parse(req.body);
+    anotarFotoPresa(ctx, b.ajudanteId, `${b.quantas} no celular: ${b.motivo}`);
+    res.json({ ok: true });
+  });
+
+  /** Confere só o caminho da imagem até o HUB: devolve quantos bytes chegaram e não guarda nada. */
+  r.post('/fotos/teste', express.raw({ type: [...TIPOS_DE_FOTO], limit: TAMANHO_MAXIMO_DA_FOTO }), (req, res) => {
+    res.json({ bytes: Buffer.isBuffer(req.body) ? req.body.byteLength : 0 });
+  });
+
   return r;
+}
+
+/** Só o último motivo de cada ajudante, com a hora. */
+function anotarFotoPresa(ctx: Contexto, ajudanteId: string, motivo: string): void {
+  const em = ctx.relogio.agora();
+  ctx.armazem.configuracoes.gravar(`fotos.presa.${ajudanteId}`, JSON.stringify({ em, motivo: motivo.slice(0, 500) }), em, ajudanteId);
 }

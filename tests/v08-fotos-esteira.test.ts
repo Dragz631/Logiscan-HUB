@@ -466,7 +466,12 @@ describe('pela API', () => {
     expect((await post(`/pacotes/${id}/baixar`, { ator: 'Mãe' })).status).toBe(200);
     expect((await (await fetch(`${base}/esteira`)).json()).baixadosHoje).toBe(1);
     expect((await post(`/pacotes/${p(1).id}/baixar`, { ator: 'Mãe' })).status).toBe(409);
-    expect(await (await fetch(`${base}/visita-diaria`)).json()).toEqual({ ok: true });
+    expect(await (await fetch(`${base}/visita-diaria`)).json()).toEqual({ ok: true, fotos: 'ok' });
+    // Diagnóstico: o caminho da imagem devolve o tamanho, e o motivo contado pelo celular fica guardado no HUB.
+    const teste = await fetch(`${base}/street/fotos/teste`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: jpeg(5) as BodyInit });
+    expect(await teste.json()).toEqual({ bytes: 900 });
+    expect((await post('/street/fotos/presa', { ajudanteId: 'x', motivo: 'HUB respondeu 500', quantas: 10 })).status).toBe(200);
+    expect(ctx.armazem.configuracoes.ler('fotos.presa.x')).toContain('10 no celular: HUB respondeu 500');
   });
 });
 
